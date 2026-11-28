@@ -68,8 +68,8 @@ Deno.serve(async (req) => {
       const incoming = structuredClone(body.state);
       const accounts = [
         { role: "admin", actor_id: "admin", display_name: "Administrator", pin: "1234" },
-        ...(incoming.staff || []).map((x: any) => ({ role: "collector", actor_id: String(x.id), display_name: String(x.name), pin: String(x.pin || "1111") })),
-        ...(incoming.activators || []).map((x: any) => ({ role: "activator", actor_id: String(x.id), display_name: String(x.name), pin: String(x.pin || "1111") })),
+        ...(incoming.staff || []).filter((x: any) => x.pin).map((x: any) => ({ role: "collector", actor_id: String(x.id), display_name: String(x.name), pin: String(x.pin) })),
+        ...(incoming.activators || []).filter((x: any) => x.pin).map((x: any) => ({ role: "activator", actor_id: String(x.id), display_name: String(x.name), pin: String(x.pin) })),
       ];
       for (const account of accounts) {
         const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
