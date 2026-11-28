@@ -56,6 +56,29 @@ Deno.serve(async (req) => {
     if (!session || new Date(session.expires_at).getTime() <= Date.now() || !user?.active)
       return json({ error: "Session expired" }, 401);
 
+    if (body.action === "delete_account") {
+      if (user.role !== "admin") return json({ error: "Administrator access required" }, 403);
+      const { role: accountRole, actorId } = body;
+      if (!["collector", "activator"].includes(accountRole) ||
+          typeof actorId !== "string" || !actorId)
+        return json({ error: "Invalid account details" }, 400);
+      const { data, error } = await supabase.from("portal_state")
+        .select("state").eq("id", 1).maybeSingle();
+      if (error) throw error;
+      if (!data?.state) return json({ error: "Portal state not found" }, 404);
+      const state: any = data.state;
+      const collection = accountRole === "collector" ? "staff" : "activators";
+      const before = (state[collection] || []).length;
+      state[collection] = (state[collection] || []).filter((account: any) => String(account.id) !== actorId);
+      if (state[collection].length === before) return json({ error: "Account not found" }, 404);
+      const { error: saveError } = await supabase.from("portal_state")
+        .upsert({ id: 1, state, updated_at: new Date().toISOString() });
+      if (saveError) throw saveError;
+      const { error: deleteError } = await supabase.from("portal_users")
+        .delete().eq("role", accountRole).eq("actor_id", actorId);
+      if (deleteError) throw deleteError;
+      return json({ deleted: true });
+    }
     if (body.action === "load") {
       const { data, error } = await supabase.from("portal_state").select("state").eq("id", 1).maybeSingle();
       if (error) throw error;
