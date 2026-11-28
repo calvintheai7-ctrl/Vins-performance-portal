@@ -437,12 +437,12 @@ let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
 const CLOUD_ROW_URL=SUPABASE_URL+'/rest/v1/portal_state';
-let cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='';
+let cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='';
 const persist=()=>{
  localStorage.setItem(KEY,JSON.stringify(db));
  if(cloudReady&&!cloudApplying){
   clearTimeout(cloudSaveTimer);
-  cloudSaveTimer=setTimeout(()=>queueCloudSave(),350);
+  cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;queueCloudSave();},350);
  }
 };
 function cloudHeaders(extra={}){return {'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',...extra};}
@@ -458,8 +458,8 @@ function applyCloudData(data){
  return true;
 }
 function queueCloudSave(){
- if(!cloudReady||cloudApplying)return;
- const snapshot=JSON.stringify(db),stamp=new Date().toISOString();
+ if(!cloudReady||cloudApplying)return cloudSaveChain;
+ const snapshot=JSON.stringify(db),stamp=new Date().toISOString();cloudSavePending=true;
  cloudSaveChain=cloudSaveChain.then(async()=>{
   const response=await fetch(CLOUD_ROW_URL+'?on_conflict=id',{
    method:'POST',headers:cloudHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
@@ -467,7 +467,8 @@ function queueCloudSave(){
   });
   if(!response.ok)throw new Error('Supabase save failed: '+response.status+' '+await response.text());
   lastCloudUpdatedAt=stamp;
- }).catch(error=>{console.error(error);if($('statusToast'))toast('Cloud sync failed. Your changes remain saved on this device.');});
+ }).catch(error=>{console.error(error);if($('statusToast'))toast('Cloud sync failed. Your changes remain saved on this device.');}).finally(()=>{cloudSavePending=false;});
+ return cloudSaveChain;
 }
 async function initializeCloudSync(){
  const loginButton=$('loginBtn');if(loginButton)loginButton.disabled=true;
@@ -485,7 +486,7 @@ async function initializeCloudSync(){
   if(loginButton)loginButton.disabled=false;
   toast('✓ Shared database connected');
   setInterval(async()=>{
-   if(!cloudReady||cloudSaveTimer||cloudSaveChain!==Promise.resolve())return;
+   if(!cloudReady||cloudSaveTimer||cloudSavePending)return;
    try{
     const check=await fetch(CLOUD_ROW_URL+'?id=eq.1&select=data,updated_at',{headers:cloudHeaders()});
     if(!check.ok)return;
