@@ -893,7 +893,7 @@ function periodTotals(){
 function csvCell(value){const v=String(value??'');return '"'+v.replace(/"/g,'""')+'"';}
 function downloadCsv(filename,rows){
  if(!rows.length){toast('No report data is available to download');return;}
- const csv='\\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+ const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob);
  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
  toast('✓ Report downloaded');
@@ -945,7 +945,8 @@ function renderNewAdminPortal(){
  const tiles=[['Collection target',fmt(t.cashTarget)],['Actual collections',fmt(t.cash)],['Collection achievement',Math.round(t.cashPct)+'%'],['Sign-up target',t.signupTarget],['Actual sign-ups',t.signups],['Sign-up achievement',Math.round(t.signupPct)+'%'],['Successful deliveries',t.delivered],['Delivery performance',t.expected?Math.round(t.deliveryPct)+'%':'—']];
  $('businessPortalMetrics').innerHTML=tiles.map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${b}</b></div>`).join('');
  const bars=[['Collections',t.cash,t.cashTarget],['Sign-ups',t.signups,t.signupTarget],['Deliveries',t.delivered,t.expected]];
- renderMonthlyTrendChart();\n $('businessPortalChart').innerHTML=bars.map(([n,a,b])=>`<div style="margin:13px 0"><div class="row"><b>${n}</b><span class="small">${Math.round(a).toLocaleString()} / ${Math.round(b).toLocaleString()} (${b?Math.round(a/b*100):0}%)</span></div><div class="bar"><span style="width:${b?Math.min(100,a/b*100):0}%;background:#174ea6"></span></div></div>`).join('')+(t.rows.length?'':'<p class="notice">No submitted reports were found for this period.</p>');
+ renderMonthlyTrendChart();
+ $('businessPortalChart').innerHTML=bars.map(([n,a,b])=>`<div style="margin:13px 0"><div class="row"><b>${n}</b><span class="small">${Math.round(a).toLocaleString()} / ${Math.round(b).toLocaleString()} (${b?Math.round(a/b*100):0}%)</span></div><div class="bar"><span style="width:${b?Math.min(100,a/b*100):0}%;background:#174ea6"></span></div></div>`).join('')+(t.rows.length?'':'<p class="notice">No submitted reports were found for this period.</p>');
  const people=db.staff.map(staff=>{
   const a=t.rows.filter(x=>x.staff.id===staff.id);if(!a.length)return null;
   const sum=k=>a.reduce((n,x)=>n+Number(x.r[k]||0),0);
