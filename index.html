@@ -437,7 +437,7 @@ let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
 const CLOUD_ROW_URL=SUPABASE_URL+'/rest/v1/portal_state';
-let cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='';
+let cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null;
 const persist=()=>{
  localStorage.setItem(KEY,JSON.stringify(db));
  if(cloudReady&&!cloudApplying){
@@ -460,14 +460,15 @@ function applyCloudData(data){
 function queueCloudSave(){
  if(!cloudReady||cloudApplying)return cloudSaveChain;
  const snapshot=JSON.stringify(db),stamp=new Date().toISOString();cloudSavePending=true;
+ cloudLastError=null;
  cloudSaveChain=cloudSaveChain.then(async()=>{
   const response=await fetch(CLOUD_ROW_URL+'?on_conflict=id',{
    method:'POST',headers:cloudHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
    body:JSON.stringify({id:1,data:JSON.parse(snapshot),updated_at:stamp})
   });
-  if(!response.ok)throw new Error('Supabase save failed: '+response.status+' '+await response.text());
+  if(!response.ok)throw new Error('Supabase write denied or failed ('+response.status+'): '+await response.text());
   lastCloudUpdatedAt=stamp;
- }).catch(error=>{console.error(error);if($('statusToast'))toast('Cloud sync failed. Your changes remain saved on this device.');}).finally(()=>{cloudSavePending=false;});
+ }).catch(error=>{cloudLastError=error;console.error(error);if($('statusToast'))toast('Database write failed: '+error.message);}).finally(()=>{cloudSavePending=false;});
  return cloudSaveChain;
 }
 async function initializeCloudSync(){
@@ -478,13 +479,14 @@ async function initializeCloudSync(){
   const rows=await response.json();
   if(rows.length){
    cloudApplying=true;applyCloudData(rows[0].data);lastCloudUpdatedAt=rows[0].updated_at||'';cloudApplying=false;
-  }else{
-   cloudReady=true;await queueCloudSave();
   }
+  // A successful SELECT proves read access only. Verify an actual upsert before telling users the shared database is ready.
   cloudReady=true;
+  await queueCloudSave();
+  if(cloudLastError)throw cloudLastError;
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
   if(loginButton)loginButton.disabled=false;
-  toast('✓ Shared database connected');
+  toast('✓ Shared database read and write verified');
   setInterval(async()=>{
    if(!cloudReady||cloudSaveTimer||cloudSavePending)return;
    try{
