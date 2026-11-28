@@ -220,6 +220,47 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 .collector-admin-low{margin:10px 0;padding:12px;border-radius:13px;background:linear-gradient(100deg,#fff1e9,#fff8f1);border:1px solid #f4d8c8;color:#8b4325}
 .collector-admin-list .rank-item{background:linear-gradient(110deg,#f1f7ff,#f3fbf8);border:1px solid #e1eaf5;border-radius:14px;padding:12px;margin:9px 0}
 @media(max-width:420px){.collector-admin-podium{gap:5px}.collector-admin-podium-card{padding:9px 3px;font-size:12px}}
+
+/* Responsive refinements and report actions */
+.report-download,.report-print{min-height:42px;font-size:12px;padding:10px 12px;white-space:normal}
+.report-print{margin-top:12px}
+.monthly-trend-chart{display:grid;gap:12px;margin-top:12px}
+.monthly-trend-month{border:1px solid #e3ebf5;background:#fbfdff;border-radius:13px;padding:12px}
+.monthly-trend-month>strong{display:block;color:#173d70;margin-bottom:9px;font-size:13px}
+.trend-line{display:grid;grid-template-columns:92px minmax(0,1fr) 70px;align-items:center;gap:8px;margin:8px 0;font-size:11px}
+.trend-track{height:9px;border-radius:20px;background:#e9eef5;overflow:hidden}
+.trend-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#174ea6,#4c91df)}
+.trend-fill.signups{background:linear-gradient(90deg,#6742a2,#9a73d0)}
+.trend-fill.delivery{background:linear-gradient(90deg,#087e70,#31b59d)}
+.trend-value{text-align:right;font-weight:800;color:#263b59;font-variant-numeric:tabular-nums}
+@media(max-width:520px){
+ .wrap{padding:10px;max-width:100%;width:100%}
+ .brand-header{padding:18px 15px;border-radius:15px}
+ .card,.portal-view{padding:13px;border-radius:14px}
+ .portal-view .section-head{align-items:flex-start;flex-wrap:wrap}
+ .portal-view .section-head h2{max-width:100%}
+ .portal-view button,.card button{max-width:100%;touch-action:manipulation}
+ input,select{font-size:16px;min-height:44px}
+ button{min-height:44px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .summary-tile{padding:9px;overflow-wrap:anywhere}
+ .summary-tile b{font-size:16px}
+ .rank-item{grid-template-columns:28px minmax(0,1fr) auto;gap:7px;padding:9px}
+ .rank-score{font-size:14px}
+ .report-table{min-width:620px}
+ .appraisal-toolbar{align-items:stretch}
+ .appraisal-toolbar input,.appraisal-toolbar button{width:100%;max-width:none}
+ .trend-line{grid-template-columns:76px minmax(0,1fr) 58px;gap:6px}
+ .trend-line>span:first-child{font-size:10px}
+}
+@media(min-width:521px) and (max-width:760px){.wrap{padding:14px}.portal-view{padding:15px}}
+@media print{
+ body{background:#fff!important}.wrap{max-width:none;padding:0}.brand-header{box-shadow:none}
+ button,.admin-toolbar,.admin-menu-panel,.status-toast{display:none!important}
+ .portal-view[hidden],#legacyAdminReports[hidden],.admin-management-card:not(.active){display:none!important}
+ .portal-view{border:0;box-shadow:none;padding:0}.card,.stat-card{box-shadow:none;break-inside:avoid}
+}
 </style>
 </head>
 <body><main class="wrap">
@@ -305,7 +346,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <h2>OVERALL BUSINESS PERFORMANCE</h2><p class="admin-subtitle" id="businessPeriodLabel"></p>
  <div class="summary-grid" id="businessPortalMetrics"></div>
- <div class="card"><h2>Targets versus actual results</h2><div id="businessPortalChart"></div></div>
+ <div class="card"><div class="section-head"><h2>Targets versus actual results</h2><button class="secondary report-download" id="exportBusinessCsv" type="button">⬇ Download report (CSV)</button></div><div id="businessPortalChart"></div><button class="secondary report-print" type="button" data-print-report>Print / Save as PDF</button></div><div class="card"><h2>📈 Monthly performance trend · Last 6 months</h2><p class="small">Company-wide collections, sign-ups and delivery success from saved reports.</p><div id="monthlyTrendChart" class="monthly-trend-chart"></div></div>
  <div class="card"><div class="section-head"><h2>BUSINESS AI INSIGHTS &amp; RECOMMENDATIONS</h2><span class="pill">On demand</span></div>
   <button class="ai-launch" id="viewAiSuggestions" type="button"><strong>✦ View AI Business Suggestions</strong><small>Click to analyse actual results for this reporting period.</small></button>
   <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Business suggestions</b><button class="secondary" id="closeAiSuggestions" type="button">Close ✕</button></div><div id="aiSuggestionsContent"></div></div>
@@ -314,17 +355,17 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
  <p class="admin-subtitle">Rankings and results from submitted collector reports for the selected period.</p>
- <div class="summary-grid" id="collectorPortalMetrics"></div><div class="activator-podium" id="collectorPodium"></div><div class="card"><h2>🏆 Collector rankings</h2><div id="collectorPortalRows" class="rank-list"></div></div>
+ <div class="section-head"><span class="pill">Collector report</span><button class="secondary report-download" id="exportCollectorsCsv" type="button">⬇ Download report (CSV)</button></div><div class="summary-grid" id="collectorPortalMetrics"></div><div class="activator-podium" id="collectorPodium"></div><button class="secondary report-print" type="button" data-print-report>Print / Save as PDF</button><div class="card"><h2>🏆 Collector rankings</h2><div id="collectorPortalRows" class="rank-list"></div></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL ACTIVATOR PERFORMANCE</h2>
- <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">(Highest activator sign-ups + 10 + Lowest activator sign-ups) ÷ 2</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
+ <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="section-head"><span class="pill">Activator report</span><button class="secondary report-download" id="exportActivatorsCsv" type="button">⬇ Download report (CSV)</button></div><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><button class="secondary report-print" type="button" data-print-report>Print / Save as PDF</button><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">(Highest activator sign-ups + 10 + Lowest activator sign-ups) ÷ 2</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
 </section>
 <div id="legacyAdminReports">
 <div class="card admin-management-card" id="appraisalArchiveCard">
  <div class="section-head"><h2>🗓️ Weekly & monthly appraisals</h2><span class="pill">Admin control</span></div>
  <p class="admin-subtitle">Collectors submit one combined entry per week. Each month is split into flexible seven-day blocks starting on the 1st, 8th, 15th, 22nd and (when needed) 29th. Close each block to save everyone’s results. The monthly appraisal adds the saved weekly totals together.</p>
- <div class="appraisal-toolbar"><label for="appraisalMonth">📅 Appraisal month</label><input type="month" id="appraisalMonth"></div>
+ <div class="appraisal-toolbar"><label for="appraisalMonth">📅 Appraisal month</label><input type="month" id="appraisalMonth"><button class="secondary report-download" id="exportAppraisalCsv" type="button">⬇ Download monthly appraisal (CSV)</button><button class="secondary report-print" type="button" data-print-report>Print / Save as PDF</button></div>
  <div id="weeklyAppraisalList"></div>
  <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
 </div>
@@ -849,6 +890,54 @@ function periodTotals(){
  const delivered=sum('thirdActual'),expected=sum('thirdTarget');
  return {rows,cash,cashTarget,signups,signupTarget,delivered,expected,cashPct:cashTarget?cash/cashTarget*100:0,signupPct:signupTarget?signups/signupTarget*100:0,deliveryPct:expected?delivered/expected*100:0};
 }
+function csvCell(value){const v=String(value??'');return '"'+v.replace(/"/g,'""')+'"';}
+function downloadCsv(filename,rows){
+ if(!rows.length){toast('No report data is available to download');return;}
+ const csv='\\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+ toast('✓ Report downloaded');
+}
+function reportFileDate(){return new Date().toISOString().slice(0,10);}
+function exportBusinessReport(){
+ const rows=[['Date','Collector','Collections actual (GHS)','Collections target (GHS)','Sign-ups actual','Sign-ups target','Successful deliveries','Expected deliveries','Performance score (%)']];
+ periodRows().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,x.staff.name,x.r.cashActual||0,x.r.cashTarget||x.staff.cashTarget||0,x.r.signupActual||0,x.r.signupTarget||x.staff.signupTarget||0,x.r.thirdActual||0,x.r.thirdTarget||0,Number(x.v||0).toFixed(1)]));
+ downloadCsv('BRICH-business-'+selectedPeriod+'-'+reportFileDate()+'.csv',rows);
+}
+function exportCollectorsReport(){
+ const rows=[['Date','Collector','Collections actual (GHS)','Collections target (GHS)','Sign-ups actual','Sign-ups target','Successful deliveries','Expected deliveries','Performance score (%)']];
+ periodRows().sort((a,b)=>a.staff.name.localeCompare(b.staff.name)||a.date.localeCompare(b.date)).forEach(x=>rows.push([x.date,x.staff.name,x.r.cashActual||0,x.r.cashTarget||x.staff.cashTarget||0,x.r.signupActual||0,x.r.signupTarget||x.staff.signupTarget||0,x.r.thirdActual||0,x.r.thirdTarget||0,Number(x.v||0).toFixed(1)]));
+ downloadCsv('BRICH-collectors-'+selectedPeriod+'-'+reportFileDate()+'.csv',rows);
+}
+function activatorEntriesForPeriod(){
+ const now=new Date();return db.activators.flatMap(a=>Object.entries(a.entries||{}).filter(([date])=>{
+  const d=new Date(date+'T12:00:00');
+  if(selectedPeriod==='monthly')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
+  const start=new Date(now);start.setHours(0,0,0,0);start.setDate(start.getDate()-((start.getDay()+6)%7));const end=new Date(start);end.setDate(end.getDate()+7);return d>=start&&d<end;
+ }).map(([date,r])=>({name:a.name,date,signups:Number(r.signups||0)})));
+}
+function exportActivatorsReport(){
+ const rows=[['Date','Activator','Sign-ups']];activatorEntriesForPeriod().sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name)).forEach(x=>rows.push([x.date,x.name,x.signups]));
+ downloadCsv('BRICH-activators-'+selectedPeriod+'-'+reportFileDate()+'.csv',rows);
+}
+function exportMonthlyAppraisal(){
+ const month=$('appraisalMonth')?.value||new Date().toISOString().slice(0,7),rows=[['Month','Week beginning','Week ending','Collector','Collections actual (GHS)','Sign-ups','Successful deliveries','Expected deliveries']];
+ monthWeeks(month).forEach(w=>weekReports(w).forEach(x=>rows.push([month,w,weekEndKey(w),x.staff.name,x.r.cashActual||0,x.r.signupActual||0,x.r.thirdActual||0,x.r.thirdTarget||0])));
+ downloadCsv('BRICH-monthly-appraisal-'+month+'.csv',rows);
+}
+function renderMonthlyTrendChart(){
+ const host=$('monthlyTrendChart');if(!host)return;const now=new Date(),months=[];
+ for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months.push({key,label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),cash:0,signups:0,delivered:0,expected:0});}
+ const byKey=new Map(months.map(m=>[m.key,m]));
+ db.staff.forEach(st=>Object.entries(st.reports||{}).forEach(([date,r])=>{const m=byKey.get(date.slice(0,7));if(!m)return;m.cash+=Number(r.cashActual||0);m.signups+=Number(r.signupActual||0);m.delivered+=Number(r.thirdActual||0);m.expected+=Number(r.thirdTarget||0);}));
+ const maxCash=Math.max(1,...months.map(m=>m.cash)),maxSignups=Math.max(1,...months.map(m=>m.signups)),maxDelivery=100;
+ host.innerHTML=months.map(m=>{const pct=m.expected?m.delivered/m.expected*100:0;return '<div class="monthly-trend-month"><strong>'+m.label+'</strong>'+[
+  ['Collections','GH₵'+Math.round(m.cash).toLocaleString(),m.cash/maxCash*100,'cash'],
+  ['Sign-ups',m.signups.toLocaleString(),m.signups/maxSignups*100,'signups'],
+  ['Delivery',m.expected?Math.round(pct)+'%':'—',Math.min(maxDelivery,pct),'delivery']
+ ].map(([label,value,width,cls])=>'<div class="trend-line"><span>'+label+'</span><div class="trend-track"><div class="trend-fill '+cls+'" style="width:'+Math.max(0,Math.min(100,width))+'%"></div></div><span class="trend-value">'+value+'</span></div>').join('')+'</div>';}).join('');
+}
+
 function renderNewAdminPortal(){
  const t=periodTotals(),fmt=n=>'GH₵'+Math.round(n).toLocaleString();
  $('homeCash').textContent=fmt(t.cash);$('homeCashTarget').textContent=fmt(t.cashTarget);$('homeSignups').textContent=t.signups.toLocaleString();$('homeDelivery').textContent=t.expected?Math.round(t.deliveryPct)+'%':'—';
@@ -856,7 +945,7 @@ function renderNewAdminPortal(){
  const tiles=[['Collection target',fmt(t.cashTarget)],['Actual collections',fmt(t.cash)],['Collection achievement',Math.round(t.cashPct)+'%'],['Sign-up target',t.signupTarget],['Actual sign-ups',t.signups],['Sign-up achievement',Math.round(t.signupPct)+'%'],['Successful deliveries',t.delivered],['Delivery performance',t.expected?Math.round(t.deliveryPct)+'%':'—']];
  $('businessPortalMetrics').innerHTML=tiles.map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${b}</b></div>`).join('');
  const bars=[['Collections',t.cash,t.cashTarget],['Sign-ups',t.signups,t.signupTarget],['Deliveries',t.delivered,t.expected]];
- $('businessPortalChart').innerHTML=bars.map(([n,a,b])=>`<div style="margin:13px 0"><div class="row"><b>${n}</b><span class="small">${Math.round(a).toLocaleString()} / ${Math.round(b).toLocaleString()} (${b?Math.round(a/b*100):0}%)</span></div><div class="bar"><span style="width:${b?Math.min(100,a/b*100):0}%;background:#174ea6"></span></div></div>`).join('')+(t.rows.length?'':'<p class="notice">No submitted reports were found for this period.</p>');
+ renderMonthlyTrendChart();\n $('businessPortalChart').innerHTML=bars.map(([n,a,b])=>`<div style="margin:13px 0"><div class="row"><b>${n}</b><span class="small">${Math.round(a).toLocaleString()} / ${Math.round(b).toLocaleString()} (${b?Math.round(a/b*100):0}%)</span></div><div class="bar"><span style="width:${b?Math.min(100,a/b*100):0}%;background:#174ea6"></span></div></div>`).join('')+(t.rows.length?'':'<p class="notice">No submitted reports were found for this period.</p>');
  const people=db.staff.map(staff=>{
   const a=t.rows.filter(x=>x.staff.id===staff.id);if(!a.length)return null;
   const sum=k=>a.reduce((n,x)=>n+Number(x.r[k]||0),0);
@@ -925,6 +1014,11 @@ function returnAdminHome(){
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
 $('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();});
+$('exportBusinessCsv')?.addEventListener('click',exportBusinessReport);
+$('exportCollectorsCsv')?.addEventListener('click',exportCollectorsReport);
+$('exportActivatorsCsv')?.addEventListener('click',exportActivatorsReport);
+$('exportAppraisalCsv')?.addEventListener('click',exportMonthlyAppraisal);
+document.querySelectorAll('[data-print-report]').forEach(b=>b.addEventListener('click',()=>window.print()));
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
