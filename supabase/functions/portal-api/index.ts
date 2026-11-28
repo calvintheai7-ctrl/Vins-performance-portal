@@ -7,71 +7,114 @@ const cors = {
 };
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
-
 const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 async function sha256(value: string) {
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))));
 }
+function publicState(input: any) {
+  const state = structuredClone(input);
+  for (const s of state.staff || []) delete s.pin;
+  for (const a of state.activators || []) delete a.pin;
+  return state;
+}
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "POST required" }, 405);
-
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return json({ error: "Server configuration missing" }, 500);
   const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
-
   try {
     const body = await req.json();
     if (body.action === "login") {
       const { role, actorId, pin } = body;
       if (!["admin", "collector", "activator"].includes(role) ||
-          typeof actorId !== "string" || typeof pin !== "string" || pin.length < 4 || pin.length > 12) {
+          typeof actorId !== "string" || typeof pin !== "string" || pin.length < 4 || pin.length > 12)
         return json({ error: "Invalid login details" }, 400);
-      }
       const { data: user, error } = await supabase.from("portal_users")
         .select("id,role,actor_id,display_name,pin_salt,pin_hash,active")
         .eq("role", role).eq("actor_id", actorId).eq("active", true).maybeSingle();
       if (error) throw error;
-      if (!user || await sha256(user.pin_salt + ":" + pin) !== user.pin_hash) {
+      if (!user || await sha256(user.pin_salt + ":" + pin) !== user.pin_hash)
         return json({ error: "Incorrect PIN" }, 401);
-      }
       const token = hex(crypto.getRandomValues(new Uint8Array(32)));
-      const tokenHash = await sha256(token);
-      const { error: sessionError } = await supabase.from("portal_sessions").insert({
-        token_hash: tokenHash, user_id: user.id,
+      const { error: se } = await supabase.from("portal_sessions").insert({
+        token_hash: await sha256(token), user_id: user.id,
         expires_at: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
       });
-      if (sessionError) throw sessionError;
+      if (se) throw se;
       return json({ token, user: { role: user.role, actorId: user.actor_id, name: user.display_name } });
     }
-
     const auth = req.headers.get("authorization") || "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
     if (!token) return json({ error: "Sign-in required" }, 401);
-    const tokenHash = await sha256(token);
-    const { data: session, error: sessionError } = await supabase.from("portal_sessions")
+    const { data: session, error: se } = await supabase.from("portal_sessions")
       .select("user_id,expires_at,portal_users(role,actor_id,active)")
-      .eq("token_hash", tokenHash).maybeSingle();
-    if (sessionError) throw sessionError;
-    if (!session || new Date(session.expires_at).getTime() <= Date.now() ||
-        !session.portal_users?.active || session.portal_users.role !== "admin") {
-      return json({ error: "Session expired or not authorised" }, 401);
-    }
+      .eq("token_hash", await sha256(token)).maybeSingle();
+    if (se) throw se;
+    const user: any = session?.portal_users;
+    if (!session || new Date(session.expires_at).getTime() <= Date.now() || !user?.active)
+      return json({ error: "Session expired" }, 401);
 
     if (body.action === "load") {
       const { data, error } = await supabase.from("portal_state").select("state").eq("id", 1).maybeSingle();
       if (error) throw error;
       return json({ state: data?.state ?? null });
     }
-    if (body.action === "save") {
-      if (!body.state || typeof body.state !== "object" || Array.isArray(body.state)) {
+    if (body.action === "bootstrap" || body.action === "save") {
+      if (user.role !== "admin") return json({ error: "Administrator access required" }, 403);
+      if (!body.state || typeof body.state !== "object" || Array.isArray(body.state))
         return json({ error: "Invalid portal state" }, 400);
+      const incoming = structuredClone(body.state);
+      const accounts = [
+        { role: "admin", actor_id: "admin", display_name: "Administrator", pin: "1234" },
+        ...(incoming.staff || []).map((x: any) => ({ role: "collector", actor_id: String(x.id), display_name: String(x.name), pin: String(x.pin || "1111") })),
+        ...(incoming.activators || []).map((x: any) => ({ role: "activator", actor_id: String(x.id), display_name: String(x.name), pin: String(x.pin || "1111") })),
+      ];
+      for (const account of accounts) {
+        const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+        const { error } = await supabase.from("portal_users").upsert({
+          role: account.role, actor_id: account.actor_id, display_name: account.display_name,
+          pin_salt: salt, pin_hash: await sha256(salt + ":" + account.pin), active: true,
+        }, { onConflict: "role,actor_id" });
+        if (error) throw error;
       }
+      const clean = publicState(incoming);
       const { error } = await supabase.from("portal_state").upsert({
-        id: 1, state: body.state, updated_at: new Date().toISOString(),
+        id: 1, state: clean, updated_at: new Date().toISOString(),
       });
       if (error) throw error;
+      return json({ saved: true, accounts: accounts.length });
+    }
+    if (body.action === "report") {
+      if (user.role !== "collector") return json({ error: "Collector access required" }, 403);
+      const { date, report } = body;
+      if (typeof date !== "string" || !report || typeof report !== "object") return json({ error: "Invalid report" }, 400);
+      const { data, error } = await supabase.from("portal_state").select("state").eq("id", 1).maybeSingle();
+      if (error) throw error;
+      const state: any = data?.state;
+      if (!state) return json({ error: "Portal has not been initialized by the administrator" }, 409);
+      const staff = (state.staff || []).find((x: any) => x.id === user.actor_id);
+      if (!staff) return json({ error: "Collector account not found" }, 404);
+      staff.reports = staff.reports || {};
+      staff.reports[date] = report;
+      const { error: saveError } = await supabase.from("portal_state").upsert({ id: 1, state, updated_at: new Date().toISOString() });
+      if (saveError) throw saveError;
+      return json({ saved: true });
+    }
+    if (body.action === "activator_report") {
+      if (user.role !== "activator") return json({ error: "Activator access required" }, 403);
+      const { date, count } = body;
+      if (typeof date !== "string" || !Number.isInteger(count) || count < 0) return json({ error: "Invalid activator report" }, 400);
+      const { data, error } = await supabase.from("portal_state").select("state").eq("id", 1).maybeSingle();
+      if (error) throw error;
+      const state: any = data?.state;
+      const activator = (state?.activators || []).find((x: any) => x.id === user.actor_id);
+      if (!activator) return json({ error: "Activator account not found" }, 404);
+      activator.entries = activator.entries || {};
+      activator.entries[date] = count;
+      const { error: saveError } = await supabase.from("portal_state").upsert({ id: 1, state, updated_at: new Date().toISOString() });
+      if (saveError) throw saveError;
       return json({ saved: true });
     }
     return json({ error: "Unknown action" }, 400);
