@@ -43,7 +43,10 @@ Deno.serve(async (req) => {
         expires_at: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
       });
       if (se) throw se;
-      return json({ token, user: { role: user.role, actorId: user.actor_id, name: user.display_name } });
+      const { data: portalData, error: portalError } = await supabase.from("portal_state")
+        .select("state").eq("id", 1).maybeSingle();
+      if (portalError) throw portalError;
+      return json({ token, user: { role: user.role, actorId: user.actor_id, name: user.display_name }, state: portalData?.state ?? null });
     }
     const auth = req.headers.get("authorization") || "";
     const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
