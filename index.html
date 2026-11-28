@@ -476,11 +476,10 @@ async function login(){
  if(!actorId)return $('loginError').textContent='Choose your account first.';
  try{
   const auth=await portalApi('login',{role,actorId,pin},false);portalToken=auth.token;portalUser=auth.user;
-  const loaded=await portalApi('load');
-  if(!loaded.state){
+  if(!auth.state){
    if(role!=='admin')throw new Error('The administrator must initialise the portal first.');
    await portalApi('bootstrap',{state:db});
-  }else{db=loaded.state;localStorage.setItem(KEY,JSON.stringify(db));}
+  }else{db=auth.state;localStorage.setItem(KEY,JSON.stringify(db));}
   refreshSelect();
   active=role==='admin'?{name:'Administrator'}:role==='activator'?db.activators.find(a=>a.id===actorId):db.staff.find(a=>a.id===actorId);
   if(!active)throw new Error('Your account is not in the portal data. Ask the administrator to check it.');
