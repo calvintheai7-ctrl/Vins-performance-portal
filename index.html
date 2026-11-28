@@ -434,7 +434,76 @@ db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};
 if(Array.isArray(db.staff))db.staff.forEach(st=>{if(Number(st.signupTarget)===20)st.signupTarget=10;});
 db.activators=Array.isArray(db.activators)?db.activators:[];db.activators.forEach(a=>a.entries=a.entries||{});
 let active=null,role=null;
-const persist=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
+const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
+const CLOUD_ROW_URL=SUPABASE_URL+'/rest/v1/portal_state';
+let cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='';
+const persist=()=>{
+ localStorage.setItem(KEY,JSON.stringify(db));
+ if(cloudReady&&!cloudApplying){
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(()=>queueCloudSave(),350);
+ }
+};
+function cloudHeaders(extra={}){return {'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',...extra};}
+function applyCloudData(data){
+ if(!data||typeof data!=='object')return false;
+ db=data;
+ db.scoring=db.scoring||{collection:70,signup:20,delivery:10};
+ db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};
+ db.staff=Array.isArray(db.staff)?db.staff:[];
+ db.staff.forEach(st=>{st.reports=st.reports||{};if(Number(st.signupTarget)===20)st.signupTarget=10;});
+ db.activators=Array.isArray(db.activators)?db.activators:[];db.activators.forEach(a=>a.entries=a.entries||{});
+ localStorage.setItem(KEY,JSON.stringify(db));
+ return true;
+}
+function queueCloudSave(){
+ if(!cloudReady||cloudApplying)return;
+ const snapshot=JSON.stringify(db),stamp=new Date().toISOString();
+ cloudSaveChain=cloudSaveChain.then(async()=>{
+  const response=await fetch(CLOUD_ROW_URL+'?on_conflict=id',{
+   method:'POST',headers:cloudHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
+   body:JSON.stringify({id:1,data:JSON.parse(snapshot),updated_at:stamp})
+  });
+  if(!response.ok)throw new Error('Supabase save failed: '+response.status+' '+await response.text());
+  lastCloudUpdatedAt=stamp;
+ }).catch(error=>{console.error(error);if($('statusToast'))toast('Cloud sync failed. Your changes remain saved on this device.');});
+}
+async function initializeCloudSync(){
+ const loginButton=$('loginBtn');if(loginButton)loginButton.disabled=true;
+ try{
+  const response=await fetch(CLOUD_ROW_URL+'?id=eq.1&select=data,updated_at',{headers:cloudHeaders()});
+  if(!response.ok)throw new Error('Supabase load failed: '+response.status+' '+await response.text());
+  const rows=await response.json();
+  if(rows.length){
+   cloudApplying=true;applyCloudData(rows[0].data);lastCloudUpdatedAt=rows[0].updated_at||'';cloudApplying=false;
+  }else{
+   cloudReady=true;await queueCloudSave();
+  }
+  cloudReady=true;
+  refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
+  if(loginButton)loginButton.disabled=false;
+  toast('✓ Shared database connected');
+  setInterval(async()=>{
+   if(!cloudReady||cloudSaveTimer||cloudSaveChain!==Promise.resolve())return;
+   try{
+    const check=await fetch(CLOUD_ROW_URL+'?id=eq.1&select=data,updated_at',{headers:cloudHeaders()});
+    if(!check.ok)return;
+    const latest=await check.json();
+    if(latest.length&&latest[0].updated_at&&latest[0].updated_at>lastCloudUpdatedAt){
+     cloudApplying=true;applyCloudData(latest[0].data);lastCloudUpdatedAt=latest[0].updated_at;cloudApplying=false;
+     refreshSelect();refreshActivatorAdmin();refreshScoringUI();
+     if(role==='admin')renderAdmin();else if(role==='collector'&&active){active=db.staff.find(x=>x.id===active.id)||active;renderCollector();renderCollectorTeam();}else if(role==='activator'&&active){active=db.activators.find(x=>x.id===active.id)||active;renderActivator();}
+     toast('↻ Shared data updated');
+    }
+   }catch(error){cloudApplying=false;console.error('Cloud refresh error:',error);}
+  },5000);
+ }catch(error){
+  cloudApplying=false;console.error(error);
+  if(loginButton)loginButton.disabled=false;
+  toast('Cloud connection failed. Check your Supabase table and policies.');
+ }
+}
 function refreshScoringUI(){
  const w=db.scoring||{collection:70,signup:20,delivery:10};
  [['collectionWeight',w.collection],['signupWeight',w.signup],['deliveryWeight',w.delivery]].forEach(([id,v])=>{if($(id))$(id).value=v;});
@@ -884,6 +953,7 @@ $('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;r
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
+initializeCloudSync();
 </script> <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
