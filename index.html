@@ -436,7 +436,7 @@ db.activators=Array.isArray(db.activators)?db.activators:[];db.activators.forEac
 let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
-const PORTAL_API=SUPABASE_URL+'/functions/v1/portal-api';
+const PORTAL_API=SUPABASE_URL+'/functions/v1/quick-worker';
 let portalToken=null,portalUser=null;
 async function portalApi(action,payload={},authenticated=true){
  const headers={'Content-Type':'application/json','apikey':SUPABASE_KEY};
