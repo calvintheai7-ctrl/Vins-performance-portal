@@ -68,14 +68,10 @@ button{border:0;border-radius:11px;padding:12px 15px;font-weight:700;font-size:1
 .summary-tile{background:white;border:1px solid #e2eaf5;border-radius:12px;padding:11px}
 .summary-tile b{display:block;font-size:18px;margin-top:3px;color:#1557a6}
 /* polished dashboard interactions */
-button{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}button:active{transform:scale(.98)}
-.card,.stat-card,.admin-hero{animation:riseIn .38s ease both}
-@keyframes riseIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .admin-hero{box-shadow:0 12px 28px #1557a622;background:radial-gradient(circle at 90% 10%,#5aa5ff66,transparent 36%),linear-gradient(135deg,#102f60,#2477d4)}
 .stat-card{transition:transform .2s ease,box-shadow .2s ease}.stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #15284412}
 .status-toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:99;background:#102f60;color:white;padding:13px 18px;border-radius:14px;box-shadow:0 12px 32px #10233f44;font-size:13px;font-weight:750;transition:all .25s ease;max-width:calc(100% - 30px);text-align:center}
 .status-toast.show{opacity:1;transform:translate(-50%,0)}
-button.is-loading{opacity:.8;pointer-events:none}.spinner{display:inline-block;width:13px;height:13px;border:2px solid #ffffff70;border-top-color:white;border-radius:50%;vertical-align:-2px;margin-right:7px;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .lowest-card{border:1px solid #ffd7d7;background:linear-gradient(135deg,#fffafa,#fff)}
 .performance-emoji{font-size:17px;margin-right:5px}
 .account-select{font-weight:750;border:2px solid #1769c2;background:#f3f8ff;color:#123d78;padding:14px;border-radius:12px}
@@ -101,8 +97,6 @@ button.is-loading{opacity:.8;pointer-events:none}.spinner{display:inline-block;w
 .company-signature{text-align:center;font-size:11px;letter-spacing:2.4px;font-weight:900;color:#1c2b43;background:#eaf1fb;border:1px solid #dbe6f5;border-top:0;border-radius:0 0 12px 12px;padding:9px 12px;margin:0 12px 18px}
 button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
 button:active{transform:scale(.975);filter:brightness(.94)}
-.card{animation:cardRise .32s ease both}
-@keyframes cardRise{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 #newWelcome{border:0;text-decoration:underline;text-underline-offset:3px}
 #welcomeMessage{transition:opacity .18s ease,transform .18s ease}
 #signedInWelcome{position:relative;overflow:hidden;margin:14px 0 16px;padding:20px 18px;border-radius:18px;color:#fff;background:radial-gradient(circle at 90% 5%,#ffffff38,transparent 34%),linear-gradient(120deg,#102b59 0%,#1769c2 58%,#0c9388 125%);box-shadow:0 12px 28px #174ea626}
