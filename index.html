@@ -111,7 +111,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 .identity-meta{display:none}
 .signout-btn{background:linear-gradient(135deg,#c62828,#ef4444);color:#fff;padding:15px 25px;min-width:126px;font-size:15px;font-weight:850;border-radius:13px;box-shadow:0 7px 18px #b4231838;border:1px solid #fca5a5}
 .signout-btn:hover{filter:brightness(1.06);box-shadow:0 9px 22px #b4231845}
-#signedInWelcome.role-admin{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#101b38 0%,#274b85 60%,#9b762f 130%);box-shadow:0 12px 28px #152b5028}
+#signedInWelcome.role-admin{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#102b24 0%,#087f5b 62%,#b58a35 135%);box-shadow:0 12px 28px #087f5b30}
 #signedInWelcome.role-collector{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#064e50 0%,#087f8c 65%,#174ea6 130%);box-shadow:0 12px 28px #087f8c28}
 #signedInWelcome.role-activator{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#392064 0%,#6841a4 65%,#087f8c 130%);box-shadow:0 12px 28px #39206428}
 
@@ -742,8 +742,8 @@ function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,la
 const SESSION_KEY='brich-portal-session-v1';
 function showSignedInPortal(){
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
-  $('signedInGreeting').textContent=(role==='admin'?'Hi Administrator, ':role==='collector'?'Hi Collector, ':'Hi Activator, ')+active.name+'! 👋';
-  $('signedInMessage').textContent=role==='admin'?'Your company workspace is ready. Review performance and manage the team from one place.':role==='collector'?'Your collection and performance workspace is ready. Let’s make today count.':'Your activator workspace is ready. Track your sign-ups and progress here.';
+  $('signedInGreeting').textContent='Welcome, '+active.name+'! 👋';
+  $('signedInMessage').textContent=role==='admin'?'Manage company performance and your team from one place.':role==='collector'?'Your collection and performance workspace is ready. Let’s make today count.':'Your activator workspace is ready. Track your sign-ups and progress here.';
  $('signedInWelcome').classList.remove('role-admin','role-collector','role-activator');
  $('signedInWelcome').classList.add('role-'+role);
  $('roleLabel').textContent=role==='admin'?'Administration':role==='activator'?'Activator':'Collector';
