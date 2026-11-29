@@ -147,6 +147,8 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 .portal-metric{background:#ffffff17;border:1px solid #ffffff2b;border-radius:12px;padding:10px}.portal-metric small{display:block;color:#dbeafe;font-size:10px}.portal-metric b{display:block;font-size:19px;margin-top:3px}
 .portal-view{background:#fff;border:1px solid #e1e8f2;border-radius:18px;padding:16px;margin:12px 0}
 .portal-view h2{margin:12px 0}.portal-back{background:#e9eff7;color:#142d50}
+#backToDashboard{display:block;width:100%;margin:0 0 16px;background:linear-gradient(135deg,#174ea6,#2477d4);color:#fff;box-shadow:0 6px 16px #174ea633;border:0}
+#backToDashboard:focus-visible{outline:3px solid #f2b84b;outline-offset:3px}
 .ai-launch{width:100%;padding:16px;border-radius:16px;text-align:left;color:#fff;background:linear-gradient(120deg,#30205e,#563b91 70%,#b48a3a);box-shadow:0 8px 20px #39206d22}
 .ai-launch strong{display:block;font-size:15px}.ai-launch small{display:block;color:#eee8ff;margin-top:4px;font-weight:500}
 .ai-panel{margin-top:12px;padding:15px;border:1px solid #e0d7f2;border-radius:15px;background:#faf8ff}
@@ -416,7 +418,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 </section>
 <section id="profilePage" class="hidden">
  <div class="card">
-  <button class="secondary" id="backToDashboard">← Back to dashboard</button>
+  <button class="primary" id="backToDashboard" type="button">← Back to dashboard</button>
   <div id="profileContent"></div>
  </div>
 </section>
@@ -485,6 +487,7 @@ async function initializeCloudSync(){
   await queueCloudSave();
   if(cloudLastError)throw cloudLastError;
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
+  restorePortalSession();
   if(loginButton)loginButton.disabled=false;
   toast('✓ Shared database read and write verified');
   setInterval(async()=>{
@@ -527,8 +530,36 @@ const score=(s,r)=>{const ratio=(a,t)=>t>0?Math.min(1,Math.max(0,a/t)):0;const a
 const latest=s=>{const ds=Object.keys(s.reports||{}).sort();return ds.length?s.reports[ds.at(-1)]:null};
 function refreshSelect(){ $('collector').innerHTML=db.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('activatorSelect').innerHTML=db.activators.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');}
 function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,latest(s)):0})).sort((a,b)=>b.v-a.v)}
-function login(){role=$('role').value;const pin=$('pin').value;if(role==='admin'){if(pin!=='1234')return $('loginError').textContent='Incorrect PIN';active={name:'Administrator'};}else if(role==='activator'){active=db.activators.find(a=>a.id===$('activatorSelect').value);if(!active||active.pin!==pin)return $('loginError').textContent='Incorrect PIN';}else{active=db.staff.find(s=>s.id===$('collector').value);if(!active||active.pin!==pin)return $('loginError').textContent='Incorrect PIN';}
-$('login').classList.add('hidden');$('app').classList.remove('hidden');$('roleLabel').textContent=role==='admin'?'Administration':role==='activator'?'Activator':'Collector';$('userName').textContent=active.name;$('collectorPanel').classList.toggle('hidden',role!=='collector');$('activatorPanel').classList.toggle('hidden',role!=='activator');$('adminPanel').classList.toggle('hidden',role!=='admin');if(role==='collector'){renderCollector();renderCollectorTeam();}else if(role==='activator')renderActivator();else renderAdmin();}
+const SESSION_KEY='brich-portal-session-v1';
+function showSignedInPortal(){
+ $('login').classList.add('hidden');$('app').classList.remove('hidden');
+ $('roleLabel').textContent=role==='admin'?'Administration':role==='activator'?'Activator':'Collector';
+ $('userName').textContent=active.name;
+ $('collectorPanel').classList.toggle('hidden',role!=='collector');
+ $('activatorPanel').classList.toggle('hidden',role!=='activator');
+ $('adminPanel').classList.toggle('hidden',role!=='admin');
+ if(role==='collector'){renderCollector();renderCollectorTeam();}
+ else if(role==='activator')renderActivator();
+ else renderAdmin();
+}
+function login(){
+ role=$('role').value;const pin=$('pin').value;
+ if(role==='admin'){if(pin!=='1234')return $('loginError').textContent='Incorrect PIN';active={name:'Administrator'};}
+ else if(role==='activator'){active=db.activators.find(a=>a.id===$('activatorSelect').value);if(!active||active.pin!==pin)return $('loginError').textContent='Incorrect PIN';}
+ else{active=db.staff.find(s=>s.id===$('collector').value);if(!active||active.pin!==pin)return $('loginError').textContent='Incorrect PIN';}
+ localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:role==='admin'?'admin':active.id}));
+ $('loginError').textContent='';showSignedInPortal();
+}
+function restorePortalSession(){
+ let saved;try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch{saved=null;}
+ if(!saved||!['admin','collector','activator'].includes(saved.role))return;
+ role=saved.role;
+ if(role==='admin')active={name:'Administrator'};
+ else if(role==='collector')active=db.staff.find(s=>s.id===saved.id);
+ else active=db.activators.find(a=>a.id===saved.id);
+ if(!active){localStorage.removeItem(SESSION_KEY);role=null;return;}
+ showSignedInPortal();
+}
 function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=weekKey;$('cashTarget').value=Math.round(Number(active.cashTarget||0)/4);$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
 function thirdLabels(){}
 function saveReport(){const selected=$('date').value,date=selected?weekStartKey(selected):'';if(role!=='admin'&&isPeriodLocked(date))return $('saveMsg').textContent='🔒 This week or month has been closed by the administrator. Contact the administrator if a correction is needed.';const customerCount=Number($('customerCount').value);const keys=['cashActual','signupActual','thirdTarget','thirdActual'];const v=Object.fromEntries(keys.map(k=>[k,Number($(k).value)]));if(!date||!Number.isInteger(customerCount)||customerCount<=0||keys.some(k=>!Number.isFinite(v[k])||v[k]<0)||v.thirdTarget<=0||v.thirdActual>v.thirdTarget)return $('saveMsg').textContent='Enter valid figures. Successful deliveries cannot exceed total expected deliveries.';active.reports[date]={...v,customerCount,cashTarget:Math.round(Number(active.cashTarget||0)/4),signupTarget:Number(active.signupTarget||10),weekStart:date};persist();renderCollector();renderCollectorTeam();$('saveMsg').textContent='✓ Report saved successfully.';toast('✓ Performance report saved successfully');}
@@ -726,7 +757,7 @@ function renderAdmin(){
 }
 $('role').addEventListener('change',()=>{$('collectorChoice').classList.toggle('hidden',$('role').value!=='collector');$('activatorChoice').classList.toggle('hidden',$('role').value!=='activator');$('loginHint').textContent=$('role').value==='admin'?'Administration: use the administrator PIN.':$('role').value==='activator'?'Activators: choose your name and enter your PIN.':'Collectors: choose your name and enter your PIN.';});
 $('loginBtn').addEventListener('click',()=>loadingButton($('loginBtn'),'Signing in…',login));$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')loadingButton($('loginBtn'),'Signing in…',login)});
-$('logout').addEventListener('click',()=>{active=null;$('app').classList.add('hidden');$('login').classList.remove('hidden');$('pin').value='';$('loginError').textContent='';});
+$('logout').addEventListener('click',()=>{active=null;role=null;localStorage.removeItem(SESSION_KEY);$('app').classList.add('hidden');$('login').classList.remove('hidden');$('pin').value='';$('loginError').textContent='';});
 ['collectionWeight','signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=total+'%';$('weightMessage').textContent=total===100?'✓ The weights add up to 100%.':'The weights must add up to 100% before saving.';}));
 $('saveWeights')?.addEventListener('click',()=>loadingButton($('saveWeights'),'Saving weights…',()=>{
  const collection=Number($('collectionWeight').value),signup=Number($('signupWeight').value),delivery=Number($('deliveryWeight').value);
