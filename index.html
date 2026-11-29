@@ -1630,6 +1630,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
 // Keep scoring controls accessible from the admin menu, outside the hidden legacy dashboard.
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
+// Keep the Control Center and activator staff forms in the same independent admin panel as Scoring Setup.
+['brichControlCenterCard','addActivatorCard','editActivatorCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
 // Show the complete collector ranking only inside Overall Collector Performance.
 const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('collectorsPortal'))$('collectorsPortal').appendChild(legacyRankingPanels);
 function closeAdminMenu(){
