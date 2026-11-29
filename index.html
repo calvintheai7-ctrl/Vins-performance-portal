@@ -602,6 +602,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </style>
 </head>
 <body>
+<div id="publicTeamNotice" role="status" aria-live="polite" style="display:none;position:fixed;z-index:99998;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;max-width:700px;margin:auto;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#10294f,#1557a6 65%,#087f8c);color:#fff;box-shadow:0 16px 40px #07152f55;font:14px system-ui,sans-serif"><div id="publicTeamNoticeTitle" style="font-weight:850;font-size:15px;margin-bottom:5px"></div><div id="publicTeamNoticeMessage" style="font-size:13px;line-height:1.45;opacity:.96"></div></div>
 <div id="brichUpdateNotice" role="status" aria-live="polite" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:auto;bottom:max(16px,env(safe-area-inset-bottom));max-width:700px;margin:auto;padding:14px 15px;border-radius:14px;background:#082b58;color:#fff;box-shadow:0 8px 28px #07152f55;font:14px system-ui,sans-serif">
  <div style="font-weight:800;margin-bottom:4px">Automatic BRICH updates are being deployed</div>
  <div style="font-size:13px;opacity:.92">Your saved information is safe. BRICH will refresh automatically when deployment completes.</div>
@@ -946,6 +947,28 @@ async function apiRequest(action,payload={},authenticated=true){
   brichLastRequestAt=Date.now();updateSystemHealth();return result;
  }catch(error){brichRequestErrors++;updateSystemHealth();throw error;}
 }
+let publicNoticeSeen=new Set(),publicNoticeHideTimer=null;
+async function pollPublicTeamNotice(){
+ try{
+  const result=await apiRequest('public_notifications',{},false);
+  const notices=Array.isArray(result.notifications)?result.notifications:[];
+  for(const notice of notices.slice().reverse()){
+   const created=Date.parse(notice.created_at||'');
+   if(!notice.id||publicNoticeSeen.has(notice.id)||!Number.isFinite(created))continue;
+   const remaining=10000-(Date.now()-created);
+   if(remaining<=0)continue;
+   publicNoticeSeen.add(notice.id);
+   $('publicTeamNoticeTitle').textContent='🔔 '+String(notice.title||'BRICH team announcement');
+   $('publicTeamNoticeMessage').textContent=String(notice.message||'');
+   $('publicTeamNotice').style.display='block';
+   if(publicNoticeHideTimer)clearTimeout(publicNoticeHideTimer);
+   publicNoticeHideTimer=setTimeout(()=>{$('publicTeamNotice').style.display='none';},Math.min(10000,remaining));
+  }
+ }catch(error){console.warn('Public team notification check failed:',error);}
+}
+pollPublicTeamNotice();
+setInterval(()=>{if(navigator.onLine)pollPublicTeamNotice();},1500);
+
 async function sendAnonymousMessage(){
  const message=$('anonymousMessageText').value.trim(),category=$('anonymousMessageCategory').value,button=$('sendAnonymousMessage');
  if(message.length<10)return $('anonymousMessageStatus').textContent='Please write at least 10 characters.';
@@ -1383,7 +1406,7 @@ function renderActivator(){
  $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted this month.</p>';
  const lowest=rows.length?rows[rows.length-1]:null;
  $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">The lowest position will appear after an activator submits an entry.</p>';
- $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
+ $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}<small style="display:block;font-size:10px">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
@@ -1534,11 +1557,11 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  }
  const beginInstall=()=>{
   if(updateNoticeShown)return;
-  showNotice('A new update is being installed','The latest BRICH version is downloading. Your saved information will remain safe.');
+  showNotice('Automatic BRICH updates are being deployed','The latest BRICH version is downloading. Your saved information will remain safe.');
  };
  const activateWaiting=()=>{
   const waiting=activeRegistration?.waiting;
-  if(waiting&&!refreshing){refreshing=true;sessionStorage.setItem('brichUpdateCompleted','1');showNotice('Installing the new update','BRICH will refresh automatically in a moment.');waiting.postMessage({type:'SKIP_WAITING'});}
+  if(waiting&&!refreshing){refreshing=true;sessionStorage.setItem('brichUpdateCompleted','1');showNotice('Automatic BRICH update deploying','BRICH will refresh automatically in a moment.');waiting.postMessage({type:'SKIP_WAITING'});}
  };
  refresh?.addEventListener('click',activateWaiting);
  later?.addEventListener('click',()=>{if(notice)notice.style.display='none';});
@@ -1701,7 +1724,7 @@ function renderNewAdminPortal(){
  const avg=reportingPeople.length?reportingPeople.reduce((n,x)=>n+x.avg,0)/reportingPeople.length:0;
  $('collectorPortalMetrics').innerHTML=[['Collectors reporting',reportingPeople.length+' / '+db.staff.length],['Average performance',reportingPeople.length?avg.toFixed(1)+'%':'—'],['Best performer',reportingPeople[0]?.staff.name||'—'],['Lowest performer',people[people.length-1]?.staff.name||'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
  $('collectorPodium').innerHTML=people.length?people.slice(0,3).map((x,i)=>`<div class="podium-card ${['first','second','third'][i]}"><div class="activator-rank-medal">${['🥇','🥈','🥉'][i]}</div><b>${esc(x.staff.name)}</b><div class="podium-score">${x.avg.toFixed(1)}%</div><small>Collections performance</small></div>`).join(''):' ';
- $('collectorPortalRows').innerHTML=people.length?people.map((x,i)=>`<div class="rank-item"><div class="rank-number">${i+1}</div><div><div class="rank-name">${esc(x.staff.name)}</div><div class="rank-meta">${x.reports} report(s) · Collections ${fmt(x.cash)} / ${fmt(x.target)} · ${x.signups} sign-ups · Deliveries ${x.delivered}/${x.expected}</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%;background:#0e9185"></span></div></div><div class="rank-score">${x.avg.toFixed(1)}%</div></div>`).join(''):'<p class="notice">No collector reports are available for this period.</p>';
+ $('collectorPortalRows').innerHTML=people.length?people.map((x,i)=>`<div class="rank-item"><div class="rank-number">${['🥇','🥈','🥉'][i]||'🏅'}<small style="display:block;font-size:10px">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</small></div><div><div class="rank-name">${esc(x.staff.name)}</div><div class="rank-meta">${x.reports} report(s) · Collections ${fmt(x.cash)} / ${fmt(x.target)} · ${x.signups} sign-ups · Deliveries ${x.delivered}/${x.expected}</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%;background:#0e9185"></span></div></div><div class="rank-score">${x.avg.toFixed(1)}%</div></div>`).join(''):'<p class="notice">No collector reports are available for this period.</p>';
 
  const actRows=db.activators.map(a=>{
   const vals=Object.entries(a.entries||{}).filter(([d])=>activatorEntryBelongsToSelectedPeriod(d));
