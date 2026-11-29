@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171c27"><meta name="application-name" content="BRICH Performance"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="description" content="Brich Performance Portal — team targets, results and practical business insights.">
+<meta name="theme-color" content="#171c27"><meta name="application-name" content="BRICH Performance"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Brich Performance Portal — team targets, results and practical business insights.">
 <link rel="manifest" href="manifest.webmanifest">
 <title>BRICH Performance Portal</title>
 <style>
@@ -257,8 +257,8 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 <div class="row"><div><div class="small" id="roleLabel"></div><b id="userName"></b></div><button class="secondary" id="logout">Sign out</button></div>
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
-<div class="card"><h2>🗓️ Weekly performance entry</h2><p class="admin-subtitle">Submit one combined report for the selected week. Choose the Monday that starts your reporting week.</p>
-<label>Week starting (Monday)</label><input type="date" id="date">
+<div class="card"><h2>🗓️ Weekly performance entry</h2><p class="admin-subtitle">Submit one combined report for the selected reporting block. Choose any date within the block; the portal will assign it to the correct period.</p>
+<label>Reporting block date</label><input type="date" id="date">
 <div class="grid"><div><label>Collection target (set by admin)</label><input type="number" id="cashTarget" readonly></div><div><label>Money collected (GH₵)</label><input type="number" min="0" id="cashActual"></div>
 <div><label>Sign-up target (set by admin)</label><input type="number" id="signupTarget" readonly></div><div><label>Number signed up</label><input type="number" min="0" id="signupActual"></div></div>
 <label>Number of customers assigned to you</label><input type="number" min="1" step="1" id="customerCount" placeholder="e.g. 50">
@@ -963,11 +963,11 @@ $('monthlyAppraisalSummary')?.addEventListener('click',e=>{if(e.target.id!=='mon
 // Period-aware portal summaries use only saved collector submissions.
 let selectedPeriod='monthly';
 function periodRows(){
- const now=new Date();
+ const now=new Date(),currentBlockStart=weekStartKey(today()),currentBlockEnd=weekEndKey(currentBlockStart);
  return db.staff.flatMap(staff=>Object.entries(staff.reports||{}).filter(([date])=>{
   const d=new Date(date+'T12:00:00');
   if(selectedPeriod==='monthly')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
-  const wk=weekStartKey(date),end=weekEndKey(wk);return date>=wk&&date<=end;
+  return date>=currentBlockStart&&date<=currentBlockEnd;
  }).map(([date,r])=>({staff,date,r,v:score(staff,r)})));
 }
 function periodTotals(){
@@ -1000,9 +1000,8 @@ function renderNewAdminPortal(){
   const vals=Object.entries(a.entries||{}).filter(([d])=>{
    const dt=new Date(d+'T12:00:00'),now=new Date();
    if(selectedPeriod==='monthly')return dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth();
-   const weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));
-   const nextWeek=new Date(weekStart);nextWeek.setDate(nextWeek.getDate()+7);
-   return dt>=weekStart&&dt<nextWeek;
+   const currentBlockStart=weekStartKey(today()),currentBlockEnd=weekEndKey(currentBlockStart);
+   return d>=currentBlockStart&&d<=currentBlockEnd;
   });
   return {a,total:vals.reduce((n,[,r])=>n+Number(r.signups||0),0),count:vals.length};
  }).sort((x,y)=>y.total-x.total);
@@ -1058,15 +1057,7 @@ $('adminAiShortcut')?.addEventListener('click',()=>{openPortal('business');$('vi
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
 initializeCloudSync();
-</script> <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .catch(error => console.error('Service Worker Error:', error));
-  });
-}
 </script>
 
 </body>
 </html>
-</body></html>
