@@ -789,7 +789,7 @@ function activatorPerformancePercent(signups){
  const total=Math.max(0,Number(signups)||0);
  if(total>=70)return 100;
  const curve=Math.log(0.82)/Math.log(28/70);
- return Math.min(99,Math.round(100*Math.pow(total/70,curve)));
+ return Math.min(99.9,100*Math.pow(total/70,curve));
 }
 function activatorStandings(){
  const month=today().slice(0,7);
@@ -803,7 +803,7 @@ function renderActivator(){
  $('myActivatorEntries').innerHTML=Object.entries(active.entries||{}).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,r])=>`<div class="row"><span>${esc(d)}</span><b>${Number(r.signups)||0} sign-ups</b></div>`).join('')||'<p class="small">No entries submitted yet.</p>';
  const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
- $('myActivatorPercent').textContent=mine?mine.percent+'%':'—';
+ $('myActivatorPercent').textContent=mine?mine.percent.toFixed(1)+'%':'—';
  $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score rises with your sign-ups against the 70-sign-up company target. Scores reflect current market results; 70 or more sign-ups earns 100%.':'No activator standings are available yet.';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{const date=$('activatorDate').value,n=Number($('activatorSignups').value);if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='Saving entry to shared database…';await new Promise(resolve=>setTimeout(resolve,450));await cloudSaveChain;if(cloudLastError){$('activatorSaveMsg').textContent='Entry is on this device, but database saving failed. Please try again.';}else if(cloudReady){$('activatorSaveMsg').textContent='✓ Entry saved to the shared database. Your rank and percentage are updated.';toast('✓ Entry saved to shared database');}else{$('activatorSaveMsg').textContent='Entry saved on this device. Shared database is not connected.';}});
@@ -1012,8 +1012,8 @@ function renderNewAdminPortal(){
   ['📋 Reporting activators',reportingActivators.length],['🎯 Perfect-score target','70 sign-ups']
  ].map(([l,v])=>`<div class="summary-tile"><span class="small">${l}</span><b>${v}</b></div>`).join('');
  const medals=['🥇','🥈','🥉'];
- if($('activatorPodium'))$('activatorPodium').innerHTML=actRows.length?actRows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.pct}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'';
- if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct}%</div><div class="activator-rank-label">performance</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
+ if($('activatorPodium'))$('activatorPodium').innerHTML=actRows.length?actRows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.pct.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'';
+ if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct.toFixed(1)}%</div><div class="activator-rank-label">performance</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
  if($('activatorBenchmark'))$('activatorBenchmark').textContent='70 sign-ups = 100%';
  }
 function buildBusinessSuggestions(){
