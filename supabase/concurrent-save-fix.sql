@@ -82,7 +82,7 @@ returns jsonb
 language plpgsql
 immutable
 set search_path = public
-as $
+as $function$
 declare
   result jsonb := coalesce(p_data, '{}'::jsonb);
   filtered jsonb;
@@ -105,13 +105,13 @@ begin
 
   return result;
 end;
-$;
+$function$;
 
 create or replace function public.merge_portal_state(p_data jsonb)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   result jsonb;
