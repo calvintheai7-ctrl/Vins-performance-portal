@@ -400,6 +400,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div class="admin-menu-panel" id="adminMenuPanel">
  <button data-admin-view="appraisalArchiveCard">🗓️ Weekly & monthly appraisals<span>Review, close and archive reporting periods</span></button>
  <button data-admin-view="staffDirectoryCard">👥 Staff directory<span>Open the collectors and activators lists</span></button>
+ <button data-admin-view="editCollectorCard">🎯 Edit collector targets<span>Manage individual collection and sign-up targets</span></button>
+ <button data-open-ops="history">📈 Staff history<span>Review individual performance over time</span></button>
  <button data-admin-view="editStaffChoiceCard">✏️ Edit staff<span>Choose collector or activator before making changes</span></button>
  <button data-admin-view="deleteStaffCard">🗑️ Delete staff account<span>Choose a collector or activator account to remove</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
@@ -444,7 +446,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
  <p class="admin-subtitle">Rankings and results from submitted collector reports for the selected period.</p>
- <div class="summary-grid" id="collectorPortalMetrics"></div><div class="activator-podium" id="collectorPodium"></div><div class="card"><h2>🏆 Collector rankings</h2><div id="collectorPortalRows" class="rank-list"></div></div>
+ <div class="summary-grid" id="collectorPortalMetrics"></div><div class="activator-podium" id="collectorPodium"></div><div id="collectorPerformanceHighlights"></div><div class="card"><h2>🏆 Collector rankings</h2><div id="collectorPortalRows" class="rank-list"></div></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL ACTIVATOR PERFORMANCE</h2>
@@ -1503,6 +1505,17 @@ initializeCloudSync();
   alert(isIOS?'To install BRICH: tap Share in Safari, then choose “Add to Home Screen”.':'To install BRICH: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
  });
 })();
+
+ // Keep collector highlights inside the independently opened overall collector portal.
+ // Their existing IDs are preserved so the current ranking renderer continues to work.
+ (() => {
+  const destination=$('collectorPerformanceHighlights');
+  ['podium','lowestPerformer'].forEach(id=>{
+   const node=$(id);
+   const card=node?.closest('.card');
+   if(destination&&card&&!destination.contains(card))destination.appendChild(card);
+  });
+ })();
 </script>
 </body>
 </html>
