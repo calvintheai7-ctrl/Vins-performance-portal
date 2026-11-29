@@ -579,6 +579,11 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  #collectorsPortal .rank-item,#collectorsPortal .portal-back{transition:none}
 }
 
+
+/* Public anonymous channel and isolated administrator feature pages */
+.public-anonymous-message{border:1px solid #f1d5e0;background:linear-gradient(145deg,#fff7fa,#fff);box-shadow:0 10px 26px #9f42600d}
+#legacyAdminReports:not([hidden]){display:block;position:relative;isolation:isolate;width:100%;min-height:55vh;background:#fff;border:1px solid #e5eaf2;border-radius:18px;padding:12px;z-index:1}
+#legacyAdminReports .admin-management-card.active{position:relative;display:block;width:100%;max-width:100%;margin:0 auto 14px}
 </style>
 
 <style>
@@ -598,10 +603,9 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </head>
 <body>
 <div id="brichUpdateNotice" role="status" aria-live="polite" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:auto;bottom:max(16px,env(safe-area-inset-bottom));max-width:700px;margin:auto;padding:14px 15px;border-radius:14px;background:#082b58;color:#fff;box-shadow:0 8px 28px #07152f55;font:14px system-ui,sans-serif">
- <div style="font-weight:800;margin-bottom:4px">A new BRICH update is being installed</div>
- <div style="font-size:13px;opacity:.92">Your saved information is safe. BRICH will refresh automatically when the update is ready.</div>
- <button id="brichUpdateRefresh" type="button" style="margin-top:10px;background:#fff;color:#104b8d;padding:9px 14px;border-radius:9px;font-weight:800">Refresh BRICH</button>
- <button id="brichUpdateLater" type="button" style="margin:10px 0 0 10px;background:#234b78;color:#fff;padding:9px 12px;border-radius:9px">Later</button>
+ <div style="font-weight:800;margin-bottom:4px">Automatic BRICH updates are being deployed</div>
+ <div style="font-size:13px;opacity:.92">Your saved information is safe. BRICH will refresh automatically when deployment completes.</div>
+ 
 </div>
 
 <div id="brichLaunch" aria-label="BRICH is starting" aria-live="polite">
@@ -659,11 +663,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <p class="small" id="loginHint">Select your profile and enter your PIN.</p>
 </div>
 </section>
-<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
-<section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
-<div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
-<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
-<section id="anonymousMessageCard" class="card hidden" aria-labelledby="anonymousMessageTitle">
+<section id="anonymousMessageCard" class="card public-anonymous-message" aria-labelledby="anonymousMessageTitle">
  <h2 id="anonymousMessageTitle">✉️ Anonymous message to management</h2>
  <p class="small">Share a concern, complaint or suggestion privately. Your name, account ID and contact details are not collected or attached to your message. Avoid including details that identify you in the message itself.</p>
  <label for="anonymousMessageCategory">Message category</label>
@@ -673,6 +673,12 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button class="primary full" id="sendAnonymousMessage" type="button">Send anonymously</button>
  <p class="small" id="anonymousMessageStatus" role="status" aria-live="polite"></p>
 </section>
+
+<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+<section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
+<div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
+<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
+
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
 <div class="card"><h2>🗓️ Weekly performance entry</h2><p class="admin-subtitle">Submit one combined report for the selected reporting block. Choose any date within the block; the portal will assign it to the correct period.</p>
@@ -819,10 +825,10 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   <p class="small" id="brichExportMsg" role="status"></p>
  </div>
  <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
-  <h3>🔔 Smart team notifications</h3><p class="small">Send an announcement to every admin, collector and activator. It automatically expires after 6 hours, whether read or unread.</p>
+  <h3>🔔 Smart team notifications</h3><p class="small">Send an announcement to every admin, collector and activator. It appears on their phone or login screen for 10 seconds.</p>
   <label for="brichNoticeTitle">Notification title</label><input id="brichNoticeTitle" maxlength="90" placeholder="e.g. New weekly target">
   <label for="brichNoticeMessage">Message</label><textarea id="brichNoticeMessage" rows="3" maxlength="700" placeholder="Write a clear update for your team"></textarea>
-  <div class="grid"><label><input type="checkbox" id="brichAudienceAdmin" checked> Admins</label><label><input type="checkbox" id="brichAudienceCollector" checked> Collectors</label><label><input type="checkbox" id="brichAudienceActivator" checked> Activators</label></div>
+  <p class="small">This message is sent to every admin, collector and activator and appears on their phone or login screen for 10 seconds.</p>
   <button class="primary full" id="publishBrichNotice">Publish notification</button><p class="small" id="brichNoticeMsg" role="status"></p>
  </div>
 
@@ -1068,7 +1074,7 @@ async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)re
 $('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
 
 $('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
-$('publishBrichNotice')?.addEventListener('click',async()=>{const title=$('brichNoticeTitle').value.trim(),message=$('brichNoticeMessage').value.trim(),audience=['admin','collector','activator'];if(!title||!message)return $('brichNoticeMsg').textContent='Enter a title and message.';const b=$('publishBrichNotice');b.disabled=true;try{await apiRequest('create_notification',{title,message,audience});$('brichNoticeTitle').value='';$('brichNoticeMessage').value='';$('brichNoticeMsg').textContent='✓ Notification sent to everyone. It will disappear automatically after 6 hours.';toast('🔔 BRICH notification published');}catch(e){$('brichNoticeMsg').textContent='Could not publish: '+e.message;}finally{b.disabled=false;}});
+$('publishBrichNotice')?.addEventListener('click',async()=>{const title=$('brichNoticeTitle').value.trim(),message=$('brichNoticeMessage').value.trim(),audience=['admin','collector','activator'];if(!title||!message)return $('brichNoticeMsg').textContent='Enter a title and message.';const b=$('publishBrichNotice');b.disabled=true;try{await apiRequest('create_notification',{title,message,audience:['admin','collector','activator']});$('brichNoticeTitle').value='';$('brichNoticeMessage').value='';$('brichNoticeMsg').textContent='✓ Notification sent to everyone. It will display for 10 seconds.';toast('🔔 BRICH notification published');}catch(e){$('brichNoticeMsg').textContent='Could not publish: '+e.message;}finally{b.disabled=false;}});
 function refreshScoringUI(){
  const w=db.scoring||{collection:90,signup:7,delivery:3};
  [['collectionWeight',w.collection],['signupWeight',w.signup],['deliveryWeight',w.delivery]].forEach(([id,v])=>{if($(id))$(id).value=v;});
@@ -1611,7 +1617,9 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
-  $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;target.classList.add('active');
+  $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;
+  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+  target.classList.add('active');
   if(!target.querySelector('.admin-detail-back')){
    const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to admin dashboard';
    back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});});
