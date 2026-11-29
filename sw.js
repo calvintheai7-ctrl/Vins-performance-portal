@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brich-performance-portal-v45';
+const CACHE_NAME = 'brich-performance-portal-v46';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './brich-icon.svg'];
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
