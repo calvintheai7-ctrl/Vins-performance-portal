@@ -415,6 +415,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div class="admin-menu-panel" id="adminMenuPanel">
  <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
+ <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
 </div>
@@ -436,7 +437,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   <button class="portal-card collectors" data-portal="collectors" type="button"><div><div class="portal-icon">👥</div><h3>OVERALL COLLECTOR PERFORMANCE</h3><p>Overall collector results, targets, collections, sign-ups and deliveries.</p></div><div class="portal-link">Open collector portal →</div></button>
   <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>OVERALL ACTIVATOR PERFORMANCE</h3><p>Activator sign-ups, benchmark and individual performance.</p></div><div class="portal-link">Open activator portal →</div></button>
  </div>
-  <div class="card" id="anonymousInboxCard">
+  <div class="card admin-management-card" id="anonymousInboxCard">
   <div class="section-head"><h3>📥 Anonymous messages</h3><span class="pill" id="anonymousMessageCount">Inbox</span></div>
   <p class="small">Private messages sent by staff. Only signed-in administrators can view, update or delete them.</p>
   <button class="secondary full" id="refreshAnonymousMessages" type="button">Refresh inbox</button>
@@ -622,7 +623,7 @@ let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
 const PORTAL_API_URL=SUPABASE_URL+'/functions/v1/quick-worker';
-let portalAuthToken='',cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null,cloudPollTimer=null,notificationPollTimer=null,notificationsLoading=false,currentNotifications=[],brichRequestErrors=0,brichLastRequestAt=null;
+let portalDirectory={staff:[],activators:[]},portalAuthToken='',cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null,cloudPollTimer=null,notificationPollTimer=null,notificationsLoading=false,currentNotifications=[],brichRequestErrors=0,brichLastRequestAt=null;
 function updateSystemHealth(){
  const el=$('brichSystemHealth');if(!el)return;
  const online=navigator.onLine;
@@ -676,7 +677,7 @@ $('anonymousMessageInbox')?.addEventListener('click',async e=>{
 });
 
 const persist=()=>{
- 
+ if(role==='admin'){portalDirectory={staff:db.staff.map(({id,name})=>({id,name})),activators:db.activators.map(({id,name})=>({id,name}))};}
  localStorage.setItem(KEY,JSON.stringify(db));
  if(cloudReady&&!cloudApplying&&role==='admin'&&portalAuthToken){
   clearTimeout(cloudSaveTimer);
@@ -737,7 +738,9 @@ async function initializeCloudSync(){
  const loginButton=$('loginBtn');if(loginButton)loginButton.disabled=true;
  try{
   const result=await apiRequest('directory',{},false);
-  cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
+  // The public directory is for login choices only. Never treat its partial
+  // name/ID records as the full performance database or write them to storage.
+  portalDirectory={staff:Array.isArray(result.state?.staff)?result.state.staff:[],activators:Array.isArray(result.state?.activators)?result.state.activators:[]};
   cloudReady=true;refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
   restorePortalSession();if(loginButton)loginButton.disabled=false;toast('✓ Secure shared database connected',4000);
  }catch(error){cloudApplying=false;console.error(error);if(loginButton)loginButton.disabled=false;toast('DATABASE ERROR: '+(error&&error.message?error.message:String(error)),12000);}
@@ -786,7 +789,7 @@ const today=()=>new Date().toISOString().slice(0,10);
 const averageCustomers=()=>{const counts=db.staff.map(s=>Number(latest(s)?.customerCount||0)).filter(n=>n>0);return counts.length?counts.reduce((a,b)=>a+b,0)/counts.length:0};
 const score=(s,r)=>{const ratio=(a,t)=>t>0?Math.max(0,a/t):0;const w=db.scoring||{collection:90,signup:7,delivery:3};const target=Number(r.cashTarget)||0,actual=Number(r.cashActual)||0;const collection=target>0?Math.min(90,90*ratio(actual,target))+Math.max(0,actual-target)/1000:0;const signup=Math.min(1,ratio(Number(r.signupActual)||0,Number(r.signupTarget)||0))*(Number(w.signup)||0);const delivery=Math.min(1,ratio(Number(r.thirdActual)||0,Number(r.thirdTarget)||0))*(Number(w.delivery)||0);return Math.max(0,Math.min(100,Math.round((collection+signup+delivery)*10)/10))};
 const latest=s=>{const ds=Object.keys(s.reports||{}).sort();return ds.length?s.reports[ds.at(-1)]:null};
-function refreshSelect(){ $('collector').innerHTML=db.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('activatorSelect').innerHTML=db.activators.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');}
+function refreshSelect(){ const collectors=cloudReady&&portalDirectory.staff.length?portalDirectory.staff:db.staff,activators=cloudReady&&portalDirectory.activators.length?portalDirectory.activators:db.activators;$('collector').innerHTML=collectors.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('activatorSelect').innerHTML=activators.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');}
 function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,latest(s)):0})).sort((a,b)=>b.v-a.v)}
 const SESSION_KEY='brich-portal-session-v1';
 function showSignedInPortal(){
@@ -1234,6 +1237,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 });
 
 
+const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
 function closeAdminMenu(){
  const panel=$('adminMenuPanel');panel?.classList.remove('open');
  $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
@@ -1275,7 +1279,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
   if(target?.id==='editStaffChoiceCard'||target?.id==='deleteStaffCard')refreshDeleteStaffSelect();
- if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();}
+ if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();}if(target?.id==='anonymousInboxCard')loadAnonymousMessages();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
