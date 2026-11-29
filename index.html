@@ -587,7 +587,7 @@ let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
 const PORTAL_API_URL=SUPABASE_URL+'/functions/v1/quick-worker';
-let portalAuthToken='',cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null,cloudPollTimer=null,currentNotifications=[];
+let portalAuthToken='',cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null,cloudPollTimer=null,notificationPollTimer=null,currentNotifications=[];
 async function apiRequest(action,payload={},authenticated=true){
  const headers={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
  if(authenticated&&portalAuthToken)headers.Authorization='Bearer '+portalAuthToken;
@@ -631,6 +631,8 @@ function queueCloudSave(){
 }
 function startCloudPolling(){
  if(cloudPollTimer)clearInterval(cloudPollTimer);
+ if(notificationPollTimer)clearInterval(notificationPollTimer);
+ notificationPollTimer=setInterval(loadNotifications,20000);
  cloudPollTimer=setInterval(async()=>{
   if(!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
   try{
@@ -726,6 +728,7 @@ async function login(){
 }
 function restorePortalSession(){
  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
+ if(notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
  portalAuthToken='';localStorage.removeItem(SESSION_KEY);active=null;role=null;
  $('app').classList.add('hidden');$('login').classList.remove('hidden');resetLoginFlow();
 }
