@@ -17,7 +17,7 @@ begin
   if jsonb_typeof(incoming->0)='object' and (incoming->0) ? 'id' then
    merged_array:=target;
    for item in select value from jsonb_array_elements(incoming) loop
-    select exists(select 1 from jsonb_array_elements(merged_array) e where e->>'id'=item->>'id') into found;
+    select exists(select 1 from jsonb_array_elements(merged_array) as x(value) where value->>'id'=item->>'id') into found;
     if found then
      select coalesce(jsonb_agg(case when value->>'id'=item->>'id' then public.portal_jsonb_merge(value,item) else value end order by ord),'[]'::jsonb)
        into merged_array from jsonb_array_elements(merged_array) with ordinality as e(value,ord);
