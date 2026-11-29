@@ -1520,7 +1520,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
   notice.style.display='block';updateNoticeShown=true;
   if(refresh){refresh.style.display=complete?'none':'inline-block';refresh.disabled=true;refresh.textContent=complete?'Done':'Installing automatically…';}
   if(later)later.style.display='none';
-  if(complete)setTimeout(()=>{notice.style.display='none';},10000);
+  setTimeout(()=>{notice.style.display='none';},5000);
  };
  if(sessionStorage.getItem('brichUpdateCompleted')==='1'){
   sessionStorage.removeItem('brichUpdateCompleted');
