@@ -1001,7 +1001,7 @@ function renderNewAdminPortal(){
   });
   return {a,total:vals.reduce((n,[,r])=>n+Number(r.signups||0),0),count:vals.length};
  }).sort((x,y)=>y.total-x.total);
- const values=actRows.map(x=>x.total),benchmark=values.length?Math.max(...values)+10:0;
+ const values=actRows.map(x=>x.total),benchmark=values.length?Math.max(...values)+4:0;
  actRows.forEach(x=>x.pct=benchmark>0?Math.round(x.total/benchmark*100):0);
  if($('activatorPortalMetrics'))$('activatorPortalMetrics').innerHTML=[
   ['⚡ Activators',db.activators.length],['✍️ Total sign-ups',actRows.reduce((n,x)=>n+x.total,0).toLocaleString()],
