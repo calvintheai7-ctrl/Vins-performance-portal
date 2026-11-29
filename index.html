@@ -1275,25 +1275,42 @@ function renderNewAdminPortal(){
  }
 function buildBusinessSuggestions(){
  const t=periodTotals(),items=[],pct=n=>Math.round(n)+'%';
- if(!t.rows.length)items.push(['Reporting coverage','No reports were submitted in this period. Ask collectors to submit reports for the same week or month before making performance decisions.']);
+ const now=new Date(),start=weekStartKey(today()),end=weekEndKey(start);
+ const activatorRows=db.activators.map(a=>{
+  const entries=Object.entries(a.entries||{}).filter(([d])=>{
+   const dt=new Date(d+'T12:00:00');
+   return selectedPeriod==='monthly'?(dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth()):(d>=start&&d<=end);
+  });
+  return {name:a.name,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};
+ });
+ const activeReporters=activatorRows.filter(a=>a.count>0);
+ const activatorTotal=activatorRows.reduce((n,a)=>n+a.total,0);
+ if(!t.rows.length)items.push(['Collector reporting','No collector reports were submitted in this period. Ask collectors to submit reports before assessing collections, collector sign-ups or delivery performance.']);
  else{
   if(!t.cashTarget)items.push(['Collection target data','No collection targets were recorded. Confirm that targets are assigned before assessing collection achievement.']);
-  else if(t.cashPct<80)items.push(['Collections · weak area',`Collections reached ${pct(t.cashPct)} of target. Review overdue customer follow-ups, route coverage and payment barriers, then set weekly recovery milestones.`]);
+  else if(t.cashPct<80)items.push(['Collections · weak area',`Collections reached ${pct(t.cashPct)} of target. Review overdue customer follow-ups, route coverage and payment barriers, then set recovery milestones.`]);
   else if(t.cashPct<100)items.push(['Collections · opportunity',`Collections reached ${pct(t.cashPct)} of target. Identify the collectors and days contributing most, then repeat those practices to close the remaining gap.`]);
   else items.push(['Collections · positive result',`Collections met or exceeded target at ${pct(t.cashPct)}. Document the practices that worked and confirm the result is repeatable before adjusting targets.`]);
-  if(!t.signupTarget)items.push(['Sign-up targets','No sign-up targets were recorded. Set clear expectations so actual sign-ups can be assessed fairly.']);
-  else if(t.signupPct<70)items.push(['Sign-ups · weak area',`Sign-ups reached ${pct(t.signupPct)} of target. Coach the customer pitch, track prospect conversations and follow-ups, and identify locations with stronger conversion.`]);
-  else if(t.signupPct<100)items.push(['Sign-ups · opportunity',`Sign-ups reached ${pct(t.signupPct)} of target. Compare conversion by collector and share the best-performing outreach approach.`]);
-  else items.push(['Sign-ups · positive result',`The team achieved ${pct(t.signupPct)} of its sign-up target. Capture the successful acquisition methods and check customer onboarding quality.`]);
+  if(!t.signupTarget)items.push(['Collector sign-up targets','No collector sign-up targets were recorded. Set clear expectations so actual sign-ups can be assessed fairly.']);
+  else if(t.signupPct<70)items.push(['Collector sign-ups · weak area',`Collector sign-ups reached ${pct(t.signupPct)} of target. Coach the customer pitch, track prospect conversations and identify locations with stronger conversion.`]);
+  else if(t.signupPct<100)items.push(['Collector sign-ups · opportunity',`Collector sign-ups reached ${pct(t.signupPct)} of target. Compare conversion by collector and share the best-performing outreach approach.`]);
+  else items.push(['Collector sign-ups · positive result',`Collectors achieved ${pct(t.signupPct)} of their sign-up target. Capture successful acquisition methods and check onboarding quality.`]);
   if(!t.expected)items.push(['Deliveries · missing data','Expected delivery totals were not submitted. Record assigned deliveries as well as successful deliveries to calculate delivery performance.']);
   else if(t.deliveryPct<90)items.push(['Deliveries · improvement needed',`Delivery success is ${pct(t.deliveryPct)} (${t.delivered} of ${t.expected}). Categorise failed deliveries, confirm customer availability and addresses, and assign follow-up ownership.`]);
   else items.push(['Deliveries · positive result',`Delivery success is ${pct(t.deliveryPct)}. Maintain the current process and monitor unsuccessful deliveries to protect service quality.`]);
   const reporters=new Set(t.rows.map(x=>x.staff.id));
-  if(reporters.size<db.staff.length)items.push(['Missed reporting','Only '+reporters.size+' of '+db.staff.length+' collectors reported. Follow up with the remaining '+(db.staff.length-reporters.size)+' to improve report coverage.']);
+  if(reporters.size<db.staff.length)items.push(['Collector reporting coverage','Only '+reporters.size+' of '+db.staff.length+' collectors reported. Follow up with the remaining '+(db.staff.length-reporters.size)+' to improve coverage.']);
   const best=[...t.rows].sort((a,b)=>b.v-a.v)[0];
-  if(best)items.push(['Team opportunity',best.staff.name+' recorded the strongest submitted score ('+best.v+'%). Review their working practices and share relevant techniques with colleagues.']);
+  if(best)items.push(['Collector team opportunity',best.staff.name+' recorded the strongest submitted score ('+best.v+'%). Review their working practices and share relevant techniques with colleagues.']);
  }
- $('aiSuggestionsContent').innerHTML=items.map(([h,b])=>`<div class="ai-result"><b>${esc(h)}</b><div>${esc(b)}</div></div>`).join('')+'<p class="small">Recommendations are generated from the portal’s submitted figures using built-in analysis rules. A separate external generative-AI service is not connected in this file.</p>';
+ if(activeReporters.length){
+  const bestActivator=[...activeReporters].sort((a,b)=>b.total-a.total)[0];
+  items.push(['Activator performance',activeReporters.length+' of '+db.activators.length+' activators submitted entries, recording '+activatorTotal.toLocaleString()+' sign-ups in total. The leading activator is '+bestActivator.name+' with '+bestActivator.total.toLocaleString()+' sign-ups.']);
+  if(activeReporters.length<db.activators.length)items.push(['Activator reporting coverage','Only '+activeReporters.length+' of '+db.activators.length+' activators submitted entries in this period. Follow up with the others so company-wide performance is complete.']);
+  if(activatorTotal<activeReporters.length*70)items.push(['Activator growth opportunity','The reporting activators averaged '+Math.round(activatorTotal/activeReporters.length)+' sign-ups each. Review prospecting locations, daily activity and follow-up consistency against the 70-sign-up benchmark.']);
+  else items.push(['Activator team strength','The reporting activators averaged '+Math.round(activatorTotal/activeReporters.length)+' sign-ups each, meeting or exceeding the 70-sign-up benchmark. Identify the methods behind the result and share them across the team.']);
+ }else items.push(['Activator reporting','No activator entries were recorded for this period. Ask activators to submit their sign-up totals so the business review includes the full company.']);
+ $('aiSuggestionsContent').innerHTML=items.map(([h,b])=>`<div class="ai-result"><b>${esc(h)}</b><div>${esc(b)}</div></div>`).join('')+'<p class="small">These recommendations are calculated from saved company performance data using built-in analysis rules. No external generative-AI service is connected, so this is data-driven automated analysis rather than a live chatbot.</p>';
 }
 function openPortal(name){
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;
@@ -1304,7 +1321,7 @@ function openPortal(name){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function returnAdminHome(){
- ['businessPortal','collectorsPortal','activatorsPortal'].forEach(id=>$(id).hidden=true);
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal'].forEach(id=>$(id).hidden=true);
  $('adminHome').hidden=false;$('legacyAdminReports').hidden=true;window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
