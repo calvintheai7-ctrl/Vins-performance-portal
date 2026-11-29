@@ -329,7 +329,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL ACTIVATOR PERFORMANCE</h2>
- <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Highest activator sign-ups + 4</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
+ <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Dynamic average of sign-ups per reporting activator</p><p class="small">Performance % = individual sign-ups ÷ reporting-activator average × 100. The average changes automatically with actual market results; no fixed target is imposed.</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
 </section>
 <div id="legacyAdminReports">
 <div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>✏️ Edit staff</h2><span class="pill">Choose account type</span></div><p class="admin-subtitle">Choose which type of staff account you want to edit.</p><div class="grid"><button class="primary" type="button" data-open-edit="collector">👥 Edit collector</button><button class="primary" type="button" data-open-edit="activator">⚡ Edit activator</button></div></div>
@@ -787,8 +787,8 @@ $('addStaff').addEventListener('click',()=>loadingButton($('addStaff'),'Creating
 
 function activatorStandings(){
  const month=today().slice(0,7);
- const rows=db.activators.map(a=>({a,total:Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month).reduce((n,[,r])=>n+Number(r.signups||0),0)})).sort((x,y)=>y.total-x.total);
- const highest=rows.length?Math.max(...rows.map(x=>x.total)):0,benchmark=highest+4;
+ const rows=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};}).filter(x=>x.count>0).sort((x,y)=>y.total-x.total);
+ const benchmark=rows.length?rows.reduce((n,x)=>n+x.total,0)/rows.length:0;
  rows.forEach((x,i)=>{x.rank=i+1;x.percent=benchmark>0?Math.round(x.total/benchmark*100):0;});
  return rows;
 }
@@ -799,7 +799,7 @@ function renderActivator(){
  const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
  $('myActivatorPercent').textContent=mine?mine.percent+'%':'—';
- $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Percentage is measured against the monthly target (highest sign-ups + 4).':'No activator standings are available yet.';
+ $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Percentage is measured against the average sign-ups of activators who submitted at least one entry this month.':'No activator standings are available yet.';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{const date=$('activatorDate').value,n=Number($('activatorSignups').value);if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='Saving entry to shared database…';await new Promise(resolve=>setTimeout(resolve,450));await cloudSaveChain;if(cloudLastError){$('activatorSaveMsg').textContent='Entry is on this device, but database saving failed. Please try again.';}else if(cloudReady){$('activatorSaveMsg').textContent='✓ Entry saved to the shared database. Your rank and percentage are updated.';toast('✓ Entry saved to shared database');}else{$('activatorSaveMsg').textContent='Entry saved on this device. Shared database is not connected.';}});
 function refreshActivatorAdmin(){
@@ -1001,16 +1001,16 @@ function renderNewAdminPortal(){
   });
   return {a,total:vals.reduce((n,[,r])=>n+Number(r.signups||0),0),count:vals.length};
  }).sort((x,y)=>y.total-x.total);
- const values=actRows.map(x=>x.total),benchmark=values.length?Math.max(...values)+4:0;
- actRows.forEach(x=>x.pct=benchmark>0?Math.round(x.total/benchmark*100):0);
+ const reportingActivators=actRows.filter(x=>x.count>0),benchmark=reportingActivators.length?reportingActivators.reduce((n,x)=>n+x.total,0)/reportingActivators.length:0;
+ actRows.forEach(x=>x.pct=x.count&&benchmark>0?Math.round(x.total/benchmark*100):0);
  if($('activatorPortalMetrics'))$('activatorPortalMetrics').innerHTML=[
   ['⚡ Activators',db.activators.length],['✍️ Total sign-ups',actRows.reduce((n,x)=>n+x.total,0).toLocaleString()],
-  ['📋 Reporting activators',actRows.filter(x=>x.count).length],['🎯 Benchmark',benchmark?benchmark.toLocaleString(undefined,{maximumFractionDigits:1}):'—']
+  ['📋 Reporting activators',reportingActivators.length],['📊 Average benchmark',benchmark?benchmark.toLocaleString(undefined,{maximumFractionDigits:1}):'—']
  ].map(([l,v])=>`<div class="summary-tile"><span class="small">${l}</span><b>${v}</b></div>`).join('');
  const medals=['🥇','🥈','🥉'];
  if($('activatorPodium'))$('activatorPodium').innerHTML=actRows.length?actRows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.pct}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'';
- if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct}%</div><div class="activator-rank-label">of benchmark</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
- if($('activatorBenchmark'))$('activatorBenchmark').textContent=benchmark?benchmark.toLocaleString(undefined,{maximumFractionDigits:1})+' sign-ups':'Awaiting activator entries.';
+ if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct}%</div><div class="activator-rank-label">of average</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
+ if($('activatorBenchmark'))$('activatorBenchmark').textContent=benchmark?benchmark.toLocaleString(undefined,{maximumFractionDigits:1})+' average sign-ups per reporting activator':'Awaiting submitted activator entries.';
  }
 function buildBusinessSuggestions(){
  const t=periodTotals(),items=[],pct=n=>Math.round(n)+'%';
