@@ -303,6 +303,24 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 #brichUpdateNotice[style*="display: block"]{animation:brichNoticeDrop .48s cubic-bezier(.2,.85,.25,1) both;transform-origin:top center}
 @keyframes brichNoticeDrop{0%{opacity:0;transform:translateY(-115%) scale(.97)}70%{opacity:1;transform:translateY(5px) scale(1)}100%{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){#brichUpdateNotice[style*="display: block"]{animation:none}}
+
+/* BRICH weekly champions: animated emoji celebration */
+#brichCelebration{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 15%,#263d68ee,#050914f5 72%);overflow:hidden;color:#fff}
+#brichCelebration.active{display:flex;animation:brichFade .35s ease both}
+#brichCelebration .celebrate-card{position:relative;z-index:2;width:min(100%,480px);max-height:88vh;overflow:auto;text-align:center;padding:25px 19px;border:1px solid #d6b45b88;border-radius:24px;background:linear-gradient(145deg,#17243aee,#080e1bea);box-shadow:0 24px 80px #0009}
+#brichCelebration h2{font-size:clamp(26px,7vw,38px);line-height:1.05;color:#ffe39a;margin:8px 0}
+#brichCelebration .party-emojis{font-size:clamp(28px,9vw,48px);letter-spacing:5px;animation:partyBounce 1.1s ease-in-out infinite alternate}
+#brichCelebration .champion-row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;margin:7px 0;border:1px solid #ffffff20;border-radius:12px;background:#ffffff0b;text-align:left;font-size:13px}
+#brichCelebration .champion-row b{color:#ffe39a}
+#brichCelebration .close-celebration{width:100%;margin-top:16px;background:linear-gradient(90deg,#e6b94f,#ffe39a);color:#20172b}
+.brich-confetti{position:absolute;top:-12vh;font-size:25px;animation:confettiFall var(--fall,4s) linear infinite;left:var(--left,50%);animation-delay:var(--delay,0s);pointer-events:none}
+@keyframes confettiFall{to{transform:translate3d(var(--drift,40px),115vh,0) rotate(620deg);opacity:.25}}
+@keyframes partyBounce{to{transform:translateY(-8px) scale(1.08)}}
+@keyframes brichFade{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.brich-confetti,#brichCelebration .party-emojis{animation:none!important}}
+.friday-controls{display:grid;gap:9px;margin:14px 0}
+.friday-controls button{width:100%;background:linear-gradient(110deg,#152b4c,#245b9c);color:#fff;box-shadow:0 8px 20px #15345c22}
+.friday-controls button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 
 <style>
@@ -371,7 +389,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <p class="small" id="loginHint">Select your profile and enter your PIN.</p>
 </div>
 </section>
-<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+<div id="brichCelebration" role="dialog" aria-modal="true" aria-label="BRICH weekly champions"><div class="celebrate-card"><div class="party-emojis">🎉 🎉 🎉</div><div class="small" style="color:#d6c28b;letter-spacing:2px;font-weight:800">BRICH WEEKLY HONOURS</div><h2>THE CHAMPIONS!</h2><p id="celebrationWeek" style="color:#d8e2f1"></p><div id="celebrationWinners"></div><div class="party-emojis">🎊 🏆 🎊</div><button type="button" class="close-celebration" id="closeBrichCelebration">Celebrate!</button></div></div><div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
 <section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
 <div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
 <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
@@ -433,7 +451,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  </div>
 </div>
 <section class="portal-view ops-view" id="earlyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🚦 Early-warning intelligence</h2><p class="admin-subtitle">Flags are calculated from the latest saved weekly reports and activator entries.</p><div id="earlyWarningContent"></div><button class="primary full" id="sendWarningNotices">Send warning summary to admins</button><p class="small" id="warningNoticeStatus"></p></section>
-<section class="portal-view ops-view" id="fridayOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🏆 Weekly performance appraisal</h2><p class="admin-subtitle" id="fridayPeriodLabel"></p><div id="fridayAppraisalContent"></div><p class="notice">This is a live weekly review. The existing appraisal archive remains the place to close and save a week.</p></section>
+<section class="portal-view ops-view" id="fridayOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🏆 Weekly performance appraisal</h2><p class="admin-subtitle" id="fridayPeriodLabel"></p><div class="friday-controls"><button type="button" id="closeAndViewWeeklyEntries">🔒 Close Entries & View All Entries</button><p class="small" id="weeklyCloseStatus">Entries remain open until the manager closes and publishes the weekly results.</p></div><div id="fridayAppraisalContent"></div></section>
 <section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
 <section class="portal-view ops-view" id="auditOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🛡️ Audit trail</h2><p class="admin-subtitle">Records changes captured when portal data is saved. Older changes made before this feature was added are not included.</p><div id="auditTrailContent"></div></section>
 <section class="portal-view" id="businessPortal" hidden>
@@ -1037,7 +1055,7 @@ function renderActivator(){
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
- if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}
+ if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}if(role!=='admin'&&isPeriodLocked(date)){ $('activatorSaveMsg').textContent='🔒 This reporting period has been closed by the manager.';return;}
  const button=$('saveActivatorReport'),old=button.textContent;button.disabled=true;button.textContent='Saving securely…';$('activatorSaveMsg').textContent='Sending entry to the shared database…';
  try{await apiRequest('activator_report',{date,count:n});active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='✓ Entry securely saved. Your rank and percentage are updated.';toast('✓ Activator entry saved');}
  catch(error){$('activatorSaveMsg').textContent='Save failed: '+error.message+' Please retry.';}
@@ -1406,14 +1424,57 @@ $('sendWarningNotices')?.addEventListener('click',async()=>{
  db.activators.forEach(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.startsWith(today().slice(0,7)));const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);if(!entries.length)items.push(a.name+': no entries this month');else if(total<70*new Date().getDate()/30*.65)items.push(a.name+': sign-ups behind monthly pace');});
  const message=items.slice(0,18).join('; ');try{await apiRequest('create_notification',{title:'BRICH early-warning summary',message:message||'No warnings.',audience:['admin']});$('warningNoticeStatus').textContent='✓ Warning summary sent to administrators.';toast('Admin warning notification sent');}catch(e){$('warningNoticeStatus').textContent='Could not send: '+e.message;}
 });
+function showBrichCelebration(w,results){
+ const overlay=$('brichCelebration');if(!overlay)return;
+ const winners=results||db.weekClosures?.[w]?.results||{};
+ $('celebrationWeek').textContent='Week '+w+' · '+weekEndKey(w);
+ const rows=[];
+ if(winners.collector)rows.push(['🥇 Collector of the Week',winners.collector.name,(Number(winners.collector.score)||0).toFixed(1)+'%']);
+ if(winners.improved)rows.push(['🚀 Most Improved',winners.improved.name,(Number(winners.improved.delta)>=0?'+':'')+(Number(winners.improved.delta)||0).toFixed(1)+' pts']);
+ if(winners.activator)rows.push(['⚡ Activator Champion',winners.activator.name,Number(winners.activator.signups||0)+' sign-ups']);
+ $('celebrationWinners').innerHTML=rows.map(x=>'<div class="champion-row"><span>'+esc(x[0])+'<br><b>'+esc(x[1])+'</b></span><strong>'+esc(x[2])+'</strong></div>').join('')||'<p>Thank you to everyone who submitted their entries!</p>';
+ overlay.classList.add('active');
+ const confetti=['🎉','🎊','✨','🥳','🎈'];overlay.querySelectorAll('.brich-confetti').forEach(x=>x.remove());
+ for(let i=0;i<22;i++){const p=document.createElement('span');p.className='brich-confetti';p.textContent=confetti[i%confetti.length];p.style.setProperty('--left',(Math.random()*100)+'%');p.style.setProperty('--fall',(3+Math.random()*3)+'s');p.style.setProperty('--delay',(-Math.random()*5)+'s');p.style.setProperty('--drift',(Math.random()*140-70)+'px');overlay.appendChild(p);}
+}
+$('closeBrichCelebration')?.addEventListener('click',()=>$('brichCelebration').classList.remove('active'));
 function renderFridayAppraisal(){
  const wk=currentWeekKey(),t=weekSummary(wk),rank=db.staff.map(s=>{const r=s.reports?.[wk];return {s,r,v:r?score(s,r):0};}).filter(x=>x.r).sort((a,b)=>b.v-a.v);
  const activatorTotals=db.activators.map(a=>({name:a.name,total:Object.entries(a.entries||{}).filter(([d])=>d>=wk&&d<=weekEndKey(wk)).reduce((n,[,r])=>n+Number(r.signups||0),0)})).sort((a,b)=>b.total-a.total);
  const improved=db.staff.map(s=>{const dates=Object.keys(s.reports||{}).sort();const current=s.reports?.[wk];if(!current||dates.length<2)return null;const prior=s.reports[dates.filter(d=>d!==wk).at(-1)];return {name:s.name,delta:score(s,current)-score(s,prior)};}).filter(Boolean).sort((a,b)=>b.delta-a.delta);
  const money=n=>'GH₵'+Number(n||0).toLocaleString();
- $('fridayPeriodLabel').textContent='Week '+wk+' to '+weekEndKey(wk)+' · '+t.rows.length+' collector report(s) and '+activatorTotals.filter(x=>x.total>0).length+' reporting activator(s)';
- $('fridayAppraisalContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Collections</span><b>'+money(t.cash)+'</b></div><div class="ops-kpi"><span class="small">Sign-ups</span><b>'+t.signups.toLocaleString()+'</b></div><div class="ops-kpi"><span class="small">Deliveries</span><b>'+t.delivered+'/'+t.expected+'</b></div><div class="ops-kpi"><span class="small">Reports received</span><b>'+t.rows.length+'/'+db.staff.length+'</b></div></div><div class="ops-item"><strong>🥇 Top collector</strong><div class="small">'+(rank[0]?esc(rank[0].s.name)+' · '+rank[0].v.toFixed(1)+'%':'No collector reports yet')+'</div></div><div class="ops-item"><strong>📈 Most improved</strong><div class="small">'+(improved[0]?esc(improved[0].name)+' · '+(improved[0].delta>=0?'+':'')+improved[0].delta.toFixed(1)+' points versus their previous report':'Not enough prior reports to compare')+'</div></div><div class="ops-item"><strong>⚡ Leading activator</strong><div class="small">'+(activatorTotals[0]&&activatorTotals[0].total?esc(activatorTotals[0].name)+' · '+activatorTotals[0].total+' sign-ups':'No activator sign-ups entered this week')+'</div></div><div class="ops-item"><strong>🤝 Needs support</strong><div class="small">'+(rank.filter(x=>x.v<70).map(x=>esc(x.s.name)+' ('+x.v.toFixed(1)+'%)').join(', ')||'No reported collector below 70%, or no reports available')+'</div></div>';
+ const closed=!!db.weekClosures[wk]?.closed,published=!!db.weekClosures[wk]?.published;
+ $('fridayPeriodLabel').textContent='Week '+wk+' to '+weekEndKey(wk)+' · '+t.rows.length+'/'+db.staff.length+' collector reports and '+activatorTotals.filter(x=>x.total>0).length+'/'+db.activators.length+' reporting activator(s)';
+ const closeBtn=$('closeAndViewWeeklyEntries');if(closeBtn){closeBtn.disabled=closed;closeBtn.textContent=published?'✓ Results Published':closed?'🔒 Entries Closed':'🔒 Close Entries & View All Entries';}
+ $('weeklyCloseStatus').textContent=published?'This week is closed. The final results have been published to the whole team.':closed?'Entries are locked. The manager can review all submitted entries below.':'Waiting for manager closure. Incomplete submissions will be clearly marked.';
+ $('fridayAppraisalContent').innerHTML=(closed?'<div class="notice">🔒 Entries are closed. These are the saved entries available for the final review.</div>':'<div class="notice">Live submissions are provisional. No winner is final until the manager closes entries.</div>')+'<div class="ops-kpis"><div class="ops-kpi"><span class="small">Collections</span><b>'+money(t.cash)+'</b></div><div class="ops-kpi"><span class="small">Sign-ups</span><b>'+t.signups.toLocaleString()+'</b></div><div class="ops-kpi"><span class="small">Deliveries</span><b>'+t.delivered+'/'+t.expected+'</b></div><div class="ops-kpi"><span class="small">Reports received</span><b>'+t.rows.length+'/'+db.staff.length+'</b></div></div><div class="ops-item"><strong>🥇 Top collector</strong><div class="small">'+(rank[0]?esc(rank[0].s.name)+' · '+rank[0].v.toFixed(1)+'%':'No collector reports yet')+'</div></div><div class="ops-item"><strong>📈 Most improved</strong><div class="small">'+(improved[0]?esc(improved[0].name)+' · '+(improved[0].delta>=0?'+':'')+improved[0].delta.toFixed(1)+' points versus their previous report':'Not enough prior reports to compare')+'</div></div><div class="ops-item"><strong>⚡ Leading activator</strong><div class="small">'+(activatorTotals[0]&&activatorTotals[0].total?esc(activatorTotals[0].name)+' · '+activatorTotals[0].total+' sign-ups':'No activator sign-ups entered this week')+'</div></div><div class="ops-item"><strong>🤝 Needs support</strong><div class="small">'+(rank.filter(x=>x.v<70).map(x=>esc(x.s.name)+' ('+x.v.toFixed(1)+'%)').join(', ')||'No reported collector below 70%, or no reports available')+'</div></div>';
 }
+async function closeAndPublishWeeklyResults(){
+ if(role!=='admin')return;
+ const wk=currentWeekKey();if(db.weekClosures[wk]?.closed){toast('This week is already closed');return;}
+ const missingCollectors=db.staff.filter(s=>!s.reports?.[wk]).map(s=>s.name);
+ const missingActivators=db.activators.filter(a=>!Object.keys(a.entries||{}).some(d=>d>=wk&&d<=weekEndKey(wk))).map(a=>a.name);
+ const missing=missingCollectors.length+missingActivators.length;
+ const warning=missing?'\\n\\nStill missing ('+missing+'): '+[...missingCollectors,...missingActivators].join(', ')+'. These will be marked as not submitted.':'';
+ if(!confirm('Close all entries for '+wk+' and publish the final results to every employee?'+warning+'\\n\\nThis locks submissions until an administrator reopens the week.'))return;
+ const t=weekSummary(wk),rank=db.staff.map(s=>({name:s.name,score:s.reports?.[wk]?score(s,s.reports[wk]):0,submitted:!!s.reports?.[wk]})).filter(x=>x.submitted).sort((a,b)=>b.score-a.score);
+ const improved=db.staff.map(s=>{const dates=Object.keys(s.reports||{}).filter(d=>d<wk).sort();const prev=dates.length?s.reports[dates[dates.length-1]]:null,cur=s.reports?.[wk];return cur&&prev?{name:s.name,delta:score(s,cur)-score(s,prev)}:null;}).filter(Boolean).sort((a,b)=>b.delta-a.delta);
+ const activatorRank=db.activators.map(a=>({name:a.name,signups:Object.entries(a.entries||{}).filter(([d])=>d>=wk&&d<=weekEndKey(wk)).reduce((n,[,v])=>n+Number(v.signups||0),0)})).filter(x=>x.signups>0).sort((a,b)=>b.signups-a.signups);
+ const collectors={};db.staff.forEach(st=>{const r=st.reports?.[wk];collectors[st.id]={cash:Number(r?.cashActual||0),signups:Number(r?.signupActual||0),delivered:Number(r?.thirdActual||0),expected:Number(r?.thirdTarget||0)};});
+ const results={collector:rank[0]||null,improved:improved[0]||null,activator:activatorRank[0]||null,collectorRanking:rank,activatorRanking:activatorRank,missingCollectors,missingActivators,publishedAt:new Date().toISOString()};
+ const label='Week '+wk+' to '+weekEndKey(wk);
+ db.weekClosures[wk]={closed:true,published:true,label,closedAt:new Date().toLocaleString(),totals:{cash:t.cash,signups:t.signups,delivered:t.delivered,expected:t.expected},collectors,results};
+ persist();renderFridayAppraisal();showBrichCelebration(wk,results);
+ try{await apiRequest('create_notification',{title:'🏆 BRICH weekly champions are announced!',message:'The manager has closed all entries and published the weekly results. Open BRICH to celebrate the champions and view the final team rankings.',audience:['admin','collector','activator']});toast('🎉 Results published and team notification sent');}
+ catch(e){toast('Results saved, but notification could not be sent: '+e.message,5000);}
+}
+$('closeAndViewWeeklyEntries')?.addEventListener('click',closeAndPublishWeeklyResults);
+let lastCelebrationKey=localStorage.getItem('brichLastCelebration')||'';
+setInterval(()=>{
+ if(!role||!db.weekClosures)return;
+ const keys=Object.keys(db.weekClosures).filter(k=>db.weekClosures[k]?.published).sort();
+ const latest=keys[keys.length-1];if(latest&&latest!==lastCelebrationKey){lastCelebrationKey=latest;localStorage.setItem('brichLastCelebration',latest);if(role!=='admin')showBrichCelebration(latest,db.weekClosures[latest].results);}
+},8000);
 function renderEmployeeHistory(){
  const sel=$('historyPerson'),old=sel.value;sel.innerHTML='<optgroup label="Collectors">'+db.staff.map(s=>'<option value="c:'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup><optgroup label="Activators">'+db.activators.map(a=>'<option value="a:'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</optgroup>';if([...sel.options].some(o=>o.value===old))sel.value=old;else if(sel.options.length)sel.selectedIndex=0;showSelectedHistory();
 }
