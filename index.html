@@ -796,7 +796,9 @@ function renderAdmin(){
   const id=swipeStart.id;swipeStart=null;
   if(id&&dx < -85&&Math.abs(dx)>Math.abs(dy)*1.4){
    const staff=db.staff.find(s=>s.id===id);
-   if(staff&&confirm(`Delete ${staff.name}'s collector profile? Their saved reports and ranking record will also be removed from this device.`)){
+   if(staff&&confirm(`Delete ${staff.name}'s collector profile? Their saved reports and ranking record will also be removed from the shared portal.`)){
+    db._deletedStaff=db._deletedStaff||{};
+    db._deletedStaff[id]=true;
     db.staff=db.staff.filter(s=>s.id!==id);
     persist();refreshSelect();refreshEditSelect();renderAdmin();
    }
@@ -808,7 +810,9 @@ function renderAdmin(){
    const id=deleteBtn.getAttribute('data-delete-staff');
    const staff=db.staff.find(s=>s.id===id);
    if(!staff)return;
-   if(!confirm(`Delete ${staff.name}'s collector profile? Their saved reports and ranking record will also be removed from this device.`))return;
+   if(!confirm(`Delete ${staff.name}'s collector profile? Their saved reports and ranking record will also be removed from the shared portal.`))return;
+   db._deletedStaff=db._deletedStaff||{};
+   db._deletedStaff[id]=true;
    db.staff=db.staff.filter(s=>s.id!==id);
    persist();refreshSelect();refreshEditSelect();renderAdmin();
    return;
