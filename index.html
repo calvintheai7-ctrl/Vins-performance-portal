@@ -1325,6 +1325,7 @@ function periodRows(){
  }).map(([date,r])=>({staff,date,r,v:score(staff,r)})));
 }
 function periodTotals(){
+ const now=new Date(),currentBlockStart=weekStartKey(today()),currentBlockEnd=weekEndKey(currentBlockStart);
  const rows=periodRows(),sum=k=>rows.reduce((n,x)=>n+Number(x.r[k]||0),0);
  const cash=sum('cashActual'),cashTarget=rows.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0);
  const signups=sum('signupActual'),signupTarget=rows.reduce((n,x)=>n+Number(x.r.signupTarget||x.staff.signupTarget||0),0);
