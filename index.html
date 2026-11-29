@@ -156,6 +156,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 #backToDashboard:focus-visible{outline:3px solid #f2b84b;outline-offset:3px}
 .ai-launch{width:100%;padding:16px;border-radius:16px;text-align:left;color:#fff;background:linear-gradient(120deg,#30205e,#563b91 70%,#b48a3a);box-shadow:0 8px 20px #39206d22}
 .ai-launch strong{display:block;font-size:15px}.ai-launch small{display:block;color:#eee8ff;margin-top:4px;font-weight:500}
+.admin-ai-shortcut{margin:12px 0 16px;text-align:left;background:linear-gradient(115deg,#172554,#4338a6 65%,#0f766e);border:1px solid #8b9df4;box-shadow:0 12px 26px #1e3a8a20}.admin-ai-shortcut strong{font-size:16px;letter-spacing:.3px}.admin-ai-shortcut small{font-size:12px;line-height:1.5}
 .ai-panel{margin-top:12px;padding:15px;border:1px solid #e0d7f2;border-radius:15px;background:#faf8ff}
 .ai-result{padding:12px;border:1px solid #e8e1f4;background:white;border-radius:12px;margin:8px 0;font-size:13px;line-height:1.5}.ai-result b{color:#3f286e}
 .portal-view[hidden],.ai-panel[hidden]{display:none!important}
@@ -296,6 +297,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period to update the figures</div></div>
   <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
  </div>
+ <button class="ai-launch admin-ai-shortcut" id="adminAiShortcut" type="button"><strong>✦ AI BUSINESS INSIGHTS</strong><small>Get clear recommendations from your team's actual performance. Open insights directly from the admin dashboard.</small></button>
  <div class="portal-grid">
   <button class="portal-card business" data-portal="business" type="button">
    <div><div class="portal-icon">📊 ✦</div><h3>OVERALL BUSINESS PERFORMANCE</h3><p>Company-wide targets, collections, sign-ups and delivery results.</p></div>
@@ -861,7 +863,37 @@ const businessInspirations=[
  "Trust is a business asset. Protect it through honesty, transparency and dependable service.",
  "A high-performing team turns individual effort into collective results.",
  "Innovation begins with a simple question: how can we make this better for the people we serve?",
- "Build for the long term. Sustainable success comes from strong systems, loyal customers and capable people."
+ "Build for the long term. Sustainable success comes from strong systems, loyal customers and capable people.",
+ "Revenue is vanity when cash flow is weak. Watch collections, costs and the timing of money coming in.",
+ "Do not confuse activity with progress. Judge work by meaningful outcomes, not how busy people look.",
+ "A missed target is not a verdict; it is evidence. Find the cause, correct the process and measure again.",
+ "The best leaders create systems that make good performance repeatable, not dependent on luck.",
+ "Customer retention is often cheaper than constant replacement. Earn the next purchase through excellent service.",
+ "A useful dashboard should lead to a decision. If a metric changes nothing, question why you track it.",
+ "Protect the quality of your data. Poor decisions made confidently are more dangerous than delayed decisions.",
+ "Set ambitious targets, then translate them into weekly actions that people can actually control.",
+ "Do not reward numbers alone. Reward honesty, customer care, reliability and sustainable results.",
+ "A strong strategy says no to distractions so the team can execute what matters most.",
+ "When performance falls, investigate the process before blaming the person. Good systems make good work easier.",
+ "Cash collected, customers served and promises fulfilled are stronger evidence than optimistic projections.",
+ "Scale only what works. Fix bottlenecks before adding more people, cost or complexity.",
+ "A complaint handled well can restore trust; a complaint ignored can quietly destroy it.",
+ "The purpose of competition is not merely to beat others, but to become more valuable to customers.",
+ "A disciplined review turns yesterday's results into tomorrow's better decisions.",
+ "Leadership is measured by the clarity you create, the standards you uphold and the people you develop.",
+ "The fastest route to improvement is honest measurement followed by consistent action.",
+ "Never let a good month make the business careless or a bad week make it directionless.",
+ "Build a culture where problems are raised early, facts are respected and solutions have owners.",
+ "A target without a plan is a wish. Give every important goal a person, a deadline and a measure.",
+ "Long-term success belongs to businesses that earn trust repeatedly, not those that chase quick wins.",
+ "Spend attention like capital: invest it where it creates the greatest return.",
+ "Make decisions with evidence, but remember that numbers need context before they become wisdom.",
+ "Strong teams communicate early, take responsibility and finish what they start.",
+ "Your next level begins when you replace excuses with ownership and intention with execution.",
+ "Consistency compounds. Small improvements sustained over time become a competitive advantage.",
+ "Do not hide weak results. Surface them early enough to learn, adapt and recover.",
+ "A business is only as resilient as its people, processes, cash discipline and customer relationships.",
+ "Think beyond this quarter: build capabilities today that will make the company stronger next year."
 ];
 let lastInspiration=-1;
 $('newWelcome')?.addEventListener('click',()=>{
@@ -1017,6 +1049,7 @@ document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
 $('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();});
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
+$('adminAiShortcut')?.addEventListener('click',()=>{openPortal('business');$('viewAiSuggestions').click();});
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
 initializeCloudSync();
