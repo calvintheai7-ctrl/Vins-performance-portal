@@ -580,6 +580,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 }
 
 
+/* Anonymous message accordion */
+.public-anonymous-message{padding:0!important;overflow:hidden}
+.anonymous-public-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px;background:transparent;color:#172b46;text-align:left;font-size:clamp(17px,4vw,21px);font-weight:850;border:0}
+.anonymous-public-toggle span:last-child{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#eaf2ff;color:#1557a6}
+#anonymousMessageForm{padding:0 20px 20px}
+#anonymousMessageForm[hidden]{display:none}
+#anonymousMessageForm label{display:block;margin:12px 0 6px}
+.anonymous-message-item .anonymous-message-body{padding:8px 12px;background:#f7f9fc;border-radius:12px;margin:8px 0}
 /* Public anonymous channel and isolated administrator feature pages */
 .public-anonymous-message{border:1px solid #f1d5e0;background:linear-gradient(145deg,#fff7fa,#fff);box-shadow:0 10px 26px #9f42600d}
 #legacyAdminReports:not([hidden]){display:block;position:relative;isolation:isolate;width:100%;min-height:55vh;background:#fff;border:1px solid #e5eaf2;border-radius:18px;padding:12px;z-index:1}
@@ -664,15 +672,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <p class="small" id="loginHint">Select your profile and enter your PIN.</p>
 </div>
 </section>
-<section id="anonymousMessageCard" class="card public-anonymous-message" aria-labelledby="anonymousMessageTitle">
- <h2 id="anonymousMessageTitle">✉️ Anonymous message to management</h2>
- <p class="small">Share a concern, complaint or suggestion privately. Your name, account ID and contact details are not collected or attached to your message. Avoid including details that identify you in the message itself.</p>
- <label for="anonymousMessageCategory">Message category</label>
- <select id="anonymousMessageCategory"><option>Suggestion</option><option>Complaint</option><option>Workplace issue</option><option>Other</option></select>
- <label for="anonymousMessageText">Your message</label>
- <textarea id="anonymousMessageText" rows="4" minlength="10" maxlength="2000" placeholder="Write your message here (10–2,000 characters)…" required></textarea>
- <button class="primary full" id="sendAnonymousMessage" type="button">Send anonymously</button>
- <p class="small" id="anonymousMessageStatus" role="status" aria-live="polite"></p>
+<section id="anonymousMessageCard" class="card public-anonymous-message collapsed" aria-labelledby="anonymousMessageTitle">
+ <button type="button" class="anonymous-public-toggle" id="anonymousMessageToggle" aria-expanded="false" aria-controls="anonymousMessageForm"><span id="anonymousMessageTitle">✉️ Anonymous message to management</span><span id="anonymousMessageChevron" aria-hidden="true">＋</span></button>
+ <div id="anonymousMessageForm" hidden>
+  <p class="small">Share a concern, complaint or suggestion privately. Your name, account ID and contact details are not collected or attached to your message. Avoid including details that identify you in the message itself.</p>
+  <label for="anonymousMessageCategory">Message category</label><select id="anonymousMessageCategory"><option>Suggestion</option><option>Complaint</option><option>Workplace issue</option><option>Other</option></select>
+  <label for="anonymousMessageText">Your message</label><textarea id="anonymousMessageText" rows="4" minlength="10" maxlength="2000" placeholder="Write your message here (10–2,000 characters)…" required></textarea>
+  <button class="primary full" id="sendAnonymousMessage" type="button">Send anonymously</button><p class="small" id="anonymousMessageStatus" role="status" aria-live="polite"></p>
+ </div>
 </section>
 
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
@@ -774,7 +781,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Scores rise with sign-ups and reflect current market results. 28 sign-ups ≈ 82%; 70 or more = 100%.</p><p class="small">Note: Scores adjust to team results and market conditions.</p><b id="activatorBenchmark">70 sign-ups = 100%</b></div>
 </section>
 <div id="legacyAdminReports">
-<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>👥 Staff & team management</h2><span class="pill">All staff tools</span></div><p class="admin-subtitle">Every staff-related action is organised here.</p><div class="grid"><button class="primary" type="button" data-open-edit="add-collector">＋ Add collector</button><button class="primary" type="button" data-open-edit="add-activator">＋ Add activator</button><button class="secondary" type="button" data-open-edit="collector">✏️ Edit collector / set PIN</button><button class="secondary" type="button" data-open-edit="activator">✏️ Edit activator / set PIN</button><button class="secondary" type="button" data-open-edit="directory">📇 Staff directory</button><button class="secondary" type="button" data-open-edit="targets">🎯 Edit collector targets</button><button class="secondary" type="button" data-open-edit="history">📈 Staff history</button><button class="secondary" type="button" data-open-edit="delete">🗑️ Delete staff account</button></div></div>
+<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>👥 Staff & team management</h2><span class="pill">All staff tools</span></div><p class="admin-subtitle">Every staff-related action is organised here.</p><div class="grid"><button class="primary" type="button" data-open-edit="add-collector">＋ Add collector</button><button class="primary" type="button" data-open-edit="add-activator">＋ Add activator</button><button class="secondary" type="button" data-open-edit="collector">✏️ Edit collector / set PIN</button><button class="secondary" type="button" data-open-edit="activator">✏️ Edit activator / set PIN</button><button class="secondary" type="button" data-open-edit="targets">🎯 Edit collector targets</button><button class="secondary" type="button" data-open-edit="history">📈 Staff history</button><button class="secondary" type="button" data-open-edit="delete">🗑️ Delete staff account</button></div></div>
 <div class="card admin-management-card" id="addCollectorCard">
  <div class="section-head"><h2>＋ Add collector</h2><span class="pill">Team management</span></div>
  <label>Name</label><input id="newName" placeholder="Collector name">
@@ -784,39 +791,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </div>
 <div class="card admin-management-card" id="deleteStaffCard"><div class="section-head"><h2>🗑️ Delete staff account</h2><span class="pill">Admin control</span></div><p class="admin-subtitle">Choose the account type and staff member to remove.</p><label for="deleteStaffType">Account type</label><select id="deleteStaffType"><option value="collector">Collector</option><option value="activator">Activator</option></select><label for="deleteStaffSelect">Select staff account</label><select id="deleteStaffSelect"></select><button type="button" id="confirmDeleteStaff" style="background:#b42318;color:#fff;width:100%;margin-top:14px">Delete selected staff account</button><p id="deleteStaffMsg" class="small" role="status"></p></div>
 
-<div class="card admin-management-card" id="staffDirectoryCard">
- <div class="section-head"><h2>👥 Staff directory</h2><span class="pill">Collectors &amp; Activators</span></div>
- <div class="tabs"><button class="primary" id="showCollectorsTab" type="button">Collectors</button><button class="secondary" id="showActivatorsTab" type="button">Activators</button></div>
- <div id="directoryCollectors"><h3>Collectors</h3><div id="directoryCollectorRows"></div></div>
- <div id="directoryActivators" class="hidden"><h3>Activators</h3><div id="directoryActivatorRows"></div></div>
-</div>
 
-<div class="card admin-management-card" id="addActivatorCard">
- <div class="section-head"><h2>＋ Add activator</h2><span class="pill">Team management</span></div>
- <label>Activator name</label><input id="newActivatorName" placeholder="Activator name">
- <label>PIN</label><input id="newActivatorPin" type="password" inputmode="numeric" placeholder="Set activator PIN">
- <button class="primary full" id="addActivator">Create activator account</button><p class="small" id="addActivatorMsg"></p>
-</div>
-<div class="card admin-management-card" id="editActivatorCard">
- <div class="section-head"><h2>✏️ Edit activator</h2><span class="pill">Admin control</span></div>
- <label>Select activator</label><select id="editActivatorSelect"></select>
- <label>Activator name</label><input id="editActivatorName" placeholder="Activator name">
- <label>New PIN (leave blank to keep current PIN)</label><input id="editActivatorPin" type="password" inputmode="numeric" placeholder="Optional new PIN">
- <button class="primary full" id="saveActivatorProfile">Save activator details</button><p class="small" id="editActivatorMsg"></p>
-</div>
-<div class="card admin-management-card" id="brichControlCenterCard">
- <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Admin only</span></div>
- <p class="admin-subtitle">Advanced controls are kept here so the main dashboards remain clean.</p>
- <div class="card"><h3>📊 Executive overview</h3><div id="brichExecutiveMetrics"></div></div>
-
- <div class="card">
-  <h3>🗄️ Backup old data</h3>
-  <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
-   <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="createBrichBackup" type="button">Back up data</button>
-   <select id="brichBackupSelect" aria-label="Choose saved backup" style="flex:1;min-width:130px"></select>
-   <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="restoreBrichBackup" type="button">Restore</button>
-  </div><p class="small" id="brichBackupMsg" role="status"></p>
- </div>
  <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
   <h3>📡 System health & monitoring</h3><p class="small">Live connection checks and request failures observed on this device during the current session.</p><div id="brichSystemHealth"></div>
  </div>
@@ -977,11 +952,13 @@ async function sendAnonymousMessage(){
  try{
   await apiRequest('submit_anonymous_message',{message,category},false);
   $('anonymousMessageText').value='';$('anonymousMessageStatus').textContent='✓ Your message was sent anonymously to management.';
+  const form=$('anonymousMessageForm'),toggle=$('anonymousMessageToggle');if(form&&toggle){form.hidden=true;toggle.setAttribute('aria-expanded','false');$('anonymousMessageChevron').textContent='＋';$('anonymousMessageCard').classList.remove('expanded');}
   toast('Anonymous message sent');
  }catch(error){$('anonymousMessageStatus').textContent='Could not send your message. Please try again.';}
  finally{button.disabled=false;}
 }
 $('sendAnonymousMessage')?.addEventListener('click',sendAnonymousMessage);
+$('anonymousMessageToggle')?.addEventListener('click',()=>{const form=$('anonymousMessageForm'),button=$('anonymousMessageToggle'),open=form.hidden;form.hidden=!open;button.setAttribute('aria-expanded',String(open));$('anonymousMessageChevron').textContent=open?'−':'＋';$('anonymousMessageCard').classList.toggle('expanded',open);});
 async function loadAnonymousMessages(){
  const box=$('anonymousMessageInbox');if(!box||role!=='admin')return;
  box.innerHTML='<p class="small">Loading messages…</p>';
@@ -989,13 +966,13 @@ async function loadAnonymousMessages(){
   const result=await apiRequest('list_anonymous_messages');
   const messages=result.messages||[],newCount=messages.filter(m=>m.status==='new').length;
   $('anonymousMessageCount').textContent=newCount+' new · '+messages.length+' total';
-  box.innerHTML=messages.length?messages.map(m=>'<article style="padding:12px 0;border-top:1px solid #dbe7f5"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(m.category)+'</b><span class="pill">'+esc(m.status)+'</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.message)+'</p><p class="small">'+new Date(m.created_at).toLocaleString()+'</p><button class="secondary" type="button" data-anon-delete="'+esc(m.id)+'">Delete message</button></article>').join(''):'<p class="small">No anonymous messages yet.</p>';
+  box.innerHTML=messages.length?messages.map(m=>'<article class="anonymous-message-item" style="padding:12px 0;border-top:1px solid #dbe7f5"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(m.category)+'</b><span class="pill">'+esc(m.status)+'</span></div><p class="small">'+new Date(m.created_at).toLocaleString()+'</p><div class="anonymous-message-body" id="anon-body-'+esc(m.id)+'" hidden><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.message)+'</p></div><div class="row" style="gap:8px"><button class="secondary" type="button" data-anon-open="'+esc(m.id)+'">Open</button><button class="secondary" type="button" data-anon-delete="'+esc(m.id)+'" style="color:#b42318">Delete</button></div></article>').join(''):'<p class="small">No anonymous messages yet.</p>';
  }catch(error){box.innerHTML='<p class="small danger">Could not load the inbox: '+esc(error.message)+'</p>';}
 }
 $('refreshAnonymousMessages')?.addEventListener('click',loadAnonymousMessages);
 
 $('anonymousMessageInbox')?.addEventListener('click',async e=>{
- const button=e.target.closest('[data-anon-delete]');if(!button)return;const messageId=button.dataset.anonDelete;
+ const openButton=e.target.closest('[data-anon-open]');if(openButton){const id=openButton.dataset.anonOpen,body=$('anon-body-'+id);if(!body)return;const opening=body.hidden;body.hidden=!opening;openButton.textContent=opening?'Close':'Open';return;}const button=e.target.closest('[data-anon-delete]');if(!button)return;const messageId=button.dataset.anonDelete;
  if(!messageId||button.disabled)return;if(!confirm('Permanently delete this anonymous message?'))return;
  const label=button.textContent;button.disabled=true;button.textContent='Deleting…';
  try{const result=await apiRequest('delete_anonymous_message',{messageId});if(!result.deleted)throw new Error('Server did not confirm deletion.');
@@ -1611,13 +1588,13 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
 $('editStaffChoiceCard')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-open-edit]');if(!b)return;const action=b.dataset.openEdit;
  if(action==='history'){openOpsView('historyOps');return;}
- const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard','directory':'staffDirectoryCard','targets':'editCollectorTargetsCard','delete':'deleteStaffCard'};
+ const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard','targets':'editCollectorTargetsCard','delete':'deleteStaffCard'};
  const target=$(targets[action]);if(!target)return;
- if(action==='directory'){refreshActivatorAdmin();$('directoryCollectors').classList.remove('hidden');$('directoryActivators').classList.add('hidden');$('showCollectorsTab').className='primary';$('showActivatorsTab').className='secondary';}if(action==='delete')refreshDeleteStaffSelect();
+ if(action==='delete')refreshDeleteStaffSelect();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));target.classList.add('active');
  let back=target.querySelector('.staff-subpage-back');
  if(!back){back=document.createElement('button');back.type='button';back.className='staff-subpage-back secondary full';back.textContent='← Back to staff menu';back.addEventListener('click',()=>{target.classList.remove('active');$('editStaffChoiceCard').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
- target.scrollIntoView({behavior:'smooth',block:'start'});
+ $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
 $('deleteStaffType')?.addEventListener('change',refreshDeleteStaffSelect);
