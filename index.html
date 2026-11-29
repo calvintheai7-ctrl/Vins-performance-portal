@@ -329,7 +329,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL ACTIVATOR PERFORMANCE</h2>
- <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Highest activator sign-ups + 10</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
+ <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Highest activator sign-ups + 4</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
 </section>
 <div id="legacyAdminReports">
 <div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>✏️ Edit staff</h2><span class="pill">Choose account type</span></div><p class="admin-subtitle">Choose which type of staff account you want to edit.</p><div class="grid"><button class="primary" type="button" data-open-edit="collector">👥 Edit collector</button><button class="primary" type="button" data-open-edit="activator">⚡ Edit activator</button></div></div>
@@ -788,7 +788,7 @@ $('addStaff').addEventListener('click',()=>loadingButton($('addStaff'),'Creating
 function activatorStandings(){
  const month=today().slice(0,7);
  const rows=db.activators.map(a=>({a,total:Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month).reduce((n,[,r])=>n+Number(r.signups||0),0)})).sort((x,y)=>y.total-x.total);
- const highest=rows.length?Math.max(...rows.map(x=>x.total)):0,benchmark=highest+10;
+ const highest=rows.length?Math.max(...rows.map(x=>x.total)):0,benchmark=highest+4;
  rows.forEach((x,i)=>{x.rank=i+1;x.percent=benchmark>0?Math.round(x.total/benchmark*100):0;});
  return rows;
 }
@@ -799,7 +799,7 @@ function renderActivator(){
  const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
  $('myActivatorPercent').textContent=mine?mine.percent+'%':'—';
- $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Percentage is measured against the monthly target (highest sign-ups + 10).':'No activator standings are available yet.';
+ $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Percentage is measured against the monthly target (highest sign-ups + 4).':'No activator standings are available yet.';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{const date=$('activatorDate').value,n=Number($('activatorSignups').value);if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='Saving entry to shared database…';await new Promise(resolve=>setTimeout(resolve,450));await cloudSaveChain;if(cloudLastError){$('activatorSaveMsg').textContent='Entry is on this device, but database saving failed. Please try again.';}else if(cloudReady){$('activatorSaveMsg').textContent='✓ Entry saved to the shared database. Your rank and percentage are updated.';toast('✓ Entry saved to shared database');}else{$('activatorSaveMsg').textContent='Entry saved on this device. Shared database is not connected.';}});
 function refreshActivatorAdmin(){
