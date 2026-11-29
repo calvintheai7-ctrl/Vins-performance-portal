@@ -112,6 +112,15 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 #signedInWelcome p{font-size:13px;line-height:1.5;color:#edf7ff;margin:0;max-width:90%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
+/* Clear sign-in hierarchy and role-specific workspace colours */
+.signout-row{display:flex;justify-content:flex-end;align-items:center;margin:12px 0 14px}
+.identity-meta{display:none}
+.signout-btn{background:linear-gradient(135deg,#c62828,#ef4444);color:#fff;padding:15px 25px;min-width:126px;font-size:15px;font-weight:850;border-radius:13px;box-shadow:0 7px 18px #b4231838;border:1px solid #fca5a5}
+.signout-btn:hover{filter:brightness(1.06);box-shadow:0 9px 22px #b4231845}
+#signedInWelcome.role-admin{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#101b38 0%,#274b85 60%,#9b762f 130%);box-shadow:0 12px 28px #152b5028}
+#signedInWelcome.role-collector{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#064e50 0%,#087f8c 65%,#174ea6 130%);box-shadow:0 12px 28px #087f8c28}
+#signedInWelcome.role-activator{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#392064 0%,#6841a4 65%,#087f8c 130%);box-shadow:0 12px 28px #39206428}
+
 /* Compact administrator navigation */
 .admin-toolbar{display:flex;align-items:center;gap:12px;margin:12px 0 16px}
 .admin-menu-btn{width:48px;height:46px;border:0;border-radius:13px;background:#101827;color:#fff;font-size:25px;box-shadow:0 5px 14px #0f172a25}
@@ -358,8 +367,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </section>
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
 <section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
-<div id="signedInWelcome" role="status" aria-live="polite"><div class="welcome-small">YOUR PERSONAL SPACE</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
-<div class="row"><div><div class="small" id="roleLabel"></div><b id="userName"></b></div><button class="secondary" id="logout">Sign out</button></div>
+<div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
+<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
 <div class="card"><h2>🗓️ Weekly performance entry</h2><p class="admin-subtitle">Submit one combined report for the selected reporting block. Choose any date within the block; the portal will assign it to the correct period.</p>
@@ -383,7 +392,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <div class="card"><h2>My submitted entries</h2><div id="myActivatorEntries"></div></div>
 </section>
 <section id="adminPanel" class="hidden">
-<div class="admin-toolbar"><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open administration menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Administration menu</div><div class="small">Open team management tools</div></div></div>
+<div class="admin-toolbar"><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
 <div class="admin-menu-panel" id="adminMenuPanel">
  <button data-admin-view="appraisalArchiveCard">🗓️ Weekly & monthly appraisals<span>Review, close and archive reporting periods</span></button>
  <button data-admin-view="staffDirectoryCard">👥 Staff directory<span>Open the collectors and activators lists</span></button>
@@ -391,11 +400,6 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button data-admin-view="deleteStaffCard">🗑️ Delete staff account<span>Choose a collector or activator account to remove</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
-</div>
-<div class="admin-hero">
- <div class="eyebrow">Brich · Administrator workspace</div>
- <h2>Performance overview</h2>
- <p>See what the team planned, what it delivered, and where to focus next.</p>
 </div>
 <div id="adminHome">
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period to update the figures</div></div>
@@ -421,10 +425,13 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <h2>OVERALL BUSINESS PERFORMANCE</h2><p class="admin-subtitle" id="businessPeriodLabel"></p>
  <div class="summary-grid" id="businessPortalMetrics"></div>
  <div class="card"><h2>Targets versus actual results</h2><div id="businessPortalChart"></div></div>
- <div class="card"><div class="section-head"><h2>BUSINESS AI INSIGHTS &amp; RECOMMENDATIONS</h2><span class="pill">On demand</span></div>
-  <button class="ai-launch" id="viewAiSuggestions" type="button"><strong>✦ View AI Business Suggestions</strong><small>Click to analyse actual results for this reporting period.</small></button>
-  <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Business suggestions</b><button class="secondary" id="closeAiSuggestions" type="button">Close ✕</button></div><div id="aiSuggestionsContent"></div></div>
- </div>
+</section>
+<section class="portal-view" id="aiBusinessPortal" hidden>
+ <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
+ <div class="section-head"><div><h2>✦ AI BUSINESS INSIGHTS</h2><p class="admin-subtitle">Company-wide analysis across collections, sign-ups, deliveries, collectors and activators.</p></div></div>
+ <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select></div>
+ <button class="ai-launch" id="viewAiSuggestions" type="button"><strong>✦ Get Business Ideas &amp; Suggestions</strong><small>Analyse company performance and generate practical recommendations when you choose.</small></button>
+ <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Business suggestions</b><button class="secondary" id="closeAiSuggestions" type="button">Turn off insights ✕</button></div><div id="aiSuggestionsContent"></div></div>
 </section>
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
@@ -702,8 +709,10 @@ function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,la
 const SESSION_KEY='brich-portal-session-v1';
 function showSignedInPortal(){
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
-  $('signedInGreeting').textContent='Hi, '+active.name+'! 👋';
-  $('signedInMessage').textContent='Welcome to your personal performance space. Your dashboard is ready — let’s make today count.';
+  $('signedInGreeting').textContent=(role==='admin'?'Hi Administrator, ':role==='collector'?'Hi Collector, ':'Hi Activator, ')+active.name+'! 👋';
+  $('signedInMessage').textContent=role==='admin'?'Your company workspace is ready. Review performance and manage the team from one place.':role==='collector'?'Your collection and performance workspace is ready. Let’s make today count.':'Your activator workspace is ready. Track your sign-ups and progress here.';
+ $('signedInWelcome').classList.remove('role-admin','role-collector','role-activator');
+ $('signedInWelcome').classList.add('role-'+role);
  $('roleLabel').textContent=role==='admin'?'Administration':role==='activator'?'Activator':'Collector';
  $('userName').textContent=active.name;
  $('collectorPanel').classList.toggle('hidden',role!=='collector');
@@ -1288,9 +1297,10 @@ function buildBusinessSuggestions(){
 }
 function openPortal(name){
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;
- ['businessPortal','collectorsPortal','activatorsPortal'].forEach(id=>$(id).hidden=true);
- $(name+'Portal').hidden=false;if(name==='business'||name==='collectors'||name==='activators')renderNewAdminPortal();
- if(name==='business')$('aiSuggestionsPanel').hidden=true;
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal'].forEach(id=>$(id).hidden=true);
+ $(name+'Portal').hidden=false;
+ if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
+ if(name==='aiBusiness')$('aiSuggestionsPanel').hidden=true;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function returnAdminHome(){
@@ -1300,8 +1310,9 @@ function returnAdminHome(){
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
 $('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();});
+$('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
-$('adminAiShortcut')?.addEventListener('click',()=>{openPortal('business');$('viewAiSuggestions').click();});
+$('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
 initializeCloudSync();
