@@ -287,7 +287,10 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 #brichLaunch{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#153b70 0%,#0a1d3d 42%,#050d20 100%);color:#f4f8ff}
 body.brich-launching{overflow:hidden}
 body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ease 0s both}
-#brichLaunch .launch-mark{width:min(48vw,190px);height:min(48vw,190px);filter:drop-shadow(0 12px 30px #0008);animation:brichMarkIn .62s cubic-bezier(.18,.82,.24,1.2) both}
+#brichLaunch .launch-emblem{position:relative;width:min(62vw,236px);aspect-ratio:1;display:grid;place-items:center}
+#brichLaunch .launch-mark{position:relative;z-index:1;width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 12px 30px #0008);animation:brichMarkIn .62s cubic-bezier(.18,.82,.24,1.2) both}
+#brichLaunch .launch-orbit{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px #13caff99);transform-origin:50% 50%;animation:brichOrbitSpin 1.25s cubic-bezier(.18,.76,.24,1) both}
+@keyframes brichOrbitSpin{0%{opacity:0;transform:rotate(-65deg) scale(.84)}12%{opacity:1}78%{opacity:1;transform:rotate(570deg) scale(1.04)}100%{opacity:0;transform:rotate(650deg) scale(1.08)}}
 #brichLaunch .launch-name{font-size:clamp(27px,8vw,38px);font-weight:950;letter-spacing:5px;color:#f4f8ff;text-shadow:0 4px 22px #4ba8ff55;animation:brichNameIn .48s ease .16s both}
 #brichLaunch .launch-tag{font-size:10px;font-weight:800;letter-spacing:3.2px;color:#ffd56b;margin-top:-12px;animation:brichNameIn .48s ease .24s both}
 #brichLaunch .launch-track{width:78px;height:3px;border-radius:8px;background:#ffffff22;overflow:hidden;margin-top:13px}
@@ -650,7 +653,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </div>
 
 <div id="brichLaunch" aria-label="BRICH is starting" aria-live="polite">
- <img class="launch-mark" src="./brich-icon.svg" alt="">
+ <div class="launch-emblem" aria-hidden="true">
+  <svg class="launch-orbit" viewBox="0 0 512 512">
+   <circle cx="256" cy="256" r="224" fill="none" stroke="#2bbdff" stroke-width="5" stroke-dasharray="620 790" stroke-linecap="round" opacity=".92"/>
+   <path d="M402 89l47 5-17 45" fill="none" stroke="#e9fbff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+   <circle cx="256" cy="32" r="7" fill="#b9f7ff"/>
+  </svg>
+  <img class="launch-mark" src="./brich-icon.svg" alt="">
+ </div>
  <div class="launch-name">BRICH</div>
  <div class="launch-tag">PERFORMANCE PORTAL</div>
  <div class="launch-track" aria-hidden="true"></div>
@@ -665,8 +675,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  document.body.classList.add('brich-launching');
  let closed=false;
  const close=()=>{if(closed)return;closed=true;splash.classList.add('leaving');document.body.classList.remove('brich-launching');setTimeout(()=>splash.remove(),280);};
- window.addEventListener('load',()=>setTimeout(close,650),{once:true});
- setTimeout(close,1500);
+ window.addEventListener('load',()=>setTimeout(close,1250),{once:true});
+ setTimeout(close,2200);
 })();
 </script>
 
@@ -704,6 +714,11 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <p class="small" id="loginHint">Select your profile and enter your PIN.</p>
 </div>
 </section>
+<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+<section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
+<div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
+<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
+
 <section id="anonymousMessageCard" class="card public-anonymous-message collapsed" aria-labelledby="anonymousMessageTitle">
  <button type="button" class="anonymous-public-toggle" id="anonymousMessageToggle" aria-expanded="false" aria-controls="anonymousMessageForm"><span id="anonymousMessageTitle">✉️ Anonymous message to management</span><span id="anonymousMessageChevron" aria-hidden="true">＋</span></button>
  <div id="anonymousMessageForm" hidden>
@@ -714,10 +729,6 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  </div>
 </section>
 
-<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
-<section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
-<div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
-<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
@@ -739,7 +750,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <label for="activatorSignups">Total sign-ups</label><input type="number" min="0" step="1" id="activatorSignups" placeholder="Enter total sign-ups">
  <button class="primary full" id="saveActivatorReport">Submit sign-ups</button><p class="small" id="activatorSaveMsg"></p></div>
  <div class="card" id="activatorStandingCard"><div class="section-head"><h2>My current standings</h2><span class="pill">This month</span></div><div class="summary-grid"><div class="summary-tile"><span class="small">Current rank</span><b id="myActivatorRank">—</b></div><div class="summary-tile"><span class="small">Performance</span><b id="myActivatorPercent">—</b></div></div><p class="small" id="myActivatorStandingNote">Your position updates after your entry is saved to the shared database.</p></div>
- <div class="card"><div class="section-head"><h2>🏆 Activator team rankings</h2><span class="pill">Live · This month</span></div><p class="admin-subtitle">See the top three performers, the person who needs the most improvement, and the complete team order. Rankings update from saved sign-ups.</p><div class="activator-podium" id="myActivatorPodium"></div><div class="lowest-card activator-lowest" id="myActivatorLowest"><p class="small">No activator entries yet.</p></div><div class="rank-list" id="myActivatorTeamRows"></div></div>
+ <div class="card"><div class="section-head"><h2>📋 Activator team inputs</h2><span class="pill">Individual inputs</span></div><p class="admin-subtitle">View each activator's submitted sign-ups and performance. Other activators' rankings are private.</p><div id="activatorTeamInputRows" class="rank-list"></div><div id="activatorInputDetail" class="detail-card hidden"></div></div>
  <div class="card"><h2>🗓️ My submitted entries</h2><div id="myActivatorEntries"></div></div>
 </section>
 <section id="adminPanel" class="hidden">
@@ -840,12 +851,12 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </div>
 <div id="adminLegacyDashboard">
 <div class="grid">
- <div class="stat-card"><div class="stat-label">Total collectors</div><div class="stat-value" id="staffCount">15</div></div>
- <div class="stat-card"><div class="stat-label">Reports submitted</div><div class="stat-value" id="reportCount">0</div></div>
+ <div class="stat-card"><div class="stat-label">Total collectors</div><div class="stat-value" id="staffCount">0</div></div>
+ <div class="stat-card"><div class="stat-label">Total activators</div><div class="stat-value" id="activatorCount">0</div></div>
 </div>
 <div class="grid" style="margin-top:12px">
- <div class="stat-card"><div class="stat-label">Average collector performance</div><div class="stat-value" id="averageScore">0%</div><div class="small">Across collectors with reports</div></div>
- <div class="stat-card"><div class="stat-label">Best performance</div><div class="stat-value" id="bestScore">—</div><div class="small" id="bestName">Awaiting reports</div></div>
+ <div class="stat-card"><div class="stat-label">Average collectors performance</div><div class="stat-value" id="averageScore">—</div><div class="small">Across collectors with reports</div></div>
+ <div class="stat-card"><div class="stat-label">Average activators performance</div><div class="stat-value" id="averageActivatorScore">—</div><div class="small">Across activators with entries</div></div>
 </div>
 <section id="legacyRankingPanels">
 <div class="card">
@@ -1227,7 +1238,10 @@ function backToDashboard(){
 }
 function renderCollectorTeam(){
  const box=$('collectorTeamRows');if(!box)return;
- box.innerHTML=db.staff.filter(s=>s.id!==active.id).map(s=>{const r=latest(s),v=r?score(s,r):0;return `<div class="team-view-row"><div><button class="name-link" data-view-collector="${esc(s.id)}">${esc(s.name)}</button><div class="small">${r?'Latest score: '+v+'% · '+Object.keys(s.reports).sort().pop():'No weekly entry submitted yet'}</div></div><button class="view-btn" data-view-collector="${esc(s.id)}">View full performance</button></div>`;}).join('')||'<p class="small">No other collectors yet.</p>';
+ box.innerHTML=db.staff.filter(s=>s.id!==active.id).map(s=>{
+  const r=latest(s),v=r?score(s,r):0,period=r?(Object.keys(s.reports||{}).sort().pop()):'';
+  return `<div class="team-view-row"><div><b>${esc(s.name)}</b><div class="small">${r?'Latest performance: '+v+'% · '+period:'No weekly input submitted yet'}</div></div><button class="view-btn" data-view-collector="${esc(s.id)}">View Input</button></div>`;
+ }).join('')||'<p class="small">No other collectors yet.</p>';
  box.onclick=e=>{const btn=e.target.closest('[data-view-collector]');if(btn)showStaffDetail(btn.getAttribute('data-view-collector'));};
 }
 $('backToDashboard').addEventListener('click',backToDashboard);
@@ -1299,16 +1313,17 @@ function renderAdmin(){
  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();
  renderNewAdminPortal();
- const list=ranking(),reports=db.staff.reduce((n,s)=>n+Object.keys(s.reports).length,0);
+ const list=ranking();
  $('staffCount').textContent=db.staff.length;
- $('reportCount').textContent=reports;
- const latestReports=db.staff.map(s=>latest(s)).filter(Boolean);
+ $('activatorCount').textContent=db.activators.length;
  $('rankingCount').textContent=db.staff.length+' collectors';
  const submitted=list.filter(x=>x.r);
  const avg=submitted.length?submitted.reduce((n,x)=>n+x.v,0)/submitted.length:0;
  $('averageScore').textContent=submitted.length?avg.toFixed(1)+'%':'—';
- $('bestScore').textContent=submitted.length?submitted[0].v+'%':'—';
- $('bestName').textContent=submitted.length?submitted[0].s.name:'Awaiting reports';
+ const activatorRows=activatorStandings();
+ const activatorSubmitted=activatorRows.filter(x=>x.count>0);
+ const activatorAvg=activatorSubmitted.length?activatorSubmitted.reduce((n,x)=>n+x.percent,0)/activatorSubmitted.length:0;
+ $('averageActivatorScore').textContent=activatorSubmitted.length?activatorAvg.toFixed(1)+'%':'—';
  const lowest=submitted.length?submitted[submitted.length-1]:null;
  $('lowestPerformer').innerHTML=lowest?`<div class="team-view-row"><div><b>${esc(lowest.s.name)}</b><div class="small">${performanceBadge(lowest.v)} · Latest submitted score</div></div><div style="font-size:23px;font-weight:900;color:#b42318">${lowest.v}%</div></div><div class="rank-progress"><span style="width:${lowest.v}%;background:#d94b4b"></span></div>`:'<p class="small">No submitted reports yet.</p>';
 
@@ -1427,12 +1442,25 @@ function renderActivator(){
  const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
  $('myActivatorPercent').textContent=mine?mine.percent.toFixed(1)+'%':'—';
- $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score rises with your sign-ups against the 70-sign-up company target. Scores reflect current market results; 70 or more sign-ups earns 100%.':'No activator standings are available yet.';
- const medals=['🥇','🥈','🥉'];
- $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted this month.</p>';
- const lowest=rows.length?rows[rows.length-1]:null;
- $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">The lowest position will appear after an activator submits an entry.</p>';
- $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${activatorOrdinal(x.rank)} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
+ $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your performance is measured against the 70-sign-up company target.':'No activator standings are available yet.';
+ const month=today().slice(0,7);
+ const teamRows=db.activators.map(a=>{
+  const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);
+  const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);
+  return {a,total,count:entries.length,percent:activatorPerformancePercent(total)};
+ }).sort((x,y)=>y.total-x.total||x.a.name.localeCompare(y.a.name));
+ const box=$('activatorTeamInputRows'),detail=$('activatorInputDetail');
+ if(box){
+  box.innerHTML=teamRows.length?teamRows.map(x=>`<div class="team-view-row"><div><b>${esc(x.a.name)}</b><div class="small">${x.total.toLocaleString()} sign-ups this month · ${x.percent.toFixed(1)}% performance · ${x.count} entr${x.count===1?'y':'ies'}</div></div><button class="view-btn" data-view-activator-input="${esc(x.a.id)}">View Input</button></div>`).join(''):'<p class="small">No activators are available yet.</p>';
+  box.onclick=e=>{
+   const btn=e.target.closest('[data-view-activator-input]');if(!btn||!detail)return;
+   const person=db.activators.find(a=>a.id===btn.getAttribute('data-view-activator-input'));if(!person)return;
+   const entries=Object.entries(person.entries||{}).sort((a,b)=>b[0].localeCompare(a[0]));
+   const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);
+   detail.innerHTML=`<div class="detail-head"><div><b>${esc(person.name)} — Input and performance</b><div class="small">${total.toLocaleString()} total sign-ups · ${activatorPerformancePercent(total).toFixed(1)}% performance</div></div></div><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Reporting date</th><th>Sign-ups</th></tr></thead><tbody>${entries.length?entries.map(([date,r])=>`<tr><td>${esc(date)}</td><td><b>${Number(r.signups)||0}</b></td></tr>`).join(''):'<tr><td colspan="2">No entries submitted yet.</td></tr>'}</tbody></table></div>`;
+   detail.classList.remove('hidden');
+  };
+ }
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
@@ -1605,6 +1633,21 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  };
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   activeRegistration=reg;checkForUpdate(reg);
+  const checkPublishedVersion=async()=>{
+   try{
+    const response=await fetch('./index.html?brich-release-check='+Date.now(),{cache:'no-store'});
+    if(!response.ok)return;
+    const source=await response.text();
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
+    const version=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+    const previous=localStorage.getItem('brichPublishedVersion');
+    if(previous&&previous!==version&&!updateNoticeShown){
+     showNotice('BRICH has been updated','A new version is now installed. You are using the latest BRICH experience.',true);
+    }
+    localStorage.setItem('brichPublishedVersion',version);
+   }catch(error){console.warn('BRICH release check unavailable:',error);}
+  };
+  checkPublishedVersion();
   reg.addEventListener('updatefound',()=>{
    const installing=reg.installing;if(!installing)return;
    beginInstall();
