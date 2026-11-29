@@ -414,11 +414,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div class="admin-toolbar"><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
 <div class="admin-menu-panel" id="adminMenuPanel">
  <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
- <button data-admin-view="staffDirectoryCard">👥 Staff directory<span>Open the collectors and activators lists</span></button>
- <button data-admin-view="editCollectorCard">🎯 Edit collector targets<span>Manage individual collection and sign-up targets</span></button>
- <button data-open-ops="history">📈 Staff history<span>Review individual performance over time</span></button>
- <button data-admin-view="editStaffChoiceCard">✏️ Edit staff<span>Choose collector or activator before making changes</span></button>
- <button data-admin-view="deleteStaffCard">🗑️ Delete staff account<span>Choose a collector or activator account to remove</span></button>
+ <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
 </div>
@@ -481,7 +477,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Scores rise with sign-ups and reflect current market results. 28 sign-ups ≈ 82%; 70 or more = 100%.</p><p class="small">Note: Scores adjust to team results and market conditions.</p><b id="activatorBenchmark">70 sign-ups = 100%</b></div>
 </section>
 <div id="legacyAdminReports">
-<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>✏️ Edit staff</h2><span class="pill">Staff management</span></div><p class="admin-subtitle">Add new staff accounts or manage existing collectors and activators from here.</p><div class="grid"><button class="primary" type="button" data-open-edit="add-collector">＋ Add collector</button><button class="primary" type="button" data-open-edit="add-activator">＋ Add activator</button><button class="secondary" type="button" data-open-edit="collector">👥 Edit collector</button><button class="secondary" type="button" data-open-edit="activator">⚡ Edit activator</button></div></div>
+<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>👥 Staff & team management</h2><span class="pill">All staff tools</span></div><p class="admin-subtitle">Every staff-related action is organised here.</p><div class="grid"><button class="primary" type="button" data-open-edit="add-collector">＋ Add collector</button><button class="primary" type="button" data-open-edit="add-activator">＋ Add activator</button><button class="secondary" type="button" data-open-edit="collector">✏️ Edit collector / set PIN</button><button class="secondary" type="button" data-open-edit="activator">✏️ Edit activator / set PIN</button><button class="secondary" type="button" data-open-edit="directory">📇 Staff directory</button><button class="secondary" type="button" data-open-edit="targets">🎯 Edit collector targets</button><button class="secondary" type="button" data-open-edit="history">📈 Staff history</button><button class="secondary" type="button" data-open-edit="delete">🗑️ Delete staff account</button></div></div>
 <div class="card admin-management-card" id="addCollectorCard">
  <div class="section-head"><h2>＋ Add collector</h2><span class="pill">Team management</span></div>
  <label>Name</label><input id="newName" placeholder="Collector name">
@@ -664,20 +660,18 @@ async function loadAnonymousMessages(){
   const result=await apiRequest('list_anonymous_messages');
   const messages=result.messages||[],newCount=messages.filter(m=>m.status==='new').length;
   $('anonymousMessageCount').textContent=newCount+' new · '+messages.length+' total';
-  box.innerHTML=messages.length?messages.map(m=>'<article style="padding:12px 0;border-top:1px solid #dbe7f5"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(m.category)+'</b><span class="pill">'+esc(m.status)+'</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.message)+'</p><p class="small">'+new Date(m.created_at).toLocaleString()+'</p><div class="grid"><select aria-label="Message status" data-anon-status="'+esc(m.id)+'"><option value="new" '+(m.status==='new'?'selected':'')+'>New</option><option value="reviewed" '+(m.status==='reviewed'?'selected':'')+'>Reviewed</option><option value="resolved" '+(m.status==='resolved'?'selected':'')+'>Resolved</option></select><button class="secondary" type="button" data-anon-delete="'+esc(m.id)+'">Delete</button></div></article>').join(''):'<p class="small">No anonymous messages yet.</p>';
+  box.innerHTML=messages.length?messages.map(m=>'<article style="padding:12px 0;border-top:1px solid #dbe7f5"><div class="row" style="justify-content:space-between;gap:8px"><b>'+esc(m.category)+'</b><span class="pill">'+esc(m.status)+'</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.message)+'</p><p class="small">'+new Date(m.created_at).toLocaleString()+'</p><button class="secondary" type="button" data-anon-delete="'+esc(m.id)+'">Delete message</button></article>').join(''):'<p class="small">No anonymous messages yet.</p>';
  }catch(error){box.innerHTML='<p class="small danger">Could not load the inbox: '+esc(error.message)+'</p>';}
 }
 $('refreshAnonymousMessages')?.addEventListener('click',loadAnonymousMessages);
-$('anonymousMessageInbox')?.addEventListener('change',async e=>{
- const select=e.target.closest('[data-anon-status]');if(!select)return;
- try{await apiRequest('update_anonymous_message_status',{messageId:select.dataset.anonStatus,status:select.value});await loadAnonymousMessages();}
- catch(error){toast('Could not update message status: '+error.message);}
-});
+
 $('anonymousMessageInbox')?.addEventListener('click',async e=>{
- const button=e.target.closest('[data-anon-delete]');if(!button)return;
- if(!confirm('Permanently delete this anonymous message?'))return;
- try{await apiRequest('delete_anonymous_message',{messageId:button.dataset.anonDelete});await loadAnonymousMessages();toast('Message deleted');}
- catch(error){toast('Could not delete message: '+error.message);}
+ const button=e.target.closest('[data-anon-delete]');if(!button)return;const messageId=button.dataset.anonDelete;
+ if(!messageId||button.disabled)return;if(!confirm('Permanently delete this anonymous message?'))return;
+ const label=button.textContent;button.disabled=true;button.textContent='Deleting…';
+ try{const result=await apiRequest('delete_anonymous_message',{messageId});if(!result.deleted)throw new Error('Server did not confirm deletion.');
+  button.closest('article')?.remove();await loadAnonymousMessages();toast('Message permanently deleted');
+ }catch(error){button.disabled=false;button.textContent=label;toast('Delete failed: '+error.message);console.error(error);}
 });
 
 const persist=()=>{
@@ -1237,12 +1231,30 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 });
 
 
+function closeAdminMenu(){
+ const panel=$('adminMenuPanel');panel?.classList.remove('open');
+ $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
+ $('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
+}
 $('adminMenuToggle')?.addEventListener('click',()=>{
- const panel=$('adminMenuPanel'),open=panel.classList.toggle('open');
- $('adminMenuToggle').setAttribute('aria-expanded',String(open));
- $('adminMenuToggle').textContent=open?'×':'☰';
+ const panel=$('adminMenuPanel'),open=!panel.classList.contains('open');
+ if(open){
+  panel.classList.add('open');$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=true;
+  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+ }else closeAdminMenu();
+ $('adminMenuToggle').setAttribute('aria-expanded',String(open));$('adminMenuToggle').textContent=open?'×':'☰';
 });
-$('editStaffChoiceCard')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-edit]');if(!b)return;document.querySelectorAll('#legacyAdminReports > *').forEach(c=>c.classList.remove('active'));$('editStaffChoiceCard').classList.remove('active');const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard'};const target=$(targets[b.dataset.openEdit]);if(!target)return;target.classList.add('active');target.scrollIntoView({behavior:'smooth',block:'start'});});
+$('editStaffChoiceCard')?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-open-edit]');if(!b)return;const action=b.dataset.openEdit;
+ if(action==='history'){openOpsView('historyOps');return;}
+ const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard','directory':'staffDirectoryCard','targets':'editCollectorCard','delete':'deleteStaffCard'};
+ const target=$(targets[action]);if(!target)return;
+ if(action==='directory')renderStaffDirectory();if(action==='delete')refreshDeleteStaffSelect();
+ document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));target.classList.add('active');
+ let back=target.querySelector('.staff-subpage-back');
+ if(!back){back=document.createElement('button');back.type='button';back.className='staff-subpage-back secondary full';back.textContent='← Back to staff menu';back.addEventListener('click',()=>{target.classList.remove('active');$('editStaffChoiceCard').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
+ target.scrollIntoView({behavior:'smooth',block:'start'});
+});
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
 $('deleteStaffType')?.addEventListener('change',refreshDeleteStaffSelect);
 $('confirmDeleteStaff')?.addEventListener('click',async()=>{
@@ -1267,7 +1279,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
   $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;target.classList.add('active');
   if(!target.querySelector('.admin-detail-back')){
    const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to admin dashboard';
-   back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
+   back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});});
    target.insertBefore(back,target.firstChild);
   }
   target.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1413,7 +1425,7 @@ $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
 function openOpsView(id){$('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';$('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','historyOps'].forEach(x=>{if($(x))$(x).hidden=true;});$(id).hidden=false;renderEmployeeHistory();window.scrollTo({top:0,behavior:'smooth'});}
-function closeOpsView(){$('historyOps').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+function closeOpsView(){$('historyOps').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-open-ops="history"]').forEach(b=>b.addEventListener('click',()=>openOpsView('historyOps')));document.querySelectorAll('[data-ops-back]').forEach(b=>b.addEventListener('click',closeOpsView));
 function renderEmployeeHistory(){
  const sel=$('historyPerson'),old=sel.value;sel.innerHTML='<optgroup label="Collectors">'+db.staff.map(s=>'<option value="c:'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup><optgroup label="Activators">'+db.activators.map(a=>'<option value="a:'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</optgroup>';if([...sel.options].some(o=>o.value===old))sel.value=old;else if(sel.options.length)sel.selectedIndex=0;showSelectedHistory();
