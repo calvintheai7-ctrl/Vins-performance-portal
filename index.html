@@ -314,8 +314,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </head>
 <body>
 <div id="brichUpdateNotice" role="status" aria-live="polite" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:12px;max-width:700px;margin:auto;padding:14px 15px;border-radius:14px;background:#082b58;color:#fff;box-shadow:0 8px 28px #07152f55;font:14px system-ui,sans-serif">
- <div style="font-weight:800;margin-bottom:4px">A new BRICH update is ready</div>
- <div style="font-size:13px;opacity:.92">The portal has been updated. Refresh now to use the latest version.</div>
+ <div style="font-weight:800;margin-bottom:4px">A new BRICH update is being installed</div>
+ <div style="font-size:13px;opacity:.92">Your saved information is safe. BRICH will refresh automatically when the update is ready.</div>
  <button id="brichUpdateRefresh" type="button" style="margin-top:10px;background:#fff;color:#104b8d;padding:9px 14px;border-radius:9px;font-weight:800">Refresh BRICH</button>
  <button id="brichUpdateLater" type="button" style="margin:10px 0 0 10px;background:#234b78;color:#fff;padding:9px 12px;border-radius:9px">Later</button>
 </div>
@@ -719,9 +719,11 @@ function queueCloudSave(){
 function startCloudPolling(){
  if(cloudPollTimer)clearInterval(cloudPollTimer);
  if(notificationPollTimer)clearInterval(notificationPollTimer);
- notificationPollTimer=setInterval(()=>{if(!document.hidden&&navigator.onLine)loadNotifications();},120000);
+ let cloudRefreshRunning=false;
+ notificationPollTimer=setInterval(()=>{if(!document.hidden&&navigator.onLine)loadNotifications();},30000);
  cloudPollTimer=setInterval(async()=>{
-  if(document.hidden||!navigator.onLine||!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
+  if(cloudRefreshRunning||document.hidden||!navigator.onLine||!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
+  cloudRefreshRunning=true;
   try{
    const latest=await apiRequest('load');
    cloudLastError=null;
@@ -729,10 +731,11 @@ function startCloudPolling(){
     cloudApplying=true;applyCloudData(latest.state);lastCloudUpdatedAt=latest.updated_at;cloudApplying=false;
     refreshSelect();refreshActivatorAdmin();refreshScoringUI();
     if(role==='admin')renderAdmin();else if(role==='collector'&&active){active=db.staff.find(x=>x.id===active.id)||active;renderCollector();renderCollectorTeam();}else if(role==='activator'&&active){active=db.activators.find(x=>x.id===active.id)||active;renderActivator();}
-    loadNotifications();toast('↻ Shared data updated');
+    loadNotifications();toast('↻ New shared information synced');
    }
   }catch(error){cloudApplying=false;console.error('Secure cloud refresh error:',error);if(!cloudLastError){cloudLastError=error;toast('⚠️ BRICH connection issue. Your latest data may not be synced: '+error.message,7000);}}
- },60000);
+  finally{cloudRefreshRunning=false;}
+ },5000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&portalAuthToken){loadNotifications();}});
 }
 async function initializeCloudSync(){
@@ -1185,52 +1188,51 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  const notice=document.getElementById('brichUpdateNotice');
  const refresh=document.getElementById('brichUpdateRefresh');
  const later=document.getElementById('brichUpdateLater');
- let updateNoticeShown=false;
- let hadController=!!navigator.serviceWorker.controller;
- let refreshing=false;
- let activeRegistration=null;
- const showUpdate=()=>{
-  if(updateNoticeShown||!notice)return;
-  updateNoticeShown=true;
-  notice.style.display='block';
+ let updateNoticeShown=false,hadController=!!navigator.serviceWorker.controller,refreshing=false,activeRegistration=null;
+ const showNotice=(heading,message,complete=false)=>{
+  if(!notice)return;
+  notice.querySelector('div').textContent=heading;
+  notice.querySelectorAll('div')[1].textContent=message;
+  notice.style.display='block';updateNoticeShown=true;
+  if(refresh){refresh.style.display=complete?'none':'inline-block';refresh.disabled=true;refresh.textContent=complete?'Done':'Installing automatically…';}
+  if(later)later.style.display='none';
+  if(complete)setTimeout(()=>{notice.style.display='none';},6500);
  };
- refresh?.addEventListener('click',()=>{
-  refresh.disabled=true;refresh.textContent='Updating…';
+ if(sessionStorage.getItem('brichUpdateCompleted')==='1'){
+  sessionStorage.removeItem('brichUpdateCompleted');
+  showNotice('New update successfully installed','BRICH is now running the latest version. Your information is safe.',true);
+ }
+ const beginInstall=()=>{
+  if(updateNoticeShown)return;
+  showNotice('A new update is being installed','The latest BRICH version is downloading. Your saved information will remain safe.');
+ };
+ const activateWaiting=()=>{
   const waiting=activeRegistration?.waiting;
-  if(waiting)waiting.postMessage({type:'SKIP_WAITING'});
-  else if(activeRegistration)activeRegistration.update().then(()=>{
-   if(activeRegistration.waiting)activeRegistration.waiting.postMessage({type:'SKIP_WAITING'});
-   else {refresh.disabled=false;refresh.textContent='Try again';}
-  }).catch(()=>{refresh.disabled=false;refresh.textContent='Try again';});
- });
+  if(waiting&&!refreshing){refreshing=true;sessionStorage.setItem('brichUpdateCompleted','1');showNotice('Installing the new update','BRICH will refresh automatically in a moment.');waiting.postMessage({type:'SKIP_WAITING'});}
+ };
+ refresh?.addEventListener('click',activateWaiting);
  later?.addEventListener('click',()=>{if(notice)notice.style.display='none';});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(hadController&&!refreshing){refreshing=true;window.location.reload();}
+  if(hadController&&!refreshing){refreshing=true;sessionStorage.setItem('brichUpdateCompleted','1');window.location.reload();}
   hadController=true;
  });
  const checkForUpdate=reg=>{
   if(!reg)return;
-  if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();
+  if(reg.waiting&&navigator.serviceWorker.controller){beginInstall();activateWaiting();}
   reg.update().catch(()=>{});
  };
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
-  activeRegistration=reg;
-  checkForUpdate(reg);
+  activeRegistration=reg;checkForUpdate(reg);
   reg.addEventListener('updatefound',()=>{
-   const installing=reg.installing;
-   if(!installing)return;
+   const installing=reg.installing;if(!installing)return;
+   beginInstall();
    installing.addEventListener('statechange',()=>{
-    if(installing.state==='installed'&&navigator.serviceWorker.controller)showUpdate();
+    if(installing.state==='installed'&&navigator.serviceWorker.controller)activateWaiting();
    });
   });
-  document.addEventListener('visibilitychange',()=>{
-   if(document.visibilityState==='visible')checkForUpdate(reg);
-  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate(reg);});
   window.addEventListener('online',()=>checkForUpdate(reg));
-  // Check for published BRICH updates while the app remains open.
-  window.setInterval(()=>{
-   if(document.visibilityState==='visible'&&navigator.onLine)checkForUpdate(reg);
-  },60000);
+  window.setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)checkForUpdate(reg);},60000);
  }).catch(error=>console.warn('BRICH update check unavailable:',error));
 });
 
@@ -1389,6 +1391,7 @@ function buildBusinessSuggestions(){
  $('aiSuggestionsContent').innerHTML=items.map(([h,b])=>`<div class="ai-result"><b>${esc(h)}</b><div>${esc(b)}</div></div>`).join('')+'<p class="small">These recommendations are calculated from saved company performance data using built-in analysis rules. No external generative-AI service is connected, so this is data-driven automated analysis rather than a live chatbot.</p>';
 }
 function openPortal(name){
+ $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true);
  $(name+'Portal').hidden=false;
@@ -1409,7 +1412,7 @@ $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hi
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
-function openOpsView(id){$('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','historyOps'].forEach(x=>{if($(x))$(x).hidden=true;});$(id).hidden=false;renderEmployeeHistory();window.scrollTo({top:0,behavior:'smooth'});}
+function openOpsView(id){$('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';$('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','historyOps'].forEach(x=>{if($(x))$(x).hidden=true;});$(id).hidden=false;renderEmployeeHistory();window.scrollTo({top:0,behavior:'smooth'});}
 function closeOpsView(){$('historyOps').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-open-ops="history"]').forEach(b=>b.addEventListener('click',()=>openOpsView('historyOps')));document.querySelectorAll('[data-ops-back]').forEach(b=>b.addEventListener('click',closeOpsView));
 function renderEmployeeHistory(){
