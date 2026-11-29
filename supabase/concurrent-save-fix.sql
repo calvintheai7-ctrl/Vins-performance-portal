@@ -75,6 +75,38 @@ begin
 end;
 $$;
 
+-- Enforce deletion tombstones after every merge. This prevents stale clients
+-- from reintroducing deleted staff or activator profiles.
+create or replace function public.portal_filter_deleted_profiles(p_data jsonb)
+returns jsonb
+language plpgsql
+immutable
+set search_path = public
+as $
+declare
+  result jsonb := coalesce(p_data, '{}'::jsonb);
+  filtered jsonb;
+begin
+  if jsonb_typeof(result -> 'staff') = 'array' then
+    select coalesce(jsonb_agg(profile order by ord), '[]'::jsonb)
+      into filtered
+      from jsonb_array_elements(result -> 'staff') with ordinality as x(profile, ord)
+     where coalesce(result -> '_deletedStaff' -> (profile ->> 'id'), 'false'::jsonb) <> 'true'::jsonb;
+    result := jsonb_set(result, '{staff}', filtered, true);
+  end if;
+
+  if jsonb_typeof(result -> 'activators') = 'array' then
+    select coalesce(jsonb_agg(profile order by ord), '[]'::jsonb)
+      into filtered
+      from jsonb_array_elements(result -> 'activators') with ordinality as x(profile, ord)
+     where coalesce(result -> '_deletedActivators' -> (profile ->> 'id'), 'false'::jsonb) <> 'true'::jsonb;
+    result := jsonb_set(result, '{activators}', filtered, true);
+  end if;
+
+  return result;
+end;
+$;
+
 create or replace function public.merge_portal_state(p_data jsonb)
 returns jsonb
 language plpgsql
@@ -92,9 +124,9 @@ begin
   -- merges against the newest committed row, preventing lost updates when
   -- many devices submit at nearly the same time.
   insert into public.portal_state (id, data, updated_at)
-  values (1, p_data, clock_timestamp())
+  values (1, public.portal_filter_deleted_profiles(p_data), clock_timestamp())
   on conflict (id) do update
-    set data = public.portal_jsonb_merge(public.portal_state.data, excluded.data),
+    set data = public.portal_filter_deleted_profiles(public.portal_jsonb_merge(public.portal_state.data, excluded.data)),
         updated_at = clock_timestamp()
   returning jsonb_build_object('data', data, 'updated_at', updated_at)
   into result;
