@@ -1343,21 +1343,36 @@ $('monthlyAppraisalSummary')?.addEventListener('click',e=>{if(e.target.id!=='mon
 
 // Period-aware portal summaries use only saved collector submissions.
 let selectedPeriod='monthly';
+// Collector reports are weekly aggregates keyed by their week-start date.
+// Attribute the entire report to the calendar month in which that week ends.
+function reportBelongsToSelectedPeriod(date){
+ const start=weekStartKey(today()),end=weekEndKey(start);
+ if(selectedPeriod==='monthly'){
+  const monthKey=dateKeyLocal(new Date()).slice(0,7);
+  return weekEndKey(date).slice(0,7)===monthKey;
+ }
+ return date>=start&&date<=end;
+}
+function activatorEntryBelongsToSelectedPeriod(date){
+ const start=weekStartKey(today()),end=weekEndKey(start);
+ if(selectedPeriod==='monthly')return date.slice(0,7)===dateKeyLocal(new Date()).slice(0,7);
+ return date>=start&&date<=end;
+}
 function periodRows(){
- const now=new Date(),currentBlockStart=weekStartKey(today()),currentBlockEnd=weekEndKey(currentBlockStart);
- return db.staff.flatMap(staff=>Object.entries(staff.reports||{}).filter(([date])=>{
-  const d=new Date(date+'T12:00:00');
-  if(selectedPeriod==='monthly')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();
-  return date>=currentBlockStart&&date<=currentBlockEnd;
- }).map(([date,r])=>({staff,date,r,v:score(staff,r)})));
+ return db.staff.flatMap(staff=>Object.entries(staff.reports||{}).filter(([date])=>reportBelongsToSelectedPeriod(date))
+  .map(([date,r])=>({staff,date,r,v:score(staff,r)})));
 }
 function periodTotals(){
- const now=new Date(),currentBlockStart=weekStartKey(today()),currentBlockEnd=weekEndKey(currentBlockStart);
  const rows=periodRows(),sum=k=>rows.reduce((n,x)=>n+Number(x.r[k]||0),0);
  const cash=sum('cashActual'),cashTarget=rows.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0);
  const signups=sum('signupActual'),signupTarget=rows.reduce((n,x)=>n+Number(x.r.signupTarget||x.staff.signupTarget||0),0);
  const delivered=sum('thirdActual'),expected=sum('thirdTarget');
- const activatorSignups=db.activators.reduce((n,a)=>n+Object.entries(a.entries||{}).filter(([date])=>{const d=new Date(date+'T12:00:00');if(selectedPeriod==='monthly')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();return date>=currentBlockStart&&date<=currentBlockEnd;}).reduce((m,[,r])=>m+Number(r.signups||0),0),0);return {rows,cash,cashTarget,signups,signupTarget,activatorSignups,delivered,expected,cashPct:cashTarget?cash/cashTarget*100:0,signupPct:signupTarget?signups/signupTarget*100:0,deliveryPct:expected?delivered/expected*100:0};
+ const activatorSignups=db.activators.reduce((n,a)=>n+Object.entries(a.entries||{})
+  .filter(([date])=>activatorEntryBelongsToSelectedPeriod(date))
+  .reduce((m,[,r])=>m+Number(r.signups||0),0),0);
+ return {rows,cash,cashTarget,signups,signupTarget,activatorSignups,delivered,expected,
+  cashPct:cashTarget?cash/cashTarget*100:0,signupPct:signupTarget?signups/signupTarget*100:0,
+  deliveryPct:expected?delivered/expected*100:0};
 }
 function renderNewAdminPortal(){
  const t=periodTotals(),fmt=n=>'GH₵'+Math.round(n).toLocaleString();
@@ -1368,23 +1383,18 @@ function renderNewAdminPortal(){
  const bars=[['Collections',t.cash,t.cashTarget],['Sign-ups',t.signups,t.signupTarget],['Deliveries',t.delivered,t.expected]];
  $('businessPortalChart').innerHTML=bars.map(([n,a,b])=>`<div style="margin:13px 0"><div class="row"><b>${n}</b><span class="small">${Math.round(a).toLocaleString()} / ${Math.round(b).toLocaleString()} (${b?Math.round(a/b*100):0}%)</span></div><div class="bar"><span style="width:${b?Math.min(100,a/b*100):0}%;background:#174ea6"></span></div></div>`).join('')+(t.rows.length?'':'<p class="notice">No submitted reports were found for this period.</p>');
  const people=db.staff.map(staff=>{
-  const a=t.rows.filter(x=>x.staff.id===staff.id);if(!a.length)return null;
+  const a=t.rows.filter(x=>x.staff.id===staff.id);
   const sum=k=>a.reduce((n,x)=>n+Number(x.r[k]||0),0);
   const target=a.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0);
-  return {staff,avg:a.reduce((n,x)=>n+x.v,0)/a.length,reports:a.length,cash:sum('cashActual'),target,signups:sum('signupActual'),delivered:sum('thirdActual'),expected:sum('thirdTarget')};
- }).filter(Boolean).sort((a,b)=>b.avg-a.avg);
+  return {staff,avg:a.length?a.reduce((n,x)=>n+x.v,0)/a.length:0,reports:a.length,cash:sum('cashActual'),target,signups:sum('signupActual'),delivered:sum('thirdActual'),expected:sum('thirdTarget')};
+ }).sort((a,b)=>b.avg-a.avg||a.staff.name.localeCompare(b.staff.name));
  const avg=people.length?people.reduce((n,x)=>n+x.avg,0)/people.length:0;
  $('collectorPortalMetrics').innerHTML=[['Collectors reporting',people.length+' / '+db.staff.length],['Average performance',people.length?avg.toFixed(1)+'%':'—'],['Best performer',people[0]?.staff.name||'—'],['Lowest performer',people.at(-1)?.staff.name||'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
  $('collectorPodium').innerHTML=people.length?people.slice(0,3).map((x,i)=>`<div class="podium-card ${['first','second','third'][i]}"><div class="activator-rank-medal">${['🥇','🥈','🥉'][i]}</div><b>${esc(x.staff.name)}</b><div class="podium-score">${x.avg.toFixed(1)}%</div><small>Collections performance</small></div>`).join(''):' ';
  $('collectorPortalRows').innerHTML=people.length?people.map((x,i)=>`<div class="rank-item"><div class="rank-number">${i+1}</div><div><div class="rank-name">${esc(x.staff.name)}</div><div class="rank-meta">${x.reports} report(s) · Collections ${fmt(x.cash)} / ${fmt(x.target)} · ${x.signups} sign-ups · Deliveries ${x.delivered}/${x.expected}</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%;background:#0e9185"></span></div></div><div class="rank-score">${x.avg.toFixed(1)}%</div></div>`).join(''):'<p class="notice">No collector reports are available for this period.</p>';
 
  const actRows=db.activators.map(a=>{
-  const vals=Object.entries(a.entries||{}).filter(([d])=>{
-   const dt=new Date(d+'T12:00:00'),now=new Date();
-   if(selectedPeriod==='monthly')return dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth();
-   const currentBlockStart=weekStartKey(today()),currentBlockEnd=weekEndKey(currentBlockStart);
-   return d>=currentBlockStart&&d<=currentBlockEnd;
-  });
+  const vals=Object.entries(a.entries||{}).filter(([d])=>activatorEntryBelongsToSelectedPeriod(d));
   return {a,total:vals.reduce((n,[,r])=>n+Number(r.signups||0),0),count:vals.length};
  }).sort((x,y)=>y.total-x.total);
  const reportingActivators=actRows.filter(x=>x.count>0);
@@ -1400,12 +1410,8 @@ function renderNewAdminPortal(){
  }
 function buildBusinessSuggestions(){
  const t=periodTotals(),items=[],pct=n=>Math.round(n)+'%';
- const now=new Date(),start=weekStartKey(today()),end=weekEndKey(start);
  const activatorRows=db.activators.map(a=>{
-  const entries=Object.entries(a.entries||{}).filter(([d])=>{
-   const dt=new Date(d+'T12:00:00');
-   return selectedPeriod==='monthly'?(dt.getFullYear()===now.getFullYear()&&dt.getMonth()===now.getMonth()):(d>=start&&d<=end);
-  });
+  const entries=Object.entries(a.entries||{}).filter(([d])=>activatorEntryBelongsToSelectedPeriod(d));
   return {name:a.name,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};
  });
  const activeReporters=activatorRows.filter(a=>a.count>0);
