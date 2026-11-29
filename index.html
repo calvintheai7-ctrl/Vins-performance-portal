@@ -355,6 +355,228 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 }
 #collectorsPortal .pill{background:#fde8ef;color:#9f4565}
 
+/* Premium finish — strictly limited to the Admin > Overall Collector Performance page */
+#collectorsPortal{
+ background:#fff0f5;
+ border:1px solid #f4d8e4;
+ border-radius:24px;
+ padding:clamp(14px,2.2vw,26px);
+ box-shadow:0 18px 48px rgba(92,35,61,.09),inset 0 1px 0 rgba(255,255,255,.9);
+}
+#collectorsPortal>h2{
+ margin:18px 0 7px;
+ color:#172554;
+ font-size:clamp(1.2rem,2.2vw,1.65rem);
+ font-weight:900;
+ letter-spacing:.045em;
+ line-height:1.2;
+}
+#collectorsPortal>.admin-subtitle{
+ margin:0 0 20px;
+ color:#667085;
+ line-height:1.65;
+}
+#collectorsPortal .portal-back{
+ border:1px solid #f0cbd9;
+ border-radius:999px;
+ padding:10px 16px;
+ color:#8f3d60;
+ background:rgba(255,255,255,.92);
+ font-weight:800;
+ box-shadow:0 5px 14px rgba(143,61,96,.08);
+ transition:transform .18s ease,box-shadow .18s ease;
+}
+#collectorsPortal .portal-back:hover{
+ transform:translateY(-1px);
+ box-shadow:0 9px 20px rgba(143,61,96,.13);
+}
+#collectorsPortal .summary-grid{
+ gap:12px;
+ margin:18px 0 22px;
+}
+#collectorsPortal .summary-tile{
+ min-width:0;
+ padding:17px;
+ border:1px solid #f1d5e0;
+ border-radius:18px;
+ background:linear-gradient(145deg,#fff 0%,#fffafd 100%);
+ box-shadow:0 8px 22px rgba(115,50,76,.07);
+}
+#collectorsPortal .summary-tile .small{
+ color:#7b6872;
+ font-weight:700;
+ letter-spacing:.015em;
+}
+#collectorsPortal .summary-tile b{
+ display:block;
+ margin-top:7px;
+ color:#172554;
+ font-size:clamp(1.05rem,2vw,1.45rem);
+ font-weight:900;
+ overflow-wrap:anywhere;
+}
+#collectorsPortal .card{
+ padding:clamp(14px,2vw,22px);
+ margin:14px 0;
+ border:1px solid #f0d7e1;
+ border-radius:20px;
+ background:linear-gradient(155deg,#fff 0%,#fff 72%,#fff8fb 100%);
+ box-shadow:0 10px 28px rgba(87,42,62,.07);
+}
+#collectorsPortal .card h2,
+#collectorsPortal .section-head h2{
+ color:#172554;
+ font-weight:850;
+ letter-spacing:.005em;
+}
+#collectorsPortal .section-head{
+ gap:12px;
+}
+#collectorsPortal .pill{
+ border:1px solid #f1d2df;
+ border-radius:999px;
+ padding:5px 10px;
+ background:#fff0f5;
+ color:#994768;
+ font-weight:800;
+}
+#collectorsPortal .podium,
+#collectorsPortal .collector-admin-podium{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:12px;
+ margin:16px 0;
+}
+#collectorsPortal .podium-card,
+#collectorsPortal .collector-admin-podium-card{
+ min-width:0;
+ padding:18px 10px;
+ border:1px solid #f0d5e0;
+ border-radius:18px;
+ background:linear-gradient(155deg,#fff 0%,#fff5f9 100%);
+ box-shadow:0 9px 22px rgba(101,45,70,.08);
+ text-align:center;
+}
+#collectorsPortal .podium-card.first,
+#collectorsPortal .collector-admin-podium-card.place-1{
+ border-color:#e8d29b;
+ background:linear-gradient(150deg,#fff9e9 0%,#fff 88%);
+ box-shadow:0 10px 26px rgba(164,127,49,.12);
+}
+#collectorsPortal .podium-card.second{border-color:#d8dfea;background:linear-gradient(150deg,#f7f9fc,#fff)}
+#collectorsPortal .podium-card.third{border-color:#ead4c5;background:linear-gradient(150deg,#fff8f2,#fff)}
+#collectorsPortal .podium-card b,
+#collectorsPortal .collector-admin-podium-card b{
+ display:block;
+ color:#172554;
+ font-weight:850;
+ overflow-wrap:anywhere;
+}
+#collectorsPortal .podium-score,
+#collectorsPortal .collector-admin-podium-card strong{
+ color:#2563eb;
+ font-size:1.35rem;
+ font-weight:950;
+}
+#collectorsPortal .activator-rank-medal,
+#collectorsPortal .collector-admin-podium-card .medal{
+ font-size:clamp(24px,4vw,34px);
+ filter:drop-shadow(0 3px 3px rgba(40,50,70,.12));
+}
+#collectorsPortal .lowest-card,
+#collectorsPortal .collector-admin-low{
+ border:1px solid #f0d5df;
+ border-radius:16px;
+ background:linear-gradient(110deg,#fff3f7,#fff);
+ color:#87445e;
+ box-shadow:0 7px 18px rgba(120,55,80,.05);
+}
+#collectorsPortal .rank-list,
+#collectorsPortal .collector-admin-list{
+ display:grid;
+ gap:9px;
+}
+#collectorsPortal .rank-item,
+#collectorsPortal .collector-admin-list .rank-item{
+ display:grid;
+ grid-template-columns:38px minmax(0,1fr) auto;
+ align-items:center;
+ gap:12px;
+ margin:0;
+ padding:13px 14px;
+ border:1px solid #f0dce5;
+ border-radius:15px;
+ background:#fff;
+ box-shadow:0 5px 15px rgba(86,48,65,.045);
+ transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+#collectorsPortal .rank-item:hover{
+ transform:translateY(-1px);
+ border-color:#e9bfd0;
+ box-shadow:0 9px 20px rgba(86,48,65,.08);
+}
+#collectorsPortal .rank-number{
+ display:grid;
+ place-items:center;
+ width:34px;
+ height:34px;
+ border:1px solid #e5eefe;
+ border-radius:11px;
+ background:linear-gradient(145deg,#eff6ff,#dbeafe);
+ color:#1d4ed8;
+ font-weight:900;
+}
+#collectorsPortal .rank-name{
+ color:#172554;
+ font-weight:850;
+}
+#collectorsPortal .rank-meta{
+ margin-top:3px;
+ color:#748096;
+ line-height:1.5;
+}
+#collectorsPortal .rank-score{
+ color:#1d4ed8;
+ font-size:1rem;
+ font-weight:950;
+ white-space:nowrap;
+}
+#collectorsPortal .rank-progress{
+ height:8px;
+ margin-top:9px;
+ overflow:hidden;
+ border-radius:999px;
+ background:#eaf0fb;
+}
+#collectorsPortal .rank-progress span{
+ display:block;
+ height:100%;
+ border-radius:inherit;
+ background:linear-gradient(90deg,#60a5fa,#2563eb)!important;
+ box-shadow:0 0 12px rgba(37,99,235,.2);
+}
+#collectorsPortal .rank-search{
+ border:1px solid #ead4df;
+ border-radius:12px;
+ background:#fff;
+}
+#collectorsPortal .notice,
+#collectorsPortal .small{color:#718096}
+@media(max-width:560px){
+ #collectorsPortal{padding:13px;border-radius:19px}
+ #collectorsPortal .summary-grid{gap:8px}
+ #collectorsPortal .summary-tile{padding:12px;border-radius:14px}
+ #collectorsPortal .podium,#collectorsPortal .collector-admin-podium{gap:7px}
+ #collectorsPortal .podium-card,#collectorsPortal .collector-admin-podium-card{padding:12px 5px}
+ #collectorsPortal .rank-item,#collectorsPortal .collector-admin-list .rank-item{
+  grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:11px 9px
+ }
+ #collectorsPortal .rank-number{width:29px;height:29px}
+}
+@media(prefers-reduced-motion:reduce){
+ #collectorsPortal .rank-item,#collectorsPortal .portal-back{transition:none}
+}
+
 </style>
 
 <style>
