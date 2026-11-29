@@ -357,7 +357,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </div>
 </section>
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
-<section id="app" class="hidden">
+<section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
 <div id="signedInWelcome" role="status" aria-live="polite"><div class="welcome-small">YOUR PERSONAL SPACE</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 <div class="row"><div><div class="small" id="roleLabel"></div><b id="userName"></b></div><button class="secondary" id="logout">Sign out</button></div>
 <section id="collectorPanel" class="hidden">
@@ -565,16 +565,23 @@ db.activators=db.activators.filter(a=>!db._deletedActivators[a.id]);
 let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
-const CLOUD_ROW_URL=SUPABASE_URL+'/rest/v1/portal_state';
-let cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null;
+const PORTAL_API_URL=SUPABASE_URL+'/functions/v1/quick-worker';
+let portalAuthToken='',cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null,cloudPollTimer=null,currentNotifications=[];
+async function apiRequest(action,payload={},authenticated=true){
+ const headers={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
+ if(authenticated&&portalAuthToken)headers.Authorization='Bearer '+portalAuthToken;
+ const response=await fetch(PORTAL_API_URL,{method:'POST',headers,body:JSON.stringify({action,...payload})});
+ let result={};try{result=await response.json();}catch{}
+ if(!response.ok)throw new Error(result.error||('BRICH server request failed ('+response.status+')'));
+ return result;
+}
 const persist=()=>{
  localStorage.setItem(KEY,JSON.stringify(db));
- if(cloudReady&&!cloudApplying){
+ if(cloudReady&&!cloudApplying&&role==='admin'&&portalAuthToken){
   clearTimeout(cloudSaveTimer);
-  cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;queueCloudSave();},350);
+  cloudSaveTimer=setTimeout(()=>{cloudSaveTimer=null;queueCloudSave();},450);
  }
 };
-function cloudHeaders(extra={}){return {'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json',...extra};}
 function applyCloudData(data){
  if(!data||typeof data!=='object')return false;
  db=data;
@@ -592,59 +599,48 @@ function applyCloudData(data){
  return true;
 }
 function queueCloudSave(){
- if(!cloudReady||cloudApplying)return cloudSaveChain;
- const snapshot=JSON.stringify(db),stamp=new Date().toISOString();cloudSavePending=true;
- cloudLastError=null;
+ if(!cloudReady||cloudApplying||role!=='admin'||!portalAuthToken)return cloudSaveChain;
+ const snapshot=JSON.parse(JSON.stringify(db));cloudSavePending=true;cloudLastError=null;
  cloudSaveChain=cloudSaveChain.then(async()=>{
-  const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/merge_portal_state',{
-   method:'POST',headers:cloudHeaders(),
-   body:JSON.stringify({p_data:JSON.parse(snapshot)})
-  });
-  if(!response.ok)throw new Error('Shared database merge failed ('+response.status+'): '+await response.text());
-  const saved=await response.json();
-  if(saved&&saved.updated_at)lastCloudUpdatedAt=saved.updated_at;
-  else lastCloudUpdatedAt=stamp;
-  if($('statusToast'))toast('✓ Saved to shared database');
+  const saved=await apiRequest('save',{state:snapshot});
+  if(saved.updated_at)lastCloudUpdatedAt=saved.updated_at;
+  if($('statusToast'))toast('✓ Securely saved to shared database');
  }).catch(error=>{cloudLastError=error;console.error(error);if($('statusToast'))toast('Database write failed: '+error.message);}).finally(()=>{cloudSavePending=false;});
  return cloudSaveChain;
+}
+function startCloudPolling(){
+ if(cloudPollTimer)clearInterval(cloudPollTimer);
+ cloudPollTimer=setInterval(async()=>{
+  if(!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
+  try{
+   const latest=await apiRequest('load');
+   if(latest.updated_at&&latest.updated_at>lastCloudUpdatedAt){
+    cloudApplying=true;applyCloudData(latest.state);lastCloudUpdatedAt=latest.updated_at;cloudApplying=false;
+    refreshSelect();refreshActivatorAdmin();refreshScoringUI();
+    if(role==='admin')renderAdmin();else if(role==='collector'&&active){active=db.staff.find(x=>x.id===active.id)||active;renderCollector();renderCollectorTeam();}else if(role==='activator'&&active){active=db.activators.find(x=>x.id===active.id)||active;renderActivator();}
+    loadNotifications();toast('↻ Shared data updated');
+   }
+  }catch(error){cloudApplying=false;console.error('Secure cloud refresh error:',error);}
+ },5000);
 }
 async function initializeCloudSync(){
  const loginButton=$('loginBtn');if(loginButton)loginButton.disabled=true;
  try{
-  const response=await fetch(CLOUD_ROW_URL+'?id=eq.1&select=data,updated_at',{headers:cloudHeaders()});
-  if(!response.ok)throw new Error('Supabase load failed: '+response.status+' '+await response.text());
-  const rows=await response.json();
-  if(rows.length){
-   cloudApplying=true;applyCloudData(rows[0].data);lastCloudUpdatedAt=rows[0].updated_at||'';cloudApplying=false;
-  }
-  // A successful SELECT proves read access only. Verify an actual upsert before telling users the shared database is ready.
-  cloudReady=true;
-  await queueCloudSave();
-  if(cloudLastError)throw cloudLastError;
-  refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
-  restorePortalSession();
-  if(loginButton)loginButton.disabled=false;
-  toast('✓ Shared database read and write verified',5000);
-  setInterval(async()=>{
-   if(!cloudReady||cloudSaveTimer||cloudSavePending)return;
-   try{
-    const check=await fetch(CLOUD_ROW_URL+'?id=eq.1&select=data,updated_at',{headers:cloudHeaders()});
-    if(!check.ok)return;
-    const latest=await check.json();
-    if(latest.length&&latest[0].updated_at&&latest[0].updated_at>lastCloudUpdatedAt){
-     cloudApplying=true;applyCloudData(latest[0].data);lastCloudUpdatedAt=latest[0].updated_at;cloudApplying=false;
-     refreshSelect();refreshActivatorAdmin();refreshScoringUI();
-     if(role==='admin')renderAdmin();else if(role==='collector'&&active){active=db.staff.find(x=>x.id===active.id)||active;renderCollector();renderCollectorTeam();}else if(role==='activator'&&active){active=db.activators.find(x=>x.id===active.id)||active;renderActivator();}
-     toast('↻ Shared data updated');
-    }
-   }catch(error){cloudApplying=false;console.error('Cloud refresh error:',error);}
-  },5000);
- }catch(error){
-  cloudApplying=false;console.error(error);
-  if(loginButton)loginButton.disabled=false;
-  toast('DATABASE ERROR: '+(error&&error.message?error.message:String(error)),12000);
- }
+  const result=await apiRequest('directory',{},false);
+  cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
+  cloudReady=true;refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
+  restorePortalSession();if(loginButton)loginButton.disabled=false;toast('✓ Secure shared database connected',4000);
+ }catch(error){cloudApplying=false;console.error(error);if(loginButton)loginButton.disabled=false;toast('DATABASE ERROR: '+(error&&error.message?error.message:String(error)),12000);}
 }
+async function loadNotifications(){
+ if(!portalAuthToken||!$('teamNotificationArea'))return;
+ try{
+  const result=await apiRequest('notifications');currentNotifications=result.notifications||[];
+  const unread=currentNotifications.filter(n=>!n.read);
+  $('teamNotificationArea').innerHTML=unread.length?'<div class="card" style="border:1px solid #bfdbfe;background:#eff6ff"><b>🔔 BRICH updates for you</b>'+unread.map(n=>'<div style="padding:10px 0;border-top:1px solid #dbeafe"><b>'+esc(n.title)+'</b><p class="small">'+esc(n.message)+'</p><button class="secondary" type="button" data-read-notice="'+esc(n.id)+'">Mark as read</button></div>').join('')+'</div>':'';
+ }catch(error){console.warn('Notification load failed:',error);}
+}
+document.addEventListener('click',async e=>{const btn=e.target.closest('[data-read-notice]');if(!btn)return;try{await apiRequest('mark_notification_read',{notificationId:btn.dataset.readNotice});await loadNotifications();}catch(error){toast('Could not update notification: '+error.message);}});
 function refreshScoringUI(){
  const w=db.scoring||{collection:70,signup:20,delivery:10};
  [['collectionWeight',w.collection],['signupWeight',w.signup],['deliveryWeight',w.delivery]].forEach(([id,v])=>{if($(id))$(id).value=v;});
@@ -679,24 +675,38 @@ function showSignedInPortal(){
  else if(role==='activator')renderActivator();
  else renderAdmin();
 }
-function login(){
- role=$('role').value;const pin=$('pin').value;
- if(role==='admin'){if(pin!=='1234')return $('loginError').textContent='Incorrect PIN';active={name:'Administrator'};}
- else if(role==='activator'){active=db.activators.find(a=>a.id===$('activatorSelect').value);if(!active||active.pin!==pin)return $('loginError').textContent='Incorrect PIN';}
- else{active=db.staff.find(s=>s.id===$('collector').value);if(!active||active.pin!==pin)return $('loginError').textContent='Incorrect PIN';}
- localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:role==='admin'?'admin':active.id}));
- $('loginError').textContent='';showSignedInPortal();
+async function login(){
+ const selectedRole=$('role').value,pin=$('pin').value;
+ const actorId=selectedRole==='admin'?'admin':selectedRole==='activator'?$ ('activatorSelect').value:$('collector').value;
+ if(!selectedRole||!actorId||!pin){$('loginError').textContent='Choose your profile and enter your PIN.';return;}
+ const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';$('loginError').textContent='';
+ try{
+  const result=await apiRequest('login',{role:selectedRole,actorId,pin},false);
+  portalAuthToken=result.token;role=result.user.role;cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
+  active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
+  if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
+  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();
+ }catch(error){portalAuthToken='';$('loginError').textContent=error.message||'Unable to sign in.';}
+ finally{button.disabled=false;button.innerHTML=old;}
 }
 function restorePortalSession(){
- // Always start at work-status selection when BRICH is opened; never bypass the sign-in flow.
- localStorage.removeItem(SESSION_KEY);
- active=null;role=null;
- $('app').classList.add('hidden');$('login').classList.remove('hidden');
- resetLoginFlow();
+ if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
+ portalAuthToken='';localStorage.removeItem(SESSION_KEY);active=null;role=null;
+ $('app').classList.add('hidden');$('login').classList.remove('hidden');resetLoginFlow();
 }
 function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=weekKey;$('cashTarget').value=Math.round(Number(active.cashTarget||0)/4);$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
 function thirdLabels(){}
-function saveReport(){const selected=$('date').value,date=selected?weekStartKey(selected):'';if(role!=='admin'&&isPeriodLocked(date))return $('saveMsg').textContent='🔒 This week or month has been closed by the administrator. Contact the administrator if a correction is needed.';const customerCount=Number($('customerCount').value);const keys=['cashActual','signupActual','thirdTarget','thirdActual'];const v=Object.fromEntries(keys.map(k=>[k,Number($(k).value)]));if(!date||!Number.isInteger(customerCount)||customerCount<=0||keys.some(k=>!Number.isFinite(v[k])||v[k]<0)||v.thirdTarget<=0||v.thirdActual>v.thirdTarget)return $('saveMsg').textContent='Enter valid figures. Successful deliveries cannot exceed total expected deliveries.';active.reports[date]={...v,customerCount,cashTarget:Math.round(Number(active.cashTarget||0)/4),signupTarget:Number(active.signupTarget||10),weekStart:date};persist();renderCollector();renderCollectorTeam();$('saveMsg').textContent='✓ Report saved successfully.';toast('✓ Performance report saved successfully');}
+async function saveReport(){
+ const selected=$('date').value,date=selected?weekStartKey(selected):'';
+ if(role!=='admin'&&isPeriodLocked(date))return $('saveMsg').textContent='🔒 This week or month has been closed by the administrator. Contact the administrator if a correction is needed.';
+ const customerCount=Number($('customerCount').value),keys=['cashActual','signupActual','thirdTarget','thirdActual'],v=Object.fromEntries(keys.map(k=>[k,Number($(k).value)]));
+ if(!date||!Number.isInteger(customerCount)||customerCount<=0||keys.some(k=>!Number.isFinite(v[k])||v[k]<0)||v.thirdTarget<=0||v.thirdActual>v.thirdTarget)return $('saveMsg').textContent='Enter valid figures. Successful deliveries cannot exceed total expected deliveries.';
+ const report={...v,customerCount,cashTarget:Math.round(Number(active.cashTarget||0)/4),signupTarget:Number(active.signupTarget||10),weekStart:date};
+ const button=$('saveReport'),old=button.textContent;button.disabled=true;button.textContent='Saving securely…';$('saveMsg').textContent='Sending report to the shared database…';
+ try{await apiRequest('report',{date,report});active.reports=active.reports||{};active.reports[date]=report;persist();renderCollector();renderCollectorTeam();$('saveMsg').textContent='✓ Report securely saved to the shared database.';toast('✓ Performance report saved');}
+ catch(error){$('saveMsg').textContent='Save failed: '+error.message+' Please retry. Your entry has not been confirmed.';}
+ finally{button.disabled=false;button.textContent=old;}
+}
 function detailMarkup(staff){
  const entries=Object.entries(staff.reports||{}).sort((a,b)=>b[0].localeCompare(a[0]));
  const total=(key)=>entries.reduce((n,[,r])=>n+Number(r[key]||0),0);
@@ -910,8 +920,8 @@ $('continueLogin').addEventListener('click',()=>{
  if(selected==='collector')$('collector').focus();else if(selected==='activator')$('activatorSelect').focus();else $('pin').focus();
 });
 $('backToRole').addEventListener('click',resetLoginFlow);
-$('loginBtn').addEventListener('click',()=>loadingButton($('loginBtn'),'Signing in…',login));$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')loadingButton($('loginBtn'),'Signing in…',login)});
-$('logout').addEventListener('click',()=>{active=null;role=null;localStorage.removeItem(SESSION_KEY);$('app').classList.add('hidden');$('login').classList.remove('hidden');resetLoginFlow();});
+$('loginBtn').addEventListener('click',login);$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
+$('logout').addEventListener('click',async()=>{try{if(portalAuthToken)await apiRequest('logout');}catch(e){console.warn('Logout request:',e);}restorePortalSession();});
 ['collectionWeight','signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=total+'%';$('weightMessage').textContent=total===100?'✓ The weights add up to 100%.':'The weights must add up to 100% before saving.';}));
 $('saveWeights')?.addEventListener('click',()=>loadingButton($('saveWeights'),'Saving weights…',()=>{
  const collection=Number($('collectionWeight').value),signup=Number($('signupWeight').value),delivery=Number($('deliveryWeight').value);
@@ -919,7 +929,7 @@ $('saveWeights')?.addEventListener('click',()=>loadingButton($('saveWeights'),'S
  db.scoring={collection,signup,delivery};persist();refreshScoringUI();renderAdmin();renderCollectorTeam();
  $('weightMessage').textContent='✓ Performance contributors saved. All scores now use the new weights.';toast('✓ Performance contributors updated');
 }));
-$('saveReport').addEventListener('click',()=>loadingButton($('saveReport'),'Saving report…',saveReport));
+$('saveReport').addEventListener('click',saveReport);
 $('addStaff').addEventListener('click',()=>loadingButton($('addStaff'),'Creating account…',()=>{const name=$('newName').value.trim(),pin=$('newPin').value.trim(),cash=+$('newCash').value,signup=+$('newSignup').value||10;if(!name||!pin||cash<=0||signup<=0)return $('addMsg').textContent='Enter a name, PIN and positive targets.';db.staff.push({id:'u'+Date.now(),name,pin,cashTarget:cash,signupTarget:signup,reports:{}});persist();refreshSelect();renderAdmin();$('addMsg').textContent='✓ Collector account created successfully.';toast('✓ New collector added');['newName','newPin','newCash','newSignup'].forEach(k=>$(k).value='');}));
 
 
@@ -944,7 +954,14 @@ function renderActivator(){
  $('myActivatorPercent').textContent=mine?mine.percent.toFixed(1)+'%':'—';
  $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score rises with your sign-ups against the 70-sign-up company target. Scores reflect current market results; 70 or more sign-ups earns 100%.':'No activator standings are available yet.';
 }
-$('saveActivatorReport')?.addEventListener('click',async()=>{const date=$('activatorDate').value,n=Number($('activatorSignups').value);if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='Saving entry to shared database…';await new Promise(resolve=>setTimeout(resolve,450));await cloudSaveChain;if(cloudLastError){$('activatorSaveMsg').textContent='Entry is on this device, but database saving failed. Please try again.';}else if(cloudReady){$('activatorSaveMsg').textContent='✓ Entry saved to the shared database. Your rank and percentage are updated.';toast('✓ Entry saved to shared database');}else{$('activatorSaveMsg').textContent='Entry saved on this device. Shared database is not connected.';}});
+$('saveActivatorReport')?.addEventListener('click',async()=>{
+ const date=$('activatorDate').value,n=Number($('activatorSignups').value);
+ if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}
+ const button=$('saveActivatorReport'),old=button.textContent;button.disabled=true;button.textContent='Saving securely…';$('activatorSaveMsg').textContent='Sending entry to the shared database…';
+ try{await apiRequest('activator_report',{date,count:n});active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='✓ Entry securely saved. Your rank and percentage are updated.';toast('✓ Activator entry saved');}
+ catch(error){$('activatorSaveMsg').textContent='Save failed: '+error.message+' Please retry.';}
+ finally{button.disabled=false;button.textContent=old;}
+});
 function refreshActivatorAdmin(){
  const sel=$('editActivatorSelect');if(!sel)return;const old=sel.value;sel.innerHTML=db.activators.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');if(db.activators.some(a=>a.id===old))sel.value=old;loadActivatorProfile();
  const ranked=db.staff.map(st=>{const latestDate=Object.keys(st.reports||{}).sort().pop(),r=latestDate?st.reports[latestDate]:null;return {st,latestDate,r,score:r?score(st,r):0};}).sort((a,b)=>b.score-a.score);
@@ -1098,7 +1115,17 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
 $('editStaffChoiceCard')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-edit]');if(!b)return;document.querySelectorAll('#legacyAdminReports > *').forEach(c=>c.classList.remove('active'));$('editStaffChoiceCard').classList.remove('active');const target=$(b.dataset.openEdit==='collector'?'editCollectorCard':'editActivatorCard');target.classList.add('active');target.scrollIntoView({behavior:'smooth',block:'start'});});
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
 $('deleteStaffType')?.addEventListener('change',refreshDeleteStaffSelect);
-$('confirmDeleteStaff')?.addEventListener('click',()=>{const type=$('deleteStaffType').value,id=$('deleteStaffSelect').value,list=type==='collector'?db.staff:db.activators,person=list.find(x=>x.id===id);if(!person)return $('deleteStaffMsg').textContent='No account available.';if(!confirm('Delete '+person.name+' and all saved '+(type==='collector'?'reports':'entries')+'?'))return;if(type==='collector'){db._deletedStaff=db._deletedStaff||{};db._deletedStaff[id]=true;db.staff=db.staff.filter(x=>x.id!==id);}else{db._deletedActivators=db._deletedActivators||{};db._deletedActivators[id]=true;db.activators=db.activators.filter(x=>x.id!==id);}persist();refreshSelect();refreshEditSelect();refreshActivatorAdmin();refreshDeleteStaffSelect();renderAdmin();$('deleteStaffMsg').textContent='✓ '+person.name+' account deleted.';toast('✓ Staff account deleted');});
+$('confirmDeleteStaff')?.addEventListener('click',async()=>{
+ const type=$('deleteStaffType').value,id=$('deleteStaffSelect').value,list=type==='collector'?db.staff:db.activators,person=list.find(x=>x.id===id);
+ if(!person)return $('deleteStaffMsg').textContent='No account available.';
+ if(!confirm('Delete '+person.name+' and all saved '+(type==='collector'?'reports':'entries')+'?'))return;
+ try{await apiRequest('delete_account',{role:type,actorId:id});
+  if(type==='collector'){db._deletedStaff=db._deletedStaff||{};db._deletedStaff[id]=true;db.staff=db.staff.filter(x=>x.id!==id);}
+  else{db._deletedActivators=db._deletedActivators||{};db._deletedActivators[id]=true;db.activators=db.activators.filter(x=>x.id!==id);}
+  localStorage.setItem(KEY,JSON.stringify(db));refreshSelect();refreshEditSelect();refreshActivatorAdmin();refreshDeleteStaffSelect();renderAdmin();
+  $('deleteStaffMsg').textContent='✓ '+person.name+' account deleted securely.';toast('✓ Staff account deleted');
+ }catch(error){$('deleteStaffMsg').textContent='Delete failed: '+error.message;}
+});
 $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
