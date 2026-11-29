@@ -1418,10 +1418,11 @@ function activatorPerformancePercent(signups){
  const curve=Math.log(0.82)/Math.log(28/70);
  return Math.min(99.9,100*Math.pow(total/70,curve));
 }
+function activatorOrdinal(rank){const lastTwo=rank%100;if(lastTwo>=11&&lastTwo<=13)return rank+'th';return rank+(rank%10===1?'st':rank%10===2?'nd':rank%10===3?'rd':'th');}
 function activatorStandings(){
  const month=today().slice(0,7);
  const rows=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};}).filter(x=>x.count>0).sort((x,y)=>y.total-x.total);
- rows.forEach((x,i)=>{x.rank=i+1;x.percent=activatorPerformancePercent(x.total);});
+ rows.forEach((x,i)=>{x.rank=i>0&&x.total===rows[i-1].total?rows[i-1].rank:i+1;x.percent=activatorPerformancePercent(x.total);});
  return rows;
 }
 function renderActivator(){
@@ -1433,10 +1434,10 @@ function renderActivator(){
  $('myActivatorPercent').textContent=mine?mine.percent.toFixed(1)+'%':'—';
  $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score rises with your sign-ups against the 70-sign-up company target. Scores reflect current market results; 70 or more sign-ups earns 100%.':'No activator standings are available yet.';
  const medals=['🥇','🥈','🥉'];
- $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted this month.</p>';
+ $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted this month.</p>';
  const lowest=rows.length?rows[rows.length-1]:null;
  $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">The lowest position will appear after an activator submits an entry.</p>';
- $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}<small style="display:block;font-size:10px">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
+ $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${activatorOrdinal(x.rank)} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
@@ -1774,8 +1775,9 @@ function renderNewAdminPortal(){
   ['Reporting activators',reportingActivators.length],['Average activator performance',reportingActivators.length?averageActivatorPerformance.toFixed(1)+'%':'—'],['Perfect-score target','70 sign-ups']
  ].map(([l,v])=>`<div class="summary-tile"><span class="small">${l}</span><b>${esc(v)}</b></div>`).join('');
  const medals=['🥇','🥈','🥉'];
- if($('activatorPodium'))$('activatorPodium').innerHTML=actRows.length?actRows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.pct.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'';
- if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct.toFixed(1)}%</div><div class="activator-rank-label">performance</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
+ actRows.forEach((x,i)=>{x.rank=i>0&&x.total===actRows[i-1].total?actRows[i-1].rank:i+1;});
+ if($('activatorPodium'))$('activatorPodium').innerHTML=actRows.length?actRows.slice(0,3).map((x,i)=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.pct.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'';
+ if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[x.rank-1]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct.toFixed(1)}%</div><div class="activator-rank-label">performance</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
  if($('activatorBenchmark'))$('activatorBenchmark').textContent='70 sign-ups = 100%';
  }
 function buildBusinessSuggestions(){
