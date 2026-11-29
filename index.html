@@ -1045,19 +1045,44 @@ $('newWelcome')?.addEventListener('click',()=>{
 
 refreshSelect();refreshActivatorAdmin();$('date').value=today();$('activatorDate').value=today();thirdLabels();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>{
- const hadController=!!navigator.serviceWorker.controller;
  const notice=document.getElementById('brichUpdateNotice');
  const refresh=document.getElementById('brichUpdateRefresh');
  const later=document.getElementById('brichUpdateLater');
- refresh?.addEventListener('click',()=>window.location.reload());
- later?.addEventListener('click',()=>{if(notice)notice.style.display='none';});
  let updateNoticeShown=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(!hadController||updateNoticeShown)return;
+ let hadController=!!navigator.serviceWorker.controller;
+ const showUpdate=()=>{
+  if(updateNoticeShown||!notice)return;
   updateNoticeShown=true;
-  if(notice)notice.style.display='block';
+  notice.style.display='block';
+ };
+ refresh?.addEventListener('click',()=>{
+  refresh.disabled=true;refresh.textContent='Refreshing…';
+  window.location.reload();
  });
- navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(()=>{});
+ later?.addEventListener('click',()=>{if(notice)notice.style.display='none';});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(hadController)showUpdate();
+  hadController=true;
+ });
+ const checkForUpdate=reg=>{
+  if(!reg)return;
+  if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();
+  reg.update().catch(()=>{});
+ };
+ navigator.serviceWorker.register('./sw.js').then(reg=>{
+  checkForUpdate(reg);
+  reg.addEventListener('updatefound',()=>{
+   const installing=reg.installing;
+   if(!installing)return;
+   installing.addEventListener('statechange',()=>{
+    if(installing.state==='installed'&&navigator.serviceWorker.controller)showUpdate();
+   });
+  });
+  document.addEventListener('visibilitychange',()=>{
+   if(document.visibilityState==='visible')checkForUpdate(reg);
+  });
+  window.addEventListener('online',()=>checkForUpdate(reg));
+ }).catch(error=>console.warn('BRICH update check unavailable:',error));
 });
 
 
