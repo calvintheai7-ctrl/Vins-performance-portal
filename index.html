@@ -740,10 +740,10 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   <section class="admin-inbox-feature" id="anonymousInboxCard" aria-labelledby="anonymousInboxTitle">
    <div class="admin-inbox-heading">
     <div class="admin-inbox-icon">📨</div>
-    <div class="admin-inbox-copy"><span class="admin-inbox-eyebrow">CONFIDENTIAL STAFF CHANNEL</span><h2 id="anonymousInboxTitle">Anonymous messages</h2><p>Listen to your team. Review concerns and suggestions privately, and take action where needed.</p></div>
-    <span class="admin-inbox-private">🔒 Admin only</span>
+    <div class="admin-inbox-copy"><span class="admin-inbox-eyebrow">ADMIN MESSAGE INBOX</span><h2 id="anonymousInboxTitle">Anonymous messages</h2><p>Open each message to read it, then delete only the messages you choose.</p></div>
+    <span class="admin-inbox-private">✓ Available after admin login</span>
    </div>
-   <div class="admin-inbox-toolbar"><div><b id="anonymousMessageCount">Inbox</b><span>Messages are visible only to signed-in administrators.</span></div><button class="secondary" id="refreshAnonymousMessages" type="button">↻ Refresh inbox</button></div>
+   <div class="admin-inbox-toolbar"><div><b id="anonymousMessageCount">Inbox</b><span>All messages are available after administrator login. No extra PIN is required.</span></div><button class="secondary" id="refreshAnonymousMessages" type="button">↻ Refresh inbox</button></div>
    <div class="admin-inbox-content" id="anonymousMessageInbox" aria-live="polite"><p class="small">Messages will load automatically.</p></div>
   </section>
 </div>
@@ -775,6 +775,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
  <p class="admin-subtitle">Rankings and results from submitted collector reports for the selected period.</p>
  <div class="summary-grid" id="collectorPortalMetrics"></div>
+ <div class="card"><div class="section-head"><h2>🏆 Collector rankings</h2><span class="pill">Live · Selected period</span></div><div class="podium" id="collectorPodium"></div><div id="collectorPortalRows" class="rank-list"></div></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>ACTIVATOR RANKINGS</h2>
@@ -818,7 +819,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <div class="stat-card"><div class="stat-label">Reports submitted</div><div class="stat-value" id="reportCount">0</div></div>
 </div>
 <div class="grid" style="margin-top:12px">
- <div class="stat-card"><div class="stat-label">Average team performance</div><div class="stat-value" id="averageScore">0%</div><div class="small">Across collectors with reports</div></div>
+ <div class="stat-card"><div class="stat-label">Average collector performance</div><div class="stat-value" id="averageScore">0%</div><div class="small">Across collectors with reports</div></div>
  <div class="stat-card"><div class="stat-label">Best performance</div><div class="stat-value" id="bestScore">—</div><div class="small" id="bestName">Awaiting reports</div></div>
 </div>
 <section id="legacyRankingPanels">
@@ -857,7 +858,29 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p id="editTargetsMsg" class="small" role="status"></p>
 </div>
 
-<div class="card admin-management-card" id="scoringCard">
+<div class="card admin-management-card" id="addActivatorCard">
+  <div class="section-head"><h2>＋ Add activator</h2><span class="pill">Team management</span></div>
+  <label for="newActivatorName">Activator name</label><input id="newActivatorName" placeholder="Activator name">
+  <label for="newActivatorPin">PIN</label><input id="newActivatorPin" type="password" inputmode="numeric" placeholder="Set activator PIN">
+  <button class="primary full" id="addActivator" type="button">Create activator account</button><p id="addActivatorMsg" class="small" role="status"></p>
+ </div>
+ <div class="card admin-management-card" id="editActivatorCard">
+  <div class="section-head"><h2>⚡ Edit activator details & PIN</h2><span class="pill">Admin control</span></div>
+  <p class="admin-subtitle">Choose an activator to update their name or PIN. Leave the PIN blank to keep the current one.</p>
+  <label for="editActivatorSelect">Select activator</label><select id="editActivatorSelect"></select>
+  <label for="editActivatorName">Activator name</label><input id="editActivatorName" placeholder="Activator name">
+  <label for="editActivatorPin">New PIN (4–12 characters)</label><input id="editActivatorPin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Optional new PIN">
+  <button class="primary full" id="saveActivatorProfile" type="button">Save activator details & PIN</button><p id="editActivatorMsg" class="small" role="status"></p>
+ </div>
+ <section class="card admin-management-card" id="brichControlCenterCard">
+  <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Administrator tools</span></div>
+  <p class="admin-subtitle">System health, team insights and secure backups.</p><div id="brichExecutiveMetrics"></div>
+  <div class="card"><h3>📦 Secure backups</h3><p class="small">Create a snapshot of the current portal data or restore a saved backup.</p>
+   <button class="primary full" id="createBrichBackup" type="button">Create backup now</button>
+   <label for="brichBackupSelect">Available backups</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
+   <button class="secondary full" id="restoreBrichBackup" type="button">Restore selected backup</button><p class="small" id="brichBackupMsg" role="status"></p></div>
+ </section>
+ <div class="card admin-management-card" id="scoringCard">
  <div class="section-head"><h2>⚙️ Performance contributors</h2><span class="pill">Admin editable</span></div>
  <p class="admin-subtitle">Set the contribution of collections, sign-ups and successful deliveries. All three weights must add up to 100%.</p>
  <div class="grid">
@@ -1702,7 +1725,7 @@ function renderNewAdminPortal(){
  }).sort((a,b)=>b.avg-a.avg||a.staff.name.localeCompare(b.staff.name));
  const reportingPeople=people.filter(x=>x.reports>0);
  const avg=reportingPeople.length?reportingPeople.reduce((n,x)=>n+x.avg,0)/reportingPeople.length:0;
- $('collectorPortalMetrics').innerHTML=[['Collectors reporting',reportingPeople.length+' / '+db.staff.length],['Average performance',reportingPeople.length?avg.toFixed(1)+'%':'—'],['Best performer',reportingPeople[0]?.staff.name||'—'],['Lowest performer',people[people.length-1]?.staff.name||'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
+ $('collectorPortalMetrics').innerHTML=[['Total collectors',db.staff.length],['Collectors reporting',reportingPeople.length+' / '+db.staff.length],['Average collector performance',reportingPeople.length?avg.toFixed(1)+'%':'—'],['Best performer',reportingPeople[0]?.staff.name||'—'],['Lowest performer',reportingPeople.length?reportingPeople[reportingPeople.length-1].staff.name:'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
  $('collectorPodium').innerHTML=people.length?people.slice(0,3).map((x,i)=>`<div class="podium-card ${['first','second','third'][i]}"><div class="activator-rank-medal">${['🥇','🥈','🥉'][i]}</div><b>${esc(x.staff.name)}</b><div class="podium-score">${x.avg.toFixed(1)}%</div><small>Collections performance</small></div>`).join(''):' ';
  $('collectorPortalRows').innerHTML=people.length?people.map((x,i)=>`<div class="rank-item"><div class="rank-number">${['🥇','🥈','🥉'][i]||'🏅'}<small style="display:block;font-size:10px">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</small></div><div><div class="rank-name">${esc(x.staff.name)}</div><div class="rank-meta">${x.reports} report(s) · Collections ${fmt(x.cash)} / ${fmt(x.target)} · ${x.signups} sign-ups · Deliveries ${x.delivered}/${x.expected}</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%;background:#0e9185"></span></div></div><div class="rank-score">${x.avg.toFixed(1)}%</div></div>`).join(''):'<p class="notice">No collector reports are available for this period.</p>';
 
@@ -1712,10 +1735,11 @@ function renderNewAdminPortal(){
  }).sort((x,y)=>y.total-x.total);
  const reportingActivators=actRows.filter(x=>x.count>0);
  actRows.forEach(x=>x.pct=x.count?activatorPerformancePercent(x.total):0);
+ const averageActivatorPerformance=reportingActivators.length?reportingActivators.reduce((n,x)=>n+x.pct,0)/reportingActivators.length:0;
  if($('activatorPortalMetrics'))$('activatorPortalMetrics').innerHTML=[
-  ['⚡ Activators',db.activators.length],['✍️ Total sign-ups',actRows.reduce((n,x)=>n+x.total,0).toLocaleString()],
-  ['📋 Reporting activators',reportingActivators.length],['🎯 Perfect-score target','70 sign-ups']
- ].map(([l,v])=>`<div class="summary-tile"><span class="small">${l}</span><b>${v}</b></div>`).join('');
+  ['Total activators',db.activators.length],['Total sign-ups',actRows.reduce((n,x)=>n+x.total,0).toLocaleString()],
+  ['Reporting activators',reportingActivators.length],['Average activator performance',reportingActivators.length?averageActivatorPerformance.toFixed(1)+'%':'—'],['Perfect-score target','70 sign-ups']
+ ].map(([l,v])=>`<div class="summary-tile"><span class="small">${l}</span><b>${esc(v)}</b></div>`).join('');
  const medals=['🥇','🥈','🥉'];
  if($('activatorPodium'))$('activatorPodium').innerHTML=actRows.length?actRows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.pct.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'';
  if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct.toFixed(1)}%</div><div class="activator-rank-label">performance</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
