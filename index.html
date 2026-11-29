@@ -329,7 +329,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL ACTIVATOR PERFORMANCE</h2>
- <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Gentle market-relative performance score</p><p class="small">Performance % = 83 × (individual sign-ups ÷ highest active sign-ups)^0.25. This gentle curve keeps the top score at 83% and narrows gaps between activators. The company target is 70 sign-ups; 50 is treated as a considerable result, not a failure.</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
+ <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Gentle market-relative performance score</p><p class="small">Performance % = 86 × (individual sign-ups ÷ highest active sign-ups)^0.25. This gentle curve keeps the top score at 86% and narrows gaps between activators. The company target is 70 sign-ups; 50 is treated as a considerable result, not a failure.</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
 </section>
 <div id="legacyAdminReports">
 <div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>✏️ Edit staff</h2><span class="pill">Choose account type</span></div><p class="admin-subtitle">Choose which type of staff account you want to edit.</p><div class="grid"><button class="primary" type="button" data-open-edit="collector">👥 Edit collector</button><button class="primary" type="button" data-open-edit="activator">⚡ Edit activator</button></div></div>
@@ -789,7 +789,7 @@ function activatorStandings(){
  const month=today().slice(0,7);
  const rows=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};}).filter(x=>x.count>0).sort((x,y)=>y.total-x.total);
  const values=rows.map(x=>x.total),highest=values.length?Math.max(...values):0,benchmark=highest;
- rows.forEach((x,i)=>{x.rank=i+1;x.percent=benchmark>0?Math.min(83,Math.round(83*Math.pow(x.total/benchmark,0.25))):0;});
+ rows.forEach((x,i)=>{x.rank=i+1;x.percent=benchmark>0?Math.min(86,Math.round(86*Math.pow(x.total/benchmark,0.25))):0;});
  return rows;
 }
 function renderActivator(){
@@ -799,7 +799,7 @@ function renderActivator(){
  const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
  $('myActivatorPercent').textContent=mine?mine.percent+'%':'—';
- $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score uses a gentle market-relative curve. The top performer scores 83%; smaller differences in sign-ups create smaller percentage gaps. Around 50 sign-ups is still considered strong against a 70-sign-up company target.':'No activator standings are available yet.';
+ $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score uses a gentle market-relative curve. The top performer scores 86%; smaller differences in sign-ups create smaller percentage gaps. Around 50 sign-ups is still considered strong against a 70-sign-up company target.':'No activator standings are available yet.';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{const date=$('activatorDate').value,n=Number($('activatorSignups').value);if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='Saving entry to shared database…';await new Promise(resolve=>setTimeout(resolve,450));await cloudSaveChain;if(cloudLastError){$('activatorSaveMsg').textContent='Entry is on this device, but database saving failed. Please try again.';}else if(cloudReady){$('activatorSaveMsg').textContent='✓ Entry saved to the shared database. Your rank and percentage are updated.';toast('✓ Entry saved to shared database');}else{$('activatorSaveMsg').textContent='Entry saved on this device. Shared database is not connected.';}});
 function refreshActivatorAdmin(){
@@ -1002,7 +1002,7 @@ function renderNewAdminPortal(){
   return {a,total:vals.reduce((n,[,r])=>n+Number(r.signups||0),0),count:vals.length};
  }).sort((x,y)=>y.total-x.total);
  const reportingActivators=actRows.filter(x=>x.count>0),values=reportingActivators.map(x=>x.total),highest=values.length?Math.max(...values):0,benchmark=highest;
- actRows.forEach(x=>x.pct=x.count&&benchmark>0?Math.min(83,Math.round(83*Math.pow(x.total/benchmark,0.25))):0);
+ actRows.forEach(x=>x.pct=x.count&&benchmark>0?Math.min(86,Math.round(86*Math.pow(x.total/benchmark,0.25))):0);
  if($('activatorPortalMetrics'))$('activatorPortalMetrics').innerHTML=[
   ['⚡ Activators',db.activators.length],['✍️ Total sign-ups',actRows.reduce((n,x)=>n+x.total,0).toLocaleString()],
   ['📋 Reporting activators',reportingActivators.length],['🎯 Highest sign-ups reference',benchmark?benchmark.toLocaleString(undefined,{maximumFractionDigits:1}):'—']
