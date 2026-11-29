@@ -291,6 +291,13 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </style>
 </head>
 <body>
+<div id="brichUpdateNotice" role="status" aria-live="polite" style="display:none;position:fixed;z-index:99999;left:12px;right:12px;top:12px;max-width:700px;margin:auto;padding:14px 15px;border-radius:14px;background:#082b58;color:#fff;box-shadow:0 8px 28px #07152f55;font:14px system-ui,sans-serif">
+ <div style="font-weight:800;margin-bottom:4px">A new BRICH update is ready</div>
+ <div style="font-size:13px;opacity:.92">The portal has been updated. Refresh now to use the latest version.</div>
+ <button id="brichUpdateRefresh" type="button" style="margin-top:10px;background:#fff;color:#104b8d;padding:9px 14px;border-radius:9px;font-weight:800">Refresh BRICH</button>
+ <button id="brichUpdateLater" type="button" style="margin:10px 0 0 10px;background:#234b78;color:#fff;padding:9px 12px;border-radius:9px">Later</button>
+</div>
+
 <div id="brichLaunch" aria-label="BRICH is starting" aria-live="polite">
  <img class="launch-mark" src="./brich-icon.svg" alt="">
  <div class="launch-name">BRICH</div>
@@ -1037,7 +1044,21 @@ $('newWelcome')?.addEventListener('click',()=>{
 });
 
 refreshSelect();refreshActivatorAdmin();$('date').value=today();$('activatorDate').value=today();thirdLabels();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker'in navigator)window.addEventListener('load',()=>{
+ const hadController=!!navigator.serviceWorker.controller;
+ const notice=document.getElementById('brichUpdateNotice');
+ const refresh=document.getElementById('brichUpdateRefresh');
+ const later=document.getElementById('brichUpdateLater');
+ refresh?.addEventListener('click',()=>window.location.reload());
+ later?.addEventListener('click',()=>{if(notice)notice.style.display='none';});
+ let updateNoticeShown=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(!hadController||updateNoticeShown)return;
+  updateNoticeShown=true;
+  if(notice)notice.style.display='block';
+ });
+ navigator.serviceWorker.register('./sw.js').then(reg=>reg.update()).catch(()=>{});
+});
 
 
 $('adminMenuToggle')?.addEventListener('click',()=>{
