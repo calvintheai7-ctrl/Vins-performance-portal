@@ -470,6 +470,7 @@ function queueCloudSave(){
   });
   if(!response.ok)throw new Error('Supabase write denied or failed ('+response.status+'): '+await response.text());
   lastCloudUpdatedAt=stamp;
+  if($('statusToast'))toast('✓ Saved to shared database');
  }).catch(error=>{cloudLastError=error;console.error(error);if($('statusToast'))toast('Database write failed: '+error.message);}).finally(()=>{cloudSavePending=false;});
  return cloudSaveChain;
 }
