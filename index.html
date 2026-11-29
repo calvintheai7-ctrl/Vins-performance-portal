@@ -76,6 +76,7 @@ button{border:0;border-radius:11px;padding:12px 15px;font-weight:700;font-size:1
 .performance-emoji{font-size:17px;margin-right:5px}
 .account-select{font-weight:750;border:2px solid #1769c2;background:#f3f8ff;color:#123d78;padding:14px;border-radius:12px}
 #login h2{font-size:21px}#login .notice{margin-bottom:16px}
+#offlineLoginNotice{display:none;margin:0 0 14px;padding:12px 14px;border:1px solid #f0c36d;border-radius:12px;background:#fff8e8;color:#754b00;font-size:13px;line-height:1.5;font-weight:650}#offlineLoginNotice.show{display:block}#offlineLoginNotice strong{display:block;margin-bottom:3px}
 
 @media(min-width:600px){.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .login-welcome{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b1f46 0%,#1d4ed8 100%);color:#fff;border-radius:16px;padding:22px 18px;margin:-16px -16px 18px}
@@ -639,6 +640,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p id="welcomeMessage">Welcome to your team performance hub. We’re glad to have you here — let’s make today count, together.</p><div class="ai-spark">✦ Smart welcome <span aria-hidden="true">·</span> <button type="button" id="newWelcome">Surprise me</button></div>
 </div>
 <h2 class="login-card-title">Sign in to continue</h2>
+<div id="offlineLoginNotice" role="status" aria-live="polite"><strong>📡 You’re offline</strong>No internet connection detected. Connect to the internet and try signing in again.</div>
 <div id="roleStep">
 <label for="role">Step 1 · Select your work status</label>
 <select id="role" class="account-select">
@@ -1108,6 +1110,7 @@ function showSignedInPortal(){
  else renderAdmin();
 }
 async function login(){
+ if(!navigator.onLine){updateOfflineLoginNotice();$('loginError').textContent='You are offline. Connect to the internet before signing in.';return;}
  const selectedRole=$('role').value,pin=$('pin').value;
  const actorId=selectedRole==='admin'?'admin':selectedRole==='activator'?$ ('activatorSelect').value:$('collector').value;
  if(!selectedRole||!actorId||!pin){$('loginError').textContent='Choose your profile and enter your PIN.';return;}
@@ -1118,7 +1121,7 @@ async function login(){
   active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
   localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
- }catch(error){portalAuthToken='';$('loginError').textContent=error.message||'Unable to sign in.';}
+ }catch(error){portalAuthToken='';$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');}
  finally{button.disabled=false;button.innerHTML=old;}
 }
 function restorePortalSession(){
@@ -1333,6 +1336,10 @@ $('continueLogin').addEventListener('click',()=>{
  if(selected==='collector')$('collector').focus();else if(selected==='activator')$('activatorSelect').focus();else $('pin').focus();
 });
 $('backToRole').addEventListener('click',resetLoginFlow);
+function updateOfflineLoginNotice(){const notice=$('offlineLoginNotice');if(notice)notice.classList.toggle('show',!navigator.onLine);}
+window.addEventListener('online',()=>{updateOfflineLoginNotice();if($('loginError').textContent.includes('offline'))$('loginError').textContent='';});
+window.addEventListener('offline',updateOfflineLoginNotice);
+updateOfflineLoginNotice();
 $('loginBtn').addEventListener('click',login);$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
 $('logout').addEventListener('click',async()=>{try{if(portalAuthToken)await apiRequest('logout');}catch(e){console.warn('Logout request:',e);}restorePortalSession();});
 ['collectionWeight','signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=(Math.round(total*10)/10)+'%';$('weightMessage').textContent=Math.round(total*10)/10===100?'✓ All performance contributions total 100%.':'All three contributions must add up to exactly 100%.';}));
