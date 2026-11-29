@@ -245,8 +245,8 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 <button class="primary full" id="loginBtn">Sign in</button><p id="loginError" class="small danger"></p>
 <p class="small" id="loginHint">Staff: choose your name and enter your PIN. Administration: use the administrator PIN.</p>
 </section>
-<section id="app" class="hidden">
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+<section id="app" class="hidden">
 <div class="row"><div><div class="small" id="roleLabel"></div><b id="userName"></b></div><button class="secondary" id="logout">Sign out</button></div>
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
@@ -489,7 +489,7 @@ async function initializeCloudSync(){
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
   restorePortalSession();
   if(loginButton)loginButton.disabled=false;
-  toast('✓ Shared database read and write verified');
+  toast('✓ Shared database read and write verified',5000);
   setInterval(async()=>{
    if(!cloudReady||cloudSaveTimer||cloudSavePending)return;
    try{
