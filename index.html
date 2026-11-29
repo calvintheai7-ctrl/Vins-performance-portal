@@ -1142,6 +1142,10 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
    if(document.visibilityState==='visible')checkForUpdate(reg);
   });
   window.addEventListener('online',()=>checkForUpdate(reg));
+  // Check for published BRICH updates while the app remains open.
+  window.setInterval(()=>{
+   if(document.visibilityState==='visible'&&navigator.onLine)checkForUpdate(reg);
+  },60000);
  }).catch(error=>console.warn('BRICH update check unavailable:',error));
 });
 
