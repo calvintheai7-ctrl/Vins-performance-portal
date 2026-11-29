@@ -1,4 +1,4 @@
-const CACHE_NAME = 'brich-performance-portal-v28';
+const CACHE_NAME = 'brich-performance-portal-v29';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './brich-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting()));
