@@ -387,8 +387,6 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div class="admin-menu-panel" id="adminMenuPanel">
  <button data-admin-view="appraisalArchiveCard">🗓️ Weekly & monthly appraisals<span>Review, close and archive reporting periods</span></button>
  <button data-admin-view="staffDirectoryCard">👥 Staff directory<span>Open the collectors and activators lists</span></button>
- <button data-admin-view="addCollectorCard">＋ Add collector<span>Create a new collector account and set starting targets</span></button>
- <button data-admin-view="addActivatorCard">⚡ Add activator<span>Create a new activator account and set a PIN</span></button>
  <button data-admin-view="editStaffChoiceCard">✏️ Edit staff<span>Choose collector or activator before making changes</span></button>
  <button data-admin-view="deleteStaffCard">🗑️ Delete staff account<span>Choose a collector or activator account to remove</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
@@ -438,7 +436,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Scores rise with sign-ups and reflect current market results. 28 sign-ups ≈ 82%; 70 or more = 100%.</p><p class="small">Note: Scores adjust to team results and market conditions.</p><b id="activatorBenchmark">70 sign-ups = 100%</b></div>
 </section>
 <div id="legacyAdminReports">
-<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>✏️ Edit staff</h2><span class="pill">Choose account type</span></div><p class="admin-subtitle">Choose which type of staff account you want to edit.</p><div class="grid"><button class="primary" type="button" data-open-edit="collector">👥 Edit collector</button><button class="primary" type="button" data-open-edit="activator">⚡ Edit activator</button></div></div>
+<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>✏️ Edit staff</h2><span class="pill">Staff management</span></div><p class="admin-subtitle">Add new staff accounts or manage existing collectors and activators from here.</p><div class="grid"><button class="primary" type="button" data-open-edit="add-collector">＋ Add collector</button><button class="primary" type="button" data-open-edit="add-activator">＋ Add activator</button><button class="secondary" type="button" data-open-edit="collector">👥 Edit collector</button><button class="secondary" type="button" data-open-edit="activator">⚡ Edit activator</button></div></div>
+<div class="card admin-management-card" id="addCollectorCard">
+ <div class="section-head"><h2>＋ Add collector</h2><span class="pill">Team management</span></div>
+ <label>Name</label><input id="newName" placeholder="Collector name">
+ <div class="grid"><div><label>Monthly collection target (GH₵)</label><input id="newCash" type="number" min="1"></div><div><label>Weekly sign-up target (standard: 10)</label><input id="newSignup" type="number" min="1" value="10"></div></div>
+ <label>PIN</label><input id="newPin" inputmode="numeric" type="password" placeholder="Set collector PIN">
+ <button class="primary full" id="addStaff">Create collector account</button><p id="addMsg" class="small"></p>
+</div>
 <div class="card admin-management-card" id="deleteStaffCard"><div class="section-head"><h2>🗑️ Delete staff account</h2><span class="pill">Admin control</span></div><p class="admin-subtitle">Choose the account type and staff member to remove.</p><label for="deleteStaffType">Account type</label><select id="deleteStaffType"><option value="collector">Collector</option><option value="activator">Activator</option></select><label for="deleteStaffSelect">Select staff account</label><select id="deleteStaffSelect"></select><button type="button" id="confirmDeleteStaff" style="background:#b42318;color:#fff;width:100%;margin-top:14px">Delete selected staff account</button><p id="deleteStaffMsg" class="small" role="status"></p></div>
 <div class="card admin-management-card" id="appraisalArchiveCard">
  <div class="section-head"><h2>🗓️ Weekly & monthly appraisals</h2><span class="pill">Admin control</span></div>
@@ -453,6 +458,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <div id="directoryCollectors"><h3>Collectors</h3><div id="directoryCollectorRows"></div></div>
  <div id="directoryActivators" class="hidden"><h3>Activators</h3><div id="directoryActivatorRows"></div></div>
 </div>
+
 <div class="card admin-management-card" id="addActivatorCard">
  <div class="section-head"><h2>＋ Add activator</h2><span class="pill">Team management</span></div>
  <label>Activator name</label><input id="newActivatorName" placeholder="Activator name">
@@ -525,13 +531,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <input class="rank-search" id="rankSearch" type="search" placeholder="Search collector by name…">
  <div id="staffRows" class="rank-list"></div>
  </div>
-<div class="card admin-management-card" id="addCollectorCard">
- <div class="section-head"><h2>＋ Add collector</h2><span class="pill">Team management</span></div>
- <label>Name</label><input id="newName" placeholder="Collector name">
- <div class="grid"><div><label>Monthly collection target (GH₵)</label><input id="newCash" type="number" min="1"></div><div><label>Weekly sign-up target (standard: 10)</label><input id="newSignup" type="number" min="1" value="10"></div></div>
- <label>PIN</label><input id="newPin" inputmode="numeric" type="password" placeholder="Set collector PIN">
- <button class="primary full" id="addStaff">Create collector account</button><p id="addMsg" class="small"></p>
-</div>
+
 
 <div class="card admin-management-card" id="editCollectorCard">
  <div class="section-head"><h2>✏️ Edit collector & individual targets</h2><span class="pill">Admin control</span></div>
@@ -1155,7 +1155,7 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
  $('adminMenuToggle').setAttribute('aria-expanded',String(open));
  $('adminMenuToggle').textContent=open?'×':'☰';
 });
-$('editStaffChoiceCard')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-edit]');if(!b)return;document.querySelectorAll('#legacyAdminReports > *').forEach(c=>c.classList.remove('active'));$('editStaffChoiceCard').classList.remove('active');const target=$(b.dataset.openEdit==='collector'?'editCollectorCard':'editActivatorCard');target.classList.add('active');target.scrollIntoView({behavior:'smooth',block:'start'});});
+$('editStaffChoiceCard')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-edit]');if(!b)return;document.querySelectorAll('#legacyAdminReports > *').forEach(c=>c.classList.remove('active'));$('editStaffChoiceCard').classList.remove('active');const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard'};const target=$(targets[b.dataset.openEdit]);if(!target)return;target.classList.add('active');target.scrollIntoView({behavior:'smooth',block:'start'});});
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
 $('deleteStaffType')?.addEventListener('change',refreshDeleteStaffSelect);
 $('confirmDeleteStaff')?.addEventListener('click',async()=>{
