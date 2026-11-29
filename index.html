@@ -1445,13 +1445,13 @@ function renderFridayAppraisal(){
  const money=n=>'GH₵'+Number(n||0).toLocaleString();
  const closed=!!db.weekClosures[wk]?.closed,published=!!db.weekClosures[wk]?.published;
  $('fridayPeriodLabel').textContent='Week '+wk+' to '+weekEndKey(wk)+' · '+t.rows.length+'/'+db.staff.length+' collector reports and '+activatorTotals.filter(x=>x.total>0).length+'/'+db.activators.length+' reporting activator(s)';
- const closeBtn=$('closeAndViewWeeklyEntries');if(closeBtn){closeBtn.disabled=closed;closeBtn.textContent=published?'✓ Results Published':closed?'🔒 Entries Closed':'🔒 Close Entries & View All Entries';}
+ const closeBtn=$('closeAndViewWeeklyEntries');if(closeBtn){closeBtn.disabled=published;closeBtn.textContent=published?'✓ Results Published':closed?'📣 Publish Closed Entries & View All':'🔒 Close Entries & View All Entries';}
  $('weeklyCloseStatus').textContent=published?'This week is closed. The final results have been published to the whole team.':closed?'Entries are locked. The manager can review all submitted entries below.':'Waiting for manager closure. Incomplete submissions will be clearly marked.';
  $('fridayAppraisalContent').innerHTML=(closed?'<div class="notice">🔒 Entries are closed. These are the saved entries available for the final review.</div>':'<div class="notice">Live submissions are provisional. No winner is final until the manager closes entries.</div>')+'<div class="ops-kpis"><div class="ops-kpi"><span class="small">Collections</span><b>'+money(t.cash)+'</b></div><div class="ops-kpi"><span class="small">Sign-ups</span><b>'+t.signups.toLocaleString()+'</b></div><div class="ops-kpi"><span class="small">Deliveries</span><b>'+t.delivered+'/'+t.expected+'</b></div><div class="ops-kpi"><span class="small">Reports received</span><b>'+t.rows.length+'/'+db.staff.length+'</b></div></div><div class="ops-item"><strong>🥇 Top collector</strong><div class="small">'+(rank[0]?esc(rank[0].s.name)+' · '+rank[0].v.toFixed(1)+'%':'No collector reports yet')+'</div></div><div class="ops-item"><strong>📈 Most improved</strong><div class="small">'+(improved[0]?esc(improved[0].name)+' · '+(improved[0].delta>=0?'+':'')+improved[0].delta.toFixed(1)+' points versus their previous report':'Not enough prior reports to compare')+'</div></div><div class="ops-item"><strong>⚡ Leading activator</strong><div class="small">'+(activatorTotals[0]&&activatorTotals[0].total?esc(activatorTotals[0].name)+' · '+activatorTotals[0].total+' sign-ups':'No activator sign-ups entered this week')+'</div></div><div class="ops-item"><strong>🤝 Needs support</strong><div class="small">'+(rank.filter(x=>x.v<70).map(x=>esc(x.s.name)+' ('+x.v.toFixed(1)+'%)').join(', ')||'No reported collector below 70%, or no reports available')+'</div></div>';
 }
 async function closeAndPublishWeeklyResults(){
  if(role!=='admin')return;
- const wk=currentWeekKey();if(db.weekClosures[wk]?.closed){toast('This week is already closed');return;}
+ const wk=currentWeekKey();if(db.weekClosures[wk]?.published){toast('This week has already been published');return;}
  const missingCollectors=db.staff.filter(s=>!s.reports?.[wk]).map(s=>s.name);
  const missingActivators=db.activators.filter(a=>!Object.keys(a.entries||{}).some(d=>d>=wk&&d<=weekEndKey(wk))).map(a=>a.name);
  const missing=missingCollectors.length+missingActivators.length;
@@ -1463,17 +1463,17 @@ async function closeAndPublishWeeklyResults(){
  const collectors={};db.staff.forEach(st=>{const r=st.reports?.[wk];collectors[st.id]={cash:Number(r?.cashActual||0),signups:Number(r?.signupActual||0),delivered:Number(r?.thirdActual||0),expected:Number(r?.thirdTarget||0)};});
  const results={collector:rank[0]||null,improved:improved[0]||null,activator:activatorRank[0]||null,collectorRanking:rank,activatorRanking:activatorRank,missingCollectors,missingActivators,publishedAt:new Date().toISOString()};
  const label='Week '+wk+' to '+weekEndKey(wk);
- db.weekClosures[wk]={closed:true,published:true,label,closedAt:new Date().toLocaleString(),totals:{cash:t.cash,signups:t.signups,delivered:t.delivered,expected:t.expected},collectors,results};
+ db.weekClosures[wk]={...(db.weekClosures[wk]||{}),closed:true,published:true,label,closedAt:db.weekClosures[wk]?.closedAt||new Date().toLocaleString(),totals:{cash:t.cash,signups:t.signups,delivered:t.delivered,expected:t.expected},collectors,results};
  persist();renderFridayAppraisal();showBrichCelebration(wk,results);
  try{await apiRequest('create_notification',{title:'🏆 BRICH weekly champions are announced!',message:'The manager has closed all entries and published the weekly results. Open BRICH to celebrate the champions and view the final team rankings.',audience:['admin','collector','activator']});toast('🎉 Results published and team notification sent');}
  catch(e){toast('Results saved, but notification could not be sent: '+e.message,5000);}
 }
 $('closeAndViewWeeklyEntries')?.addEventListener('click',closeAndPublishWeeklyResults);
-let lastCelebrationKey=localStorage.getItem('brichLastCelebration')||'';
 setInterval(()=>{
- if(!role||!db.weekClosures)return;
+ if(!role||!active||!db.weekClosures)return;
  const keys=Object.keys(db.weekClosures).filter(k=>db.weekClosures[k]?.published).sort();
- const latest=keys[keys.length-1];if(latest&&latest!==lastCelebrationKey){lastCelebrationKey=latest;localStorage.setItem('brichLastCelebration',latest);if(role!=='admin')showBrichCelebration(latest,db.weekClosures[latest].results);}
+ const latest=keys[keys.length-1],seenKey='brichLastCelebration:'+role+':'+active.id,seen=localStorage.getItem(seenKey)||'';
+ if(latest&&latest!==seen){localStorage.setItem(seenKey,latest);if(role!=='admin')showBrichCelebration(latest,db.weekClosures[latest].results);}
 },8000);
 function renderEmployeeHistory(){
  const sel=$('historyPerson'),old=sel.value;sel.innerHTML='<optgroup label="Collectors">'+db.staff.map(s=>'<option value="c:'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup><optgroup label="Activators">'+db.activators.map(a=>'<option value="a:'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</optgroup>';if([...sel.options].some(o=>o.value===old))sel.value=old;else if(sel.options.length)sel.selectedIndex=0;showSelectedHistory();
