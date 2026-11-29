@@ -371,6 +371,11 @@ button:active{transform:scale(.975);filter:brightness(.94)}
   <div class="advice-list"><div class="advice-item">Advice will appear when reports are available.</div></div>
  </div>
 </div>
+<div class="card">
+ <div class="section-head"><h2>📈 Company collections trend</h2><span class="pill">Last six active months</span></div>
+ <p class="admin-subtitle">Track company-wide collections over time, with sign-ups and delivery totals for context.</p>
+ <div id="companyChart"><div class="notice">The trend chart will appear when reports are submitted.</div></div>
+</div>
 <div class="grid">
  <div class="stat-card"><div class="stat-label">Total collectors</div><div class="stat-value" id="staffCount">15</div></div>
  <div class="stat-card"><div class="stat-label">Reports submitted</div><div class="stat-value" id="reportCount">0</div></div>
@@ -443,9 +448,15 @@ const seed=()=>({thirdName:'Deliveries',staff:Array.from({length:15},(_,i)=>({id
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||seed()}catch{db=seed()}
 db.scoring=db.scoring||{collection:70,signup:20,delivery:10};
 db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};
+db._deletedStaff=db._deletedStaff&&typeof db._deletedStaff==='object'?db._deletedStaff:{};
+db._deletedActivators=db._deletedActivators&&typeof db._deletedActivators==='object'?db._deletedActivators:{};
+db.staff=Array.isArray(db.staff)?db.staff:[];
 // The previous prototype defaulted every collector to 20 sign-ups; migrate that legacy default to the new standard of 10.
-if(Array.isArray(db.staff))db.staff.forEach(st=>{if(Number(st.signupTarget)===20)st.signupTarget=10;});
-db.activators=Array.isArray(db.activators)?db.activators:[];db.activators.forEach(a=>a.entries=a.entries||{});
+db.staff.forEach(st=>{if(Number(st.signupTarget)===20)st.signupTarget=10;});
+db.staff=db.staff.filter(st=>!db._deletedStaff[st.id]);
+db.activators=Array.isArray(db.activators)?db.activators:[];
+db.activators.forEach(a=>a.entries=a.entries||{});
+db.activators=db.activators.filter(a=>!db._deletedActivators[a.id]);
 let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
@@ -464,9 +475,14 @@ function applyCloudData(data){
  db=data;
  db.scoring=db.scoring||{collection:70,signup:20,delivery:10};
  db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};
+ db._deletedStaff=db._deletedStaff&&typeof db._deletedStaff==='object'?db._deletedStaff:{};
+ db._deletedActivators=db._deletedActivators&&typeof db._deletedActivators==='object'?db._deletedActivators:{};
  db.staff=Array.isArray(db.staff)?db.staff:[];
  db.staff.forEach(st=>{st.reports=st.reports||{};if(Number(st.signupTarget)===20)st.signupTarget=10;});
- db.activators=Array.isArray(db.activators)?db.activators:[];db.activators.forEach(a=>a.entries=a.entries||{});
+ db.staff=db.staff.filter(st=>!db._deletedStaff[st.id]);
+ db.activators=Array.isArray(db.activators)?db.activators:[];
+ db.activators.forEach(a=>a.entries=a.entries||{});
+ db.activators=db.activators.filter(a=>!db._deletedActivators[a.id]);
  localStorage.setItem(KEY,JSON.stringify(db));
  return true;
 }
@@ -921,7 +937,7 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
 $('editStaffChoiceCard')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-edit]');if(!b)return;document.querySelectorAll('#legacyAdminReports > *').forEach(c=>c.classList.remove('active'));$('editStaffChoiceCard').classList.remove('active');const target=$(b.dataset.openEdit==='collector'?'editCollectorCard':'editActivatorCard');target.classList.add('active');target.scrollIntoView({behavior:'smooth',block:'start'});});
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
 $('deleteStaffType')?.addEventListener('change',refreshDeleteStaffSelect);
-$('confirmDeleteStaff')?.addEventListener('click',()=>{const type=$('deleteStaffType').value,id=$('deleteStaffSelect').value,list=type==='collector'?db.staff:db.activators,person=list.find(x=>x.id===id);if(!person)return $('deleteStaffMsg').textContent='No account available.';if(!confirm('Delete '+person.name+' and all saved '+(type==='collector'?'reports':'entries')+'?'))return;if(type==='collector')db.staff=db.staff.filter(x=>x.id!==id);else db.activators=db.activators.filter(x=>x.id!==id);persist();refreshSelect();refreshEditSelect();refreshActivatorAdmin();refreshDeleteStaffSelect();renderAdmin();$('deleteStaffMsg').textContent='✓ '+person.name+' account deleted.';toast('✓ Staff account deleted');});
+$('confirmDeleteStaff')?.addEventListener('click',()=>{const type=$('deleteStaffType').value,id=$('deleteStaffSelect').value,list=type==='collector'?db.staff:db.activators,person=list.find(x=>x.id===id);if(!person)return $('deleteStaffMsg').textContent='No account available.';if(!confirm('Delete '+person.name+' and all saved '+(type==='collector'?'reports':'entries')+'?'))return;if(type==='collector'){db._deletedStaff=db._deletedStaff||{};db._deletedStaff[id]=true;db.staff=db.staff.filter(x=>x.id!==id);}else{db._deletedActivators=db._deletedActivators||{};db._deletedActivators[id]=true;db.activators=db.activators.filter(x=>x.id!==id);}persist();refreshSelect();refreshEditSelect();refreshActivatorAdmin();refreshDeleteStaffSelect();renderAdmin();$('deleteStaffMsg').textContent='✓ '+person.name+' account deleted.';toast('✓ Staff account deleted');});
 $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
