@@ -669,7 +669,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <script>
 (()=>{
  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- if(!standalone)return;
+ const inAppWebView=/; wv\)/i.test(navigator.userAgent);
+ if(!standalone&&!inAppWebView)return;
  const splash=document.getElementById('brichLaunch');
  if(!splash)return;
  document.body.classList.add('brich-launching');
@@ -1448,7 +1449,7 @@ function renderActivator(){
   const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);
   const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);
   return {a,total,count:entries.length,percent:activatorPerformancePercent(total)};
- }).sort((x,y)=>y.total-x.total||x.a.name.localeCompare(y.a.name));
+ }).sort((x,y)=>x.a.name.localeCompare(y.a.name));
  const box=$('activatorTeamInputRows'),detail=$('activatorInputDetail');
  if(box){
   box.innerHTML=teamRows.length?teamRows.map(x=>`<div class="team-view-row"><div><b>${esc(x.a.name)}</b><div class="small">${x.total.toLocaleString()} sign-ups this month · ${x.percent.toFixed(1)}% performance · ${x.count} entr${x.count===1?'y':'ies'}</div></div><button class="view-btn" data-view-activator-input="${esc(x.a.id)}">View Input</button></div>`).join(''):'<p class="small">No activators are available yet.</p>';
