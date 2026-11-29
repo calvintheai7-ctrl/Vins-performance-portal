@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#171c27"><meta name="application-name" content="BRICH Performance"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="Brich Performance Portal — team targets, results and practical business insights.">
+<meta name="theme-color" content="#07152f"><meta name="application-name" content="BRICH"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" type="image/svg+xml" href="brich-icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><meta name="description" content="BRICH Performance Portal — team targets, results and practical business insights.">
 <link rel="manifest" href="manifest.webmanifest">
 <title>BRICH Performance Portal</title>
 <style>
@@ -266,8 +266,14 @@ button,.stat-card{will-change:auto}
 button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outline-offset:3px}
 
 </style>
+
+<style>
+#installAppBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:9px;padding:12px 17px;border:1px solid #6abfff;border-radius:999px;background:linear-gradient(135deg,#092957,#0879df);color:#fff;font-weight:850;box-shadow:0 8px 28px #06234b55;letter-spacing:.2px}#installAppBtn:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}#installAppBtn svg{width:19px;height:19px;flex:none}@media(min-width:900px){#installAppBtn{right:28px;bottom:28px;padding:14px 20px}}
+</style>
 </head>
-<body><main class="wrap">
+<body>
+<button id="installAppBtn" type="button" aria-label="Install BRICH Performance Portal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Install BRICH</button>
+<main class="wrap">
 <header class="brand-header">
  <div class="header-kicker">TUATUAGYE BUSINESS INTELLIGENCE</div>
  <h1>BRICH Performance Portal 📈</h1>
@@ -1116,5 +1122,24 @@ $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hi
 initializeCloudSync();
 </script>
 
+
+<script>
+(()=>{
+ const installButton=document.getElementById('installAppBtn');
+ if(!installButton)return;
+ let installPrompt=null;
+ const isStandalone=()=>window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ const syncInstallButton=()=>{installButton.hidden=isStandalone();};
+ syncInstallButton();
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;installButton.hidden=isStandalone();});
+ window.addEventListener('appinstalled',()=>{installPrompt=null;installButton.hidden=true;});
+ installButton.addEventListener('click',async()=>{
+  if(isStandalone()){installButton.hidden=true;return;}
+  if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;installPrompt=null;if(choice&&choice.outcome==='accepted')installButton.hidden=true;return;}
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(isIOS?'To install BRICH: tap Share in Safari, then choose “Add to Home Screen”.':'To install BRICH: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
+ });
+})();
+</script>
 </body>
 </html>
