@@ -570,8 +570,9 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p class="admin-subtitle">Set the monthly collection target here. The portal divides it by four for the weekly target. Set each collector’s weekly sign-up target here too (10 is the standard starting point).</p>
  <label>Select collector</label><select id="editCollector"></select>
  <label>Collector name</label><input id="editCollectorName" placeholder="Collector name">
+ <label>New PIN (leave blank to keep current PIN)</label><input id="editCollectorPin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Optional new PIN">
  <div class="grid"><div><label>Monthly collection target (GH₵)</label><input id="editCashTarget" type="number" min="1"></div><div><label>Weekly sign-up target</label><input id="editSignupTarget" type="number" min="1"></div></div>
- <button class="primary full" id="saveCollectorProfile">Save collector details & targets</button>
+ <button class="primary full" id="saveCollectorProfile">Save collector details, PIN & targets</button>
  <p id="editProfileMsg" class="small"></p>
 </div>
 
@@ -1099,19 +1100,21 @@ function refreshEditSelect(){
 }
 function loadEditProfile(){
  const s=db.staff.find(x=>x.id===$('editCollector').value);
- if(!s){$('editCollectorName').value='';$('editCashTarget').value='';$('editSignupTarget').value='';return;}
+ if(!s){$('editCollectorName').value='';$('editCollectorPin').value='';$('editCashTarget').value='';$('editSignupTarget').value='';return;}
  $('editCollectorName').value=s.name;
+ $('editCollectorPin').value='';
  $('editCashTarget').value=s.cashTarget;
  $('editSignupTarget').value=s.signupTarget;
 }
 $('editCollector').addEventListener('change',loadEditProfile);
 $('saveCollectorProfile').addEventListener('click',()=>loadingButton($('saveCollectorProfile'),'Updating profile…',()=>{
  const s=db.staff.find(x=>x.id===$('editCollector').value);if(!s)return;
- const name=$('editCollectorName').value.trim();
+ const name=$('editCollectorName').value.trim(),pin=$('editCollectorPin').value.trim();
  const cash=Number($('editCashTarget').value),signup=Number($('editSignupTarget').value);
  if(!name||cash<=0||signup<=0){$('editProfileMsg').textContent='Enter a collector name and positive individual targets.';return;}
+ if(pin&&(pin.length<4||pin.length>12)){ $('editProfileMsg').textContent='PIN must contain 4–12 characters.';return;}
  if(db.staff.some(x=>x.id!==s.id&&x.name.toLowerCase()===name.toLowerCase())){$('editProfileMsg').textContent='That collector name is already in use.';return;}
- s.name=name;s.cashTarget=cash;s.signupTarget=signup;persist();refreshSelect();refreshEditSelect();renderAdmin();
+ s.name=name;if(pin)s.pin=pin;s.cashTarget=cash;s.signupTarget=signup;persist();refreshSelect();refreshEditSelect();renderAdmin();
  $('editProfileMsg').textContent='✓ Collector details and targets updated.';toast('✓ Collector details updated');
 }));
 
