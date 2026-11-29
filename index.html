@@ -282,9 +282,9 @@ button:active{transform:scale(.975);filter:brightness(.94)}
  <button data-admin-view="staffDirectoryCard">👥 Staff directory<span>Open the collectors and activators lists</span></button>
  <button data-admin-view="addCollectorCard">＋ Add collector<span>Create a new collector account and set starting targets</span></button>
  <button data-admin-view="addActivatorCard">⚡ Add activator<span>Create a new activator account and set a PIN</span></button>
- <button data-admin-view="editActivatorCard">✏️ Edit activator<span>Change activator name or PIN</span></button>
- <button data-admin-view="editCollectorCard">✏️ Edit collector & targets<span>Change a collector's name, collection target and sign-up target</span></button>
- <button data-admin-view="scoringCard">⚙️ Scoring setup<span>See how staff performance is calculated</span></button>
+ <button data-admin-view="editStaffChoiceCard">✏️ Edit staff<span>Choose collector or activator before making changes</span></button>
+ <button data-admin-view="deleteStaffCard">🗑️ Delete staff account<span>Choose a collector or activator account to remove</span></button>
+ <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
 </div>
 <div class="admin-hero">
  <div class="eyebrow">Brich · Administrator workspace</div>
@@ -329,6 +329,8 @@ button:active{transform:scale(.975);filter:brightness(.94)}
  <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">(Highest activator sign-ups + 10 + Lowest activator sign-ups) ÷ 2</p><b id="activatorBenchmark">Awaiting activator entries.</b></div>
 </section>
 <div id="legacyAdminReports">
+<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>✏️ Edit staff</h2><span class="pill">Choose account type</span></div><p class="admin-subtitle">Choose which type of staff account you want to edit.</p><div class="grid"><button class="primary" type="button" data-open-edit="collector">👥 Edit collector</button><button class="primary" type="button" data-open-edit="activator">⚡ Edit activator</button></div></div>
+<div class="card admin-management-card" id="deleteStaffCard"><div class="section-head"><h2>🗑️ Delete staff account</h2><span class="pill">Admin control</span></div><p class="admin-subtitle">Choose the account type and staff member to remove.</p><label for="deleteStaffType">Account type</label><select id="deleteStaffType"><option value="collector">Collector</option><option value="activator">Activator</option></select><label for="deleteStaffSelect">Select staff account</label><select id="deleteStaffSelect"></select><button type="button" id="confirmDeleteStaff" style="background:#b42318;color:#fff;width:100%;margin-top:14px">Delete selected staff account</button><p id="deleteStaffMsg" class="small" role="status"></p></div>
 <div class="card admin-management-card" id="appraisalArchiveCard">
  <div class="section-head"><h2>🗓️ Weekly & monthly appraisals</h2><span class="pill">Admin control</span></div>
  <p class="admin-subtitle">Collectors submit one combined entry per week. Each month is split into flexible seven-day blocks starting on the 1st, 8th, 15th, 22nd and (when needed) 29th. Close each block to save everyone’s results. The monthly appraisal adds the saved weekly totals together.</p>
@@ -797,6 +799,7 @@ $('showCollectorsTab')?.addEventListener('click',()=>{$('directoryCollectors').c
 $('showActivatorsTab')?.addEventListener('click',()=>{$('directoryActivators').classList.remove('hidden');$('directoryCollectors').classList.add('hidden');$('showActivatorsTab').className='primary';$('showCollectorsTab').className='secondary';});
 
 function refreshEditSelect(){
+  refreshDeleteStaffSelect();
  const sel=$('editCollector');if(!sel)return;
  const old=sel.value;
  sel.innerHTML=db.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
@@ -863,9 +866,14 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
  $('adminMenuToggle').setAttribute('aria-expanded',String(open));
  $('adminMenuToggle').textContent=open?'×':'☰';
 });
+$('editStaffChoiceCard')?.addEventListener('click',e=>{const b=e.target.closest('[data-open-edit]');if(!b)return;document.querySelectorAll('#legacyAdminReports > *').forEach(c=>c.classList.remove('active'));$('editStaffChoiceCard').classList.remove('active');const target=$(b.dataset.openEdit==='collector'?'editCollectorCard':'editActivatorCard');target.classList.add('active');target.scrollIntoView({behavior:'smooth',block:'start'});});
+function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
+$('deleteStaffType')?.addEventListener('change',refreshDeleteStaffSelect);
+$('confirmDeleteStaff')?.addEventListener('click',()=>{const type=$('deleteStaffType').value,id=$('deleteStaffSelect').value,list=type==='collector'?db.staff:db.activators,person=list.find(x=>x.id===id);if(!person)return $('deleteStaffMsg').textContent='No account available.';if(!confirm('Delete '+person.name+' and all saved '+(type==='collector'?'reports':'entries')+'?'))return;if(type==='collector')db.staff=db.staff.filter(x=>x.id!==id);else db.activators=db.activators.filter(x=>x.id!==id);persist();refreshSelect();refreshEditSelect();refreshActivatorAdmin();refreshDeleteStaffSelect();renderAdmin();$('deleteStaffMsg').textContent='✓ '+person.name+' account deleted.';toast('✓ Staff account deleted');});
 $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
+  if(target?.id==='editStaffChoiceCard'||target?.id==='deleteStaffCard')refreshDeleteStaffSelect();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
