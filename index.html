@@ -327,12 +327,23 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p id="welcomeMessage">Welcome to your team performance hub. We’re glad to have you here — let’s make today count, together.</p><div class="ai-spark">✦ Smart welcome <span aria-hidden="true">·</span> <button type="button" id="newWelcome">Surprise me</button></div>
 </div>
 <h2 class="login-card-title">Sign in to continue</h2>
-<label for="role">Choose your account</label><select id="role" class="account-select">
-<option value="collector">👥 Collector Login</option><option value="activator">⚡ Activator Login</option><option value="admin">🛡️ Administration Login</option></select>
-<div id="collectorChoice"><label for="collector">Select your collector account</label><select id="collector"></select></div><div id="activatorChoice" class="hidden"><label for="activatorSelect">Select your activator account</label><select id="activatorSelect"></select></div>
-<label for="pin">Your PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Enter your account PIN" autocomplete="current-password">
-<button class="primary full" id="loginBtn">Sign in</button><p id="loginError" class="small danger"></p>
-<p class="small" id="loginHint">Staff: choose your name and enter your PIN. Administration: use the administrator PIN.</p>
+<div id="roleStep">
+<label for="role">Step 1 · Select your work status</label>
+<select id="role" class="account-select">
+<option value="" selected disabled>Choose Collector, Admin or Activator</option>
+<option value="collector">👥 Collector</option><option value="admin">🛡️ Admin</option><option value="activator">⚡ Activator</option></select>
+<button class="primary full" id="continueLogin" type="button">Continue</button>
+</div>
+<div id="loginCredentials" class="hidden">
+<div class="small" id="selectedWorkStatus"></div>
+<div id="collectorChoice" class="hidden"><label for="collector">Step 2 · Select your collector account</label><select id="collector"></select></div>
+<div id="activatorChoice" class="hidden"><label for="activatorSelect">Step 2 · Select your activator account</label><select id="activatorSelect"></select></div>
+<label for="pin">Step 3 · Enter your PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Enter your account PIN" autocomplete="current-password">
+<button class="primary full" id="loginBtn">Sign in</button>
+<button class="secondary full" id="backToRole" type="button">← Change work status</button>
+<p id="loginError" class="small danger"></p>
+<p class="small" id="loginHint">Select your profile and enter your PIN.</p>
+</div>
 </section>
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
 <section id="app" class="hidden">
@@ -666,14 +677,11 @@ function login(){
  $('loginError').textContent='';showSignedInPortal();
 }
 function restorePortalSession(){
- let saved;try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch{saved=null;}
- if(!saved||!['admin','collector','activator'].includes(saved.role))return;
- role=saved.role;
- if(role==='admin')active={name:'Administrator'};
- else if(role==='collector')active=db.staff.find(s=>s.id===saved.id);
- else active=db.activators.find(a=>a.id===saved.id);
- if(!active){localStorage.removeItem(SESSION_KEY);role=null;return;}
- showSignedInPortal();
+ // Always start at work-status selection when BRICH is opened; never bypass the sign-in flow.
+ localStorage.removeItem(SESSION_KEY);
+ active=null;role=null;
+ $('app').classList.add('hidden');$('login').classList.remove('hidden');
+ resetLoginFlow();
 }
 function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=weekKey;$('cashTarget').value=Math.round(Number(active.cashTarget||0)/4);$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
 function thirdLabels(){}
@@ -874,9 +882,25 @@ function renderAdmin(){
   staff.name=clean;persist();refreshSelect();refreshEditSelect();renderAdmin();
  };
 }
-$('role').addEventListener('change',()=>{$('collectorChoice').classList.toggle('hidden',$('role').value!=='collector');$('activatorChoice').classList.toggle('hidden',$('role').value!=='activator');$('loginHint').textContent=$('role').value==='admin'?'Administration: use the administrator PIN.':$('role').value==='activator'?'Activators: choose your name and enter your PIN.':'Collectors: choose your name and enter your PIN.';});
+function resetLoginFlow(){
+ $('role').value='';$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
+ $('collectorChoice').classList.add('hidden');$('activatorChoice').classList.add('hidden');
+ $('pin').value='';$('loginError').textContent='';
+}
+$('continueLogin').addEventListener('click',()=>{
+ const selected=$('role').value;
+ if(!['collector','admin','activator'].includes(selected)){ $('loginError').textContent='Please select your work status first.';return; }
+ $('roleStep').classList.add('hidden');$('loginCredentials').classList.remove('hidden');
+ $('collectorChoice').classList.toggle('hidden',selected!=='collector');
+ $('activatorChoice').classList.toggle('hidden',selected!=='activator');
+ $('selectedWorkStatus').textContent='Work status: '+(selected==='admin'?'Administrator':selected==='activator'?'Activator':'Collector');
+ $('loginHint').textContent=selected==='admin'?'Administration: enter the administrator PIN.':'Choose your profile and enter your PIN.';
+ $('loginError').textContent='';$('pin').value='';
+ if(selected==='collector')$('collector').focus();else if(selected==='activator')$('activatorSelect').focus();else $('pin').focus();
+});
+$('backToRole').addEventListener('click',resetLoginFlow);
 $('loginBtn').addEventListener('click',()=>loadingButton($('loginBtn'),'Signing in…',login));$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')loadingButton($('loginBtn'),'Signing in…',login)});
-$('logout').addEventListener('click',()=>{active=null;role=null;localStorage.removeItem(SESSION_KEY);$('app').classList.add('hidden');$('login').classList.remove('hidden');$('pin').value='';$('loginError').textContent='';});
+$('logout').addEventListener('click',()=>{active=null;role=null;localStorage.removeItem(SESSION_KEY);$('app').classList.add('hidden');$('login').classList.remove('hidden');resetLoginFlow();});
 ['collectionWeight','signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=total+'%';$('weightMessage').textContent=total===100?'✓ The weights add up to 100%.':'The weights must add up to 100% before saving.';}));
 $('saveWeights')?.addEventListener('click',()=>loadingButton($('saveWeights'),'Saving weights…',()=>{
  const collection=Number($('collectionWeight').value),signup=Number($('signupWeight').value),delivery=Number($('deliveryWeight').value);
