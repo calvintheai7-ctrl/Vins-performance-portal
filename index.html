@@ -637,13 +637,14 @@ function startCloudPolling(){
   if(!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
   try{
    const latest=await apiRequest('load');
+   cloudLastError=null;
    if(latest.updated_at&&latest.updated_at>lastCloudUpdatedAt){
     cloudApplying=true;applyCloudData(latest.state);lastCloudUpdatedAt=latest.updated_at;cloudApplying=false;
     refreshSelect();refreshActivatorAdmin();refreshScoringUI();
     if(role==='admin')renderAdmin();else if(role==='collector'&&active){active=db.staff.find(x=>x.id===active.id)||active;renderCollector();renderCollectorTeam();}else if(role==='activator'&&active){active=db.activators.find(x=>x.id===active.id)||active;renderActivator();}
     loadNotifications();toast('↻ Shared data updated');
    }
-  }catch(error){cloudApplying=false;console.error('Secure cloud refresh error:',error);}
+  }catch(error){cloudApplying=false;console.error('Secure cloud refresh error:',error);if(!cloudLastError){cloudLastError=error;toast('⚠️ BRICH connection issue. Your latest data may not be synced: '+error.message,7000);}}
  },5000);
 }
 async function initializeCloudSync(){
@@ -676,7 +677,7 @@ function renderBrichControlCenter(){
 async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)return;try{const r=await apiRequest('list_backups');sel.innerHTML=(r.backups||[]).map(b=>'<option value="'+esc(b.id)+'">'+new Date(b.created_at).toLocaleString()+' · '+esc(b.label)+'</option>').join('')||'<option value="">No backups yet</option>';$('brichBackupMsg').textContent=(r.backups||[]).length+' backup(s) available.';}catch(e){$('brichBackupMsg').textContent='Could not load backups: '+e.message;}}
 $('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
 $('refreshBrichBackups')?.addEventListener('click',refreshBrichBackups);
-$('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored successfully.';}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
+$('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
 $('publishBrichNotice')?.addEventListener('click',async()=>{const title=$('brichNoticeTitle').value.trim(),message=$('brichNoticeMessage').value.trim(),audience=['admin','collector','activator'].filter(role=>$('brichAudience'+role[0].toUpperCase()+role.slice(1)).checked);if(!title||!message||!audience.length)return $('brichNoticeMsg').textContent='Enter a title, message and select at least one audience.';const b=$('publishBrichNotice');b.disabled=true;try{await apiRequest('create_notification',{title,message,audience});$('brichNoticeTitle').value='';$('brichNoticeMessage').value='';$('brichNoticeMsg').textContent='✓ Notification published to '+audience.join(', ')+'.';toast('🔔 BRICH notification published');}catch(e){$('brichNoticeMsg').textContent='Could not publish: '+e.message;}finally{b.disabled=false;}});
 function refreshScoringUI(){
  const w=db.scoring||{collection:70,signup:20,delivery:10};
