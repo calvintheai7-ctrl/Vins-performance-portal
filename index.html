@@ -265,6 +265,25 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 button,.stat-card{will-change:auto}
 button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outline-offset:3px}
 
+
+/* BRICH native-style launch moment */
+#brichLaunch{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#153b70 0%,#0a1d3d 42%,#050d20 100%);color:#f4f8ff}
+body.brich-launching{overflow:hidden}
+body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ease 0s both}
+#brichLaunch .launch-mark{width:min(48vw,190px);height:min(48vw,190px);filter:drop-shadow(0 12px 30px #0008);animation:brichMarkIn .62s cubic-bezier(.18,.82,.24,1.2) both}
+#brichLaunch .launch-name{font-size:clamp(27px,8vw,38px);font-weight:950;letter-spacing:5px;color:#f4f8ff;text-shadow:0 4px 22px #4ba8ff55;animation:brichNameIn .48s ease .16s both}
+#brichLaunch .launch-tag{font-size:10px;font-weight:800;letter-spacing:3.2px;color:#ffd56b;margin-top:-12px;animation:brichNameIn .48s ease .24s both}
+#brichLaunch .launch-track{width:78px;height:3px;border-radius:8px;background:#ffffff22;overflow:hidden;margin-top:13px}
+#brichLaunch .launch-track:after{content:"";display:block;width:36px;height:100%;border-radius:8px;background:linear-gradient(90deg,#4bdcff,#ffd56b);animation:brichProgress .72s ease-in-out infinite}
+#brichLaunch .launch-footer{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));font-size:10px;letter-spacing:2px;color:#9fb6d6;font-weight:700}
+@keyframes brichMarkIn{0%{opacity:0;transform:translateY(18px) scale(.72) rotate(-5deg)}70%{opacity:1;transform:translateY(-2px) scale(1.04) rotate(1deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+@keyframes brichNameIn{from{opacity:0;transform:translateY(9px);letter-spacing:8px}to{opacity:1;transform:translateY(0);letter-spacing:5px}}
+@keyframes brichProgress{from{transform:translateX(-40px)}to{transform:translateX(85px)}}
+@keyframes brichSplashFade{from{opacity:0}to{opacity:1}}
+#brichLaunch.leaving{animation:brichSplashOut .24s ease forwards}
+@keyframes brichSplashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media(prefers-reduced-motion:reduce){body.brich-launching #brichLaunch,#brichLaunch *{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style>
 
 <style>
@@ -272,6 +291,27 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 </style>
 </head>
 <body>
+<div id="brichLaunch" aria-label="BRICH is starting" aria-live="polite">
+ <img class="launch-mark" src="./brich-icon.svg" alt="">
+ <div class="launch-name">BRICH</div>
+ <div class="launch-tag">PERFORMANCE PORTAL</div>
+ <div class="launch-track" aria-hidden="true"></div>
+ <div class="launch-footer">TUATUAGYE BUSINESS INTELLIGENCE</div>
+</div>
+<script>
+(()=>{
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(!standalone)return;
+ const splash=document.getElementById('brichLaunch');
+ if(!splash)return;
+ document.body.classList.add('brich-launching');
+ let closed=false;
+ const close=()=>{if(closed)return;closed=true;splash.classList.add('leaving');document.body.classList.remove('brich-launching');setTimeout(()=>splash.remove(),280);};
+ window.addEventListener('load',()=>setTimeout(close,650),{once:true});
+ setTimeout(close,1500);
+})();
+</script>
+
 <button id="installAppBtn" type="button" aria-label="Install BRICH Performance Portal"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Install BRICH</button>
 <main class="wrap">
 <header class="brand-header">
