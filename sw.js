@@ -1,11 +1,11 @@
-const CACHE_NAME = 'brich-performance-portal-v44';
+const CACHE_NAME = 'brich-performance-portal-v45';
 const CORE_ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './brich-icon.svg'];
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('install', event => {
-  // On updates, wait until the user sees the update notice and chooses Refresh BRICH.
-  // On first install, the browser activates this worker automatically.
+  // Bump CACHE_NAME whenever frontend assets change so installed BRICH apps
+  // detect the new worker, show the update notice, and replace stale caches.
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE_ASSETS)));
 });
 self.addEventListener('activate', event => {
