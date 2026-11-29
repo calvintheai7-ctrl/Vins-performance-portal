@@ -471,7 +471,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
  <p class="admin-subtitle">Rankings and results from submitted collector reports for the selected period.</p>
- <div class="summary-grid" id="collectorPortalMetrics"></div><div class="activator-podium" id="collectorPodium"></div><div class="card"><h2>🏆 Collector rankings</h2><div id="collectorPortalRows" class="rank-list"></div></div>
+ <div class="summary-grid" id="collectorPortalMetrics"></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>ACTIVATOR RANKINGS</h2>
@@ -1240,6 +1240,10 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 
 
 const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
+// Keep scoring controls accessible from the admin menu, outside the hidden legacy dashboard.
+const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
+// Show the complete collector ranking only inside Overall Collector Performance.
+const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('collectorsPortal'))$('collectorsPortal').appendChild(legacyRankingPanels);
 function closeAdminMenu(){
  const panel=$('adminMenuPanel');panel?.classList.remove('open');
  $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
