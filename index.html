@@ -584,14 +584,21 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 
 </section>
 <div class="card admin-management-card" id="editCollectorCard">
- <div class="section-head"><h2>✏️ Edit collector & individual targets</h2><span class="pill">Admin control</span></div>
- <p class="admin-subtitle">Set the monthly collection target here. The portal divides it by four for the weekly target. Set each collector’s weekly sign-up target here too (10 is the standard starting point).</p>
- <label>Select collector</label><select id="editCollector"></select>
- <label>Collector name</label><input id="editCollectorName" placeholder="Collector name">
- <label>New PIN (leave blank to keep current PIN)</label><input id="editCollectorPin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Optional new PIN">
- <div class="grid"><div><label>Monthly collection target (GH₵)</label><input id="editCashTarget" type="number" min="1"></div><div><label>Weekly sign-up target</label><input id="editSignupTarget" type="number" min="1"></div></div>
- <button class="primary full" id="saveCollectorProfile">Save collector details, PIN & targets</button>
- <p id="editProfileMsg" class="small"></p>
+ <div class="section-head"><h2>🔐 Edit collector details & PIN</h2><span class="pill">Admin control</span></div>
+ <p class="admin-subtitle">Choose a collector to update their name or PIN. Leave the PIN blank to keep the current one.</p>
+ <label for="editCollector">Select collector</label><select id="editCollector"></select>
+ <label for="editCollectorName">Collector name</label><input id="editCollectorName" placeholder="Collector name">
+ <label for="editCollectorPin">New PIN (4–12 characters)</label><input id="editCollectorPin" type="password" inputmode="numeric" minlength="4" maxlength="12" placeholder="Optional new PIN">
+ <button class="primary full" id="saveCollectorProfile">Save collector details & PIN</button>
+ <p id="editProfileMsg" class="small" role="status"></p>
+</div>
+<div class="card admin-management-card" id="editCollectorTargetsCard">
+ <div class="section-head"><h2>🎯 Collector targets</h2><span class="pill">Admin control</span></div>
+ <p class="admin-subtitle">Set each collector’s monthly collection target and weekly sign-up target. The portal calculates the weekly collection target from the monthly target.</p>
+ <label for="editCollectorTargets">Select collector</label><select id="editCollectorTargets"></select>
+ <div class="grid"><div><label for="editCashTarget">Monthly collection target (GH₵)</label><input id="editCashTarget" type="number" min="1"></div><div><label for="editSignupTarget">Weekly sign-up target</label><input id="editSignupTarget" type="number" min="1"></div></div>
+ <button class="primary full" id="saveCollectorTargets">Save collector targets</button>
+ <p id="editTargetsMsg" class="small" role="status"></p>
 </div>
 
 <div class="card admin-management-card" id="scoringCard">
@@ -1116,32 +1123,47 @@ $('showCollectorsTab')?.addEventListener('click',()=>{$('directoryCollectors').c
 $('showActivatorsTab')?.addEventListener('click',()=>{$('directoryActivators').classList.remove('hidden');$('directoryCollectors').classList.add('hidden');$('showActivatorsTab').className='primary';$('showCollectorsTab').className='secondary';});
 
 function refreshEditSelect(){
-  refreshDeleteStaffSelect();
- const sel=$('editCollector');if(!sel)return;
- const old=sel.value;
- sel.innerHTML=db.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
- if(db.staff.some(s=>s.id===old))sel.value=old;
- if(db.staff.length)loadEditProfile();
- else {$('editCollectorName').value='';$('editCashTarget').value='';$('editSignupTarget').value='';}
+ refreshDeleteStaffSelect();
+ const fill=(id)=>{
+  const sel=$(id);if(!sel)return;
+  const old=sel.value;
+  sel.innerHTML=db.staff.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  if(db.staff.some(s=>s.id===old))sel.value=old;
+ };
+ fill('editCollector');fill('editCollectorTargets');
+ if(db.staff.length){loadEditProfile();loadEditTargets();}
+ else{
+  $('editCollectorName').value='';$('editCollectorPin').value='';
+  $('editCashTarget').value='';$('editSignupTarget').value='';
+ }
 }
 function loadEditProfile(){
  const s=db.staff.find(x=>x.id===$('editCollector').value);
- if(!s){$('editCollectorName').value='';$('editCollectorPin').value='';$('editCashTarget').value='';$('editSignupTarget').value='';return;}
- $('editCollectorName').value=s.name;
+ $('editCollectorName').value=s?.name||'';
  $('editCollectorPin').value='';
- $('editCashTarget').value=s.cashTarget;
- $('editSignupTarget').value=s.signupTarget;
+}
+function loadEditTargets(){
+ const s=db.staff.find(x=>x.id===$('editCollectorTargets').value);
+ $('editCashTarget').value=s?.cashTarget??'';
+ $('editSignupTarget').value=s?.signupTarget??'';
 }
 $('editCollector').addEventListener('change',loadEditProfile);
-$('saveCollectorProfile').addEventListener('click',()=>loadingButton($('saveCollectorProfile'),'Updating profile…',()=>{
+$('editCollectorTargets').addEventListener('change',loadEditTargets);
+$('saveCollectorProfile').addEventListener('click',()=>loadingButton($('saveCollectorProfile'),'Saving details…',()=>{
  const s=db.staff.find(x=>x.id===$('editCollector').value);if(!s)return;
  const name=$('editCollectorName').value.trim(),pin=$('editCollectorPin').value.trim();
- const cash=Number($('editCashTarget').value),signup=Number($('editSignupTarget').value);
- if(!name||cash<=0||signup<=0){$('editProfileMsg').textContent='Enter a collector name and positive individual targets.';return;}
- if(pin&&(pin.length<4||pin.length>12)){ $('editProfileMsg').textContent='PIN must contain 4–12 characters.';return;}
+ if(!name){$('editProfileMsg').textContent='Enter a collector name.';return;}
+ if(pin&&(pin.length<4||pin.length>12)){$('editProfileMsg').textContent='PIN must contain 4–12 characters.';return;}
  if(db.staff.some(x=>x.id!==s.id&&x.name.toLowerCase()===name.toLowerCase())){$('editProfileMsg').textContent='That collector name is already in use.';return;}
- s.name=name;if(pin)s.pin=pin;s.cashTarget=cash;s.signupTarget=signup;persist();refreshSelect();refreshEditSelect();renderAdmin();
- $('editProfileMsg').textContent='✓ Collector details and targets updated.';toast('✓ Collector details updated');
+ s.name=name;if(pin)s.pin=pin;persist();refreshSelect();refreshEditSelect();renderAdmin();
+ $('editProfileMsg').textContent='✓ Collector details and PIN saved.';toast('✓ Collector details saved');
+}));
+$('saveCollectorTargets').addEventListener('click',()=>loadingButton($('saveCollectorTargets'),'Saving targets…',()=>{
+ const s=db.staff.find(x=>x.id===$('editCollectorTargets').value);if(!s)return;
+ const cash=Number($('editCashTarget').value),signup=Number($('editSignupTarget').value);
+ if(!Number.isFinite(cash)||cash<=0||!Number.isFinite(signup)||signup<=0){$('editTargetsMsg').textContent='Enter positive monthly collection and weekly sign-up targets.';return;}
+ s.cashTarget=cash;s.signupTarget=signup;persist();refreshEditSelect();renderAdmin();
+ $('editTargetsMsg').textContent='✓ Collector targets saved.';toast('✓ Collector targets saved');
 }));
 
 
@@ -1281,7 +1303,7 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
 $('editStaffChoiceCard')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-open-edit]');if(!b)return;const action=b.dataset.openEdit;
  if(action==='history'){openOpsView('historyOps');return;}
- const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard','directory':'staffDirectoryCard','targets':'editCollectorCard','delete':'deleteStaffCard'};
+ const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard','directory':'staffDirectoryCard','targets':'editCollectorTargetsCard','delete':'deleteStaffCard'};
  const target=$(targets[action]);if(!target)return;
  if(action==='directory'){refreshActivatorAdmin();$('directoryCollectors').classList.remove('hidden');$('directoryActivators').classList.add('hidden');$('showCollectorsTab').className='primary';$('showActivatorsTab').className='secondary';}if(action==='delete')refreshDeleteStaffSelect();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));target.classList.add('active');
