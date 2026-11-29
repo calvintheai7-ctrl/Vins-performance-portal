@@ -95,6 +95,11 @@ button{border:0;border-radius:11px;padding:12px 15px;font-weight:700;font-size:1
 .brand-header .muted{color:#c5ccd8}
 .header-kicker{font-size:10px;letter-spacing:2px;font-weight:850;color:#91baff}
 .company-signature{text-align:center;font-size:11px;letter-spacing:2.4px;font-weight:900;color:#1c2b43;background:#eaf1fb;border:1px solid #dbe6f5;border-top:0;border-radius:0 0 12px 12px;padding:9px 12px;margin:0 12px 18px}
+/* Signed-in layout: company identity replaces the non-interactive black masthead */
+#app>.company-signature{color:#fff;background:transparent;border:0;border-radius:0;text-align:center;font-size:12px;letter-spacing:2.2px;padding:4px 0 8px;margin:0;font-weight:900}
+body.portal-signed-in>.wrap>.brand-header{display:none}
+#app>.signout-row{margin:0 0 10px}
+
 button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
 button:active{transform:scale(.975);filter:brightness(.94)}
 #newWelcome{border:0;text-decoration:underline;text-underline-offset:3px}
@@ -375,7 +380,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 <section id="anonymousMessageCard" class="card hidden" aria-labelledby="anonymousMessageTitle">
  <h2 id="anonymousMessageTitle">✉️ Anonymous message to management</h2>
- <p class="small">Share a concern, complaint or suggestion privately. Your name, account ID and contact details are not attached to your message. Avoid including details that identify you in the message itself.</p>
+ <p class="small">Share a concern, complaint or suggestion privately. Your name, account ID and contact details are not collected or attached to your message. Avoid including details that identify you in the message itself.</p>
  <label for="anonymousMessageCategory">Message category</label>
  <select id="anonymousMessageCategory"><option>Suggestion</option><option>Complaint</option><option>Workplace issue</option><option>Other</option></select>
  <label for="anonymousMessageText">Your message</label>
@@ -408,7 +413,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <section id="adminPanel" class="hidden">
 <div class="admin-toolbar"><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
 <div class="admin-menu-panel" id="adminMenuPanel">
- <button data-admin-view="appraisalArchiveCard">🗓️ Weekly & monthly appraisals<span>Review, close and archive reporting periods</span></button>
+ <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
  <button data-admin-view="staffDirectoryCard">👥 Staff directory<span>Open the collectors and activators lists</span></button>
  <button data-admin-view="editCollectorCard">🎯 Edit collector targets<span>Manage individual collection and sign-up targets</span></button>
  <button data-open-ops="history">📈 Staff history<span>Review individual performance over time</span></button>
@@ -432,14 +437,28 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
     <div class="portal-metric"><small>Delivery success</small><b id="homeDelivery">—</b></div>
    </div><div class="portal-link">View full business performance →</div></div>
   </button>
-  <button class="portal-card collectors" data-portal="collectors" type="button"><div><div class="portal-icon">👥</div><h3>OVERALL COLLECTOR PERFORMANCE</h3><p>Team rankings, individual targets, collections, sign-ups and deliveries.</p></div><div class="portal-link">Open collector portal →</div></button>
-  <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>OVERALL ACTIVATOR PERFORMANCE</h3><p>Activator sign-ups, benchmark and individual rankings.</p></div><div class="portal-link">Open activator portal →</div></button>
+  <button class="portal-card collectors" data-portal="collectors" type="button"><div><div class="portal-icon">👥</div><h3>COLLECTOR RANKINGS</h3><p>Team rankings, individual targets, collections, sign-ups and deliveries.</p></div><div class="portal-link">Open collector portal →</div></button>
+  <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>ACTIVATOR RANKINGS</h3><p>Open activator sign-up rankings and benchmark.</p></div><div class="portal-link">View activator rankings →</div></button>
+  <button class="portal-card" data-portal="appraisal" type="button"><div><div class="portal-icon">🗓️</div><h3>WEEKLY & MONTHLY APPRAISAL</h3><p>Review overall weekly and monthly results.</p></div><div class="portal-link">Open appraisals →</div></button>
+ </div>
+  <div class="card" id="anonymousInboxCard">
+  <div class="section-head"><h3>📥 Anonymous messages</h3><span class="pill" id="anonymousMessageCount">Inbox</span></div>
+  <p class="small">Private messages sent by staff. Only signed-in administrators can view, update or delete them.</p>
+  <button class="secondary full" id="refreshAnonymousMessages" type="button">Refresh inbox</button>
+  <div id="anonymousMessageInbox" aria-live="polite"><p class="small">Messages will load automatically.</p></div>
  </div>
 </div>
-<section class="portal-view ops-view" id="earlyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🚦 Early-warning intelligence</h2><p class="admin-subtitle">Flags are calculated from the latest saved weekly reports and activator entries.</p><div id="earlyWarningContent"></div><button class="primary full" id="sendWarningNotices">Send warning summary to admins</button><p class="small" id="warningNoticeStatus"></p></section>
-<section class="portal-view ops-view" id="fridayOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🏆 Weekly performance appraisal</h2><p class="admin-subtitle" id="fridayPeriodLabel"></p><div class="friday-controls"><button type="button" id="closeAndViewWeeklyEntries">🔒 Close Entries & View All Entries</button><p class="small" id="weeklyCloseStatus">Entries remain open until the manager closes and publishes the weekly results.</p></div><div id="fridayAppraisalContent"></div></section>
+<section class="portal-view" id="appraisalPortal" hidden>
+ <button class="portal-back" data-back-home type="button">← Back to admin dashboard</button>
+ <div class="card admin-management-card" id="appraisalArchiveCard">
+ <div class="section-head"><h2>🗓️ Weekly & monthly appraisals</h2><span class="pill">Admin control</span></div>
+ <p class="admin-subtitle">Collectors submit one combined entry per week. Each month is split into flexible seven-day blocks starting on the 1st, 8th, 15th, 22nd and (when needed) 29th. Close each block to save everyone’s results. The monthly appraisal adds the saved weekly totals together.</p>
+ <div class="appraisal-toolbar"><label for="appraisalMonth">📅 Appraisal month</label><input type="month" id="appraisalMonth"></div>
+ <div id="weeklyAppraisalList"></div>
+ <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
+</div>
+</section>
 <section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
-<section class="portal-view ops-view" id="auditOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🛡️ Audit trail</h2><p class="admin-subtitle">Records changes captured when portal data is saved. Older changes made before this feature was added are not included.</p><div id="auditTrailContent"></div></section>
 <section class="portal-view" id="businessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <h2>OVERALL BUSINESS PERFORMANCE</h2><p class="admin-subtitle" id="businessPeriodLabel"></p>
@@ -456,10 +475,10 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
  <p class="admin-subtitle">Rankings and results from submitted collector reports for the selected period.</p>
- <div class="summary-grid" id="collectorPortalMetrics"></div><div class="activator-podium" id="collectorPodium"></div><div id="collectorPerformanceHighlights"></div><div class="card"><h2>🏆 Collector rankings</h2><div id="collectorPortalRows" class="rank-list"></div></div>
+ <div class="summary-grid" id="collectorPortalMetrics"></div><div class="activator-podium" id="collectorPodium"></div><div class="card"><h2>🏆 Collector rankings</h2><div id="collectorPortalRows" class="rank-list"></div></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
- <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL ACTIVATOR PERFORMANCE</h2>
+ <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>ACTIVATOR RANKINGS</h2>
  <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Scores rise with sign-ups and reflect current market results. 28 sign-ups ≈ 82%; 70 or more = 100%.</p><p class="small">Note: Scores adjust to team results and market conditions.</p><b id="activatorBenchmark">70 sign-ups = 100%</b></div>
 </section>
 <div id="legacyAdminReports">
@@ -472,13 +491,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button class="primary full" id="addStaff">Create collector account</button><p id="addMsg" class="small"></p>
 </div>
 <div class="card admin-management-card" id="deleteStaffCard"><div class="section-head"><h2>🗑️ Delete staff account</h2><span class="pill">Admin control</span></div><p class="admin-subtitle">Choose the account type and staff member to remove.</p><label for="deleteStaffType">Account type</label><select id="deleteStaffType"><option value="collector">Collector</option><option value="activator">Activator</option></select><label for="deleteStaffSelect">Select staff account</label><select id="deleteStaffSelect"></select><button type="button" id="confirmDeleteStaff" style="background:#b42318;color:#fff;width:100%;margin-top:14px">Delete selected staff account</button><p id="deleteStaffMsg" class="small" role="status"></p></div>
-<div class="card admin-management-card" id="appraisalArchiveCard">
- <div class="section-head"><h2>🗓️ Weekly & monthly appraisals</h2><span class="pill">Admin control</span></div>
- <p class="admin-subtitle">Collectors submit one combined entry per week. Each month is split into flexible seven-day blocks starting on the 1st, 8th, 15th, 22nd and (when needed) 29th. Close each block to save everyone’s results. The monthly appraisal adds the saved weekly totals together.</p>
- <div class="appraisal-toolbar"><label for="appraisalMonth">📅 Appraisal month</label><input type="month" id="appraisalMonth"></div>
- <div id="weeklyAppraisalList"></div>
- <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
-</div>
+
 <div class="card admin-management-card" id="staffDirectoryCard">
  <div class="section-head"><h2>👥 Staff directory</h2><span class="pill">Collectors &amp; Activators</span></div>
  <div class="tabs"><button class="primary" id="showCollectorsTab" type="button">Collectors</button><button class="secondary" id="showActivatorsTab" type="button">Activators</button></div>
@@ -502,14 +515,21 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div class="card admin-management-card" id="brichControlCenterCard">
  <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Admin only</span></div>
  <p class="admin-subtitle">Advanced controls are kept here so the main dashboards remain clean.</p>
- <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
-  <h3>🗄️ Database protection & recovery</h3><p class="small">Create secure snapshots before major changes. Automatic snapshots are also created periodically.</p>
-  <button class="primary full" id="createBrichBackup">Create backup now</button><label for="brichBackupSelect">Available backups</label><select id="brichBackupSelect"></select>
-  <button class="secondary full" id="refreshBrichBackups">Refresh backup list</button><button class="secondary full" id="restoreBrichBackup" style="border-color:#d97706;color:#92400e">Restore selected backup</button><p class="small" id="brichBackupMsg" role="status"></p>
+ <div class="card">
+  <h3>🗄️ Backup old data</h3>
+  <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+   <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="createBrichBackup" type="button">Back up data</button>
+   <select id="brichBackupSelect" aria-label="Choose saved backup" style="flex:1;min-width:130px"></select>
+   <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="restoreBrichBackup" type="button">Restore</button>
+  </div><p class="small" id="brichBackupMsg" role="status"></p>
  </div>
  <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
-  <h3>📊 Executive performance & forecasting</h3><p class="small">Forecasts are estimates based on recent submitted reports, not guaranteed results.</p>
-  <div id="brichExecutiveMetrics"></div><div id="brichForecastRankings"></div>
+  <h3>📡 System health & monitoring</h3><p class="small">Live connection checks and request failures observed on this device during the current session.</p><div id="brichSystemHealth"></div>
+ </div>
+ <div class="card">
+  <h3>📁 Export performance report</h3>
+  <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="exportBrichCsv" type="button">Export to file (CSV)</button>
+  <p class="small" id="brichExportMsg" role="status"></p>
  </div>
  <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
   <h3>🔔 Smart team notifications</h3><p class="small">Send important announcements to everyone or choose specific work groups.</p>
@@ -518,38 +538,21 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   <div class="grid"><label><input type="checkbox" id="brichAudienceAdmin" checked> Admins</label><label><input type="checkbox" id="brichAudienceCollector" checked> Collectors</label><label><input type="checkbox" id="brichAudienceActivator" checked> Activators</label></div>
   <button class="primary full" id="publishBrichNotice">Publish notification</button><p class="small" id="brichNoticeMsg" role="status"></p>
  </div>
- <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
-  <div class="section-head"><h3>📥 Anonymous staff messages</h3><span class="pill" id="anonymousMessageCount">Inbox</span></div>
-  <p class="small">Messages contain no sender name, account ID, email or phone number. Only administrators can open this inbox.</p>
-  <button class="secondary full" id="refreshAnonymousMessages" type="button">Refresh inbox</button>
-  <div id="anonymousMessageInbox" aria-live="polite"><p class="small">Open this section to load messages.</p></div>
+
+
+ </div>
  </div>
 </div>
-<div class="card">
- <div class="section-head"><h2>📊 Business expectations vs results</h2><span class="pill">Latest reports</span></div>
- <p class="admin-subtitle">Compare the combined targets assigned to the team with the actual results submitted in each collector's latest report.</p>
- <div class="expectation-legend"><span><i class="legend-dot" style="background:#9bb8e8"></i>Business target</span><span><i class="legend-dot" style="background:#174ea6"></i>Actual achieved</span></div>
- <div id="expectationChart"><div class="notice">Chart will update when collector reports are submitted.</div></div>
- <div class="summary-grid" id="expectationSummary"></div>
- <div class="business-advice" id="businessAdvice" aria-live="polite">
-  <div class="advice-heading"><span class="advice-icon">💡</span><div><strong>Business advice</strong><small>Practical next steps based on the latest team results</small></div></div>
-  <div class="advice-list"><div class="advice-item">Advice will appear when reports are available.</div></div>
- </div>
-</div>
-<div class="card">
- <div class="section-head"><h2>📈 Company collections trend</h2><span class="pill">Last six active months</span></div>
- <p class="admin-subtitle">Track company-wide collections over time, with sign-ups and delivery totals for context.</p>
- <div id="companyChart"><div class="notice">The trend chart will appear when reports are submitted.</div></div>
-</div>
+<div id="adminLegacyDashboard">
 <div class="grid">
  <div class="stat-card"><div class="stat-label">Total collectors</div><div class="stat-value" id="staffCount">15</div></div>
  <div class="stat-card"><div class="stat-label">Reports submitted</div><div class="stat-value" id="reportCount">0</div></div>
 </div>
-<div class="card"><div class="section-head"><h2>Overall team inputs</h2><span class="pill">Latest report per collector</span></div><p class="admin-subtitle">Combined totals from each collector's latest submitted report.</p><div class="summary-grid"><div class="summary-tile"><span class="small">Money collected</span><b id="teamCash">GH₵0</b></div><div class="summary-tile"><span class="small">Sign-ups</span><b id="teamSignups">0</b></div><div class="summary-tile"><span class="small">Successful deliveries</span><b id="teamDelivered">0</b></div><div class="summary-tile"><span class="small">Expected deliveries</span><b id="teamExpected">0</b></div></div></div>
 <div class="grid" style="margin-top:12px">
  <div class="stat-card"><div class="stat-label">Average team performance</div><div class="stat-value" id="averageScore">0%</div><div class="small">Across collectors with reports</div></div>
  <div class="stat-card"><div class="stat-label">Best performance</div><div class="stat-value" id="bestScore">—</div><div class="small" id="bestName">Awaiting reports</div></div>
 </div>
+<section id="legacyRankingPanels">
 <div class="card">
  <div class="section-head"><h2>🏆 Top performers</h2><span class="pill">Live ranking</span></div>
  <p class="admin-subtitle">Ranked by the latest submitted performance score. Collector names and performance are visible to the team; only administrators can manage accounts and targets.</p>
@@ -566,6 +569,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  </div>
 
 
+</section>
 <div class="card admin-management-card" id="editCollectorCard">
  <div class="section-head"><h2>✏️ Edit collector & individual targets</h2><span class="pill">Admin control</span></div>
  <p class="admin-subtitle">Set the monthly collection target here. The portal divides it by four for the weekly target. Set each collector’s weekly sign-up target here too (10 is the standard starting point).</p>
@@ -590,13 +594,9 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p class="small">Collection earns up to 90 points at target. Every GH₵1,000 above a collector’s own target adds 1 point (GH₵500 adds 0.5), capped at 100 overall. Sign-ups and successful deliveries contribute the remaining 10%.</p>
 </div>
 </div><!-- existing admin reports and management tools -->
- <div class="ops-launch-grid">
-  <button type="button" class="ops-launch warning" data-open-ops="early">🚦 Early warnings <span>Spot missed reports and performance gaps</span></button>
-  <button type="button" class="ops-launch appraisal" data-open-ops="friday">🏆 Friday appraisal <span>Weekly company review and recognition</span></button>
-  <button type="button" class="ops-launch history" data-open-ops="history">📈 Staff history <span>Review individual performance over time</span></button>
-  <button type="button" class="ops-launch audit" data-open-ops="audit">🛡️ Audit trail <span>See recorded changes and who made them</span></button>
- </div>
-</section>
+</div>
+ <div class="ops-launch-grid" hidden></div>
+ </section>
 <section id="profilePage" class="hidden">
  <div class="card">
   <button class="primary" id="backToDashboard" type="button">← Back to dashboard</button>
@@ -626,22 +626,35 @@ let active=null,role=null;
 const SUPABASE_URL='https://reofiscbiwhlzidufyqu.supabase.co';
 const SUPABASE_KEY='sb_publishable__l0DzRhsRi2Z0BHQpc3l-g_mOTU3jt2';
 const PORTAL_API_URL=SUPABASE_URL+'/functions/v1/quick-worker';
-let portalAuthToken='',cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null,cloudPollTimer=null,notificationPollTimer=null,notificationsLoading=false,currentNotifications=[];
+let portalAuthToken='',cloudReady=false,cloudApplying=false,cloudSaveTimer=null,cloudSavePending=false,cloudSaveChain=Promise.resolve(),lastCloudUpdatedAt='',cloudLastError=null,cloudPollTimer=null,notificationPollTimer=null,notificationsLoading=false,currentNotifications=[],brichRequestErrors=0,brichLastRequestAt=null;
+function updateSystemHealth(){
+ const el=$('brichSystemHealth');if(!el)return;
+ const online=navigator.onLine;
+ el.innerHTML='<div class="summary-grid"><div class="summary-tile"><span class="small">Internet connection</span><b style="color:'+(online?'#087f5b':'#b42318')+'">'+(online?'Online':'Offline')+'</b></div><div class="summary-tile"><span class="small">Recent request errors</span><b>'+brichRequestErrors+'</b></div><div class="summary-tile"><span class="small">Last server response</span><b style="font-size:13px">'+(brichLastRequestAt?new Date(brichLastRequestAt).toLocaleTimeString():'Not yet')+'</b></div><div class="summary-tile"><span class="small">Shared database</span><b style="font-size:13px">'+(cloudReady?'Connected':'Connecting / unavailable')+'</b></div></div><p class="small">'+(cloudLastError?'Latest sync issue: '+esc(cloudLastError.message):'No current sync error is recorded in this session.')+'</p>';
+}
+window.addEventListener('online',updateSystemHealth);window.addEventListener('offline',updateSystemHealth);
+window.addEventListener('error',()=>{brichRequestErrors++;updateSystemHealth();});
+window.addEventListener('unhandledrejection',()=>{brichRequestErrors++;updateSystemHealth();});
 async function apiRequest(action,payload={},authenticated=true){
  const headers={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};
  if(authenticated&&portalAuthToken)headers.Authorization='Bearer '+portalAuthToken;
- const response=await fetch(PORTAL_API_URL,{method:'POST',headers,body:JSON.stringify({action,...payload})});
- let result={};try{result=await response.json();}catch{}
- if(!response.ok)throw new Error(result.error||('BRICH server request failed ('+response.status+')'));
- return result;
+ try{
+  const response=await fetch(PORTAL_API_URL,{method:'POST',headers,body:JSON.stringify({action,...payload})});
+  let result={};try{result=await response.json();}catch{}
+  if(!response.ok)throw new Error(result.error||('BRICH server request failed ('+response.status+')'));
+  brichLastRequestAt=Date.now();updateSystemHealth();return result;
+ }catch(error){brichRequestErrors++;updateSystemHealth();throw error;}
 }
 async function sendAnonymousMessage(){
  const message=$('anonymousMessageText').value.trim(),category=$('anonymousMessageCategory').value,button=$('sendAnonymousMessage');
  if(message.length<10)return $('anonymousMessageStatus').textContent='Please write at least 10 characters.';
  if(message.length>2000)return $('anonymousMessageStatus').textContent='Your message is too long. Maximum: 2,000 characters.';
  button.disabled=true;$('anonymousMessageStatus').textContent='Sending securely…';
- try{await apiRequest('submit_anonymous_message',{message,category},false);$('anonymousMessageText').value='';$('anonymousMessageStatus').textContent='✓ Your message was sent anonymously to management.';toast('Anonymous message sent');}
- catch(error){$('anonymousMessageStatus').textContent='Could not send your message. Please try again.';}
+ try{
+  await apiRequest('submit_anonymous_message',{message,category},false);
+  $('anonymousMessageText').value='';$('anonymousMessageStatus').textContent='✓ Your message was sent anonymously to management.';
+  toast('Anonymous message sent');
+ }catch(error){$('anonymousMessageStatus').textContent='Could not send your message. Please try again.';}
  finally{button.disabled=false;}
 }
 $('sendAnonymousMessage')?.addEventListener('click',sendAnonymousMessage);
@@ -667,22 +680,9 @@ $('anonymousMessageInbox')?.addEventListener('click',async e=>{
  try{await apiRequest('delete_anonymous_message',{messageId:button.dataset.anonDelete});await loadAnonymousMessages();toast('Message deleted');}
  catch(error){toast('Could not delete message: '+error.message);}
 });
-let auditBaseline=JSON.stringify({staff:db.staff,activators:db.activators,scoring:db.scoring,weekClosures:db.weekClosures,monthClosures:db.monthClosures});
-function captureAuditChanges(){
- try{
-  const current={staff:db.staff,activators:db.activators,scoring:db.scoring,weekClosures:db.weekClosures,monthClosures:db.monthClosures};
-  const next=JSON.stringify(current);if(next===auditBaseline)return;
-  const previous=JSON.parse(auditBaseline||'{}'),areas=[];
-  if(JSON.stringify(previous.staff)!==JSON.stringify(current.staff))areas.push('collector records, targets or reports');
-  if(JSON.stringify(previous.activators)!==JSON.stringify(current.activators))areas.push('activator profiles or entries');
-  if(JSON.stringify(previous.scoring)!==JSON.stringify(current.scoring))areas.push('scoring settings');
-  if(JSON.stringify(previous.weekClosures)!==JSON.stringify(current.weekClosures)||JSON.stringify(previous.monthClosures)!==JSON.stringify(current.monthClosures))areas.push('appraisal archive');
-  if(areas.length){db.auditLog=Array.isArray(db.auditLog)?db.auditLog:[];db.auditLog.unshift({id:'aud_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),at:new Date().toISOString(),actor:active?.name||(role==='admin'?'Administrator':role||'System'),role:role||'system',action:areas.join('; ')});db.auditLog=db.auditLog.slice(0,500);}
-  auditBaseline=next;
- }catch(e){console.warn('Audit capture skipped:',e);}
-}
+
 const persist=()=>{
- captureAuditChanges();
+ 
  localStorage.setItem(KEY,JSON.stringify(db));
  if(cloudReady&&!cloudApplying&&role==='admin'&&portalAuthToken){
   clearTimeout(cloudSaveTimer);
@@ -720,9 +720,9 @@ function queueCloudSave(){
 function startCloudPolling(){
  if(cloudPollTimer)clearInterval(cloudPollTimer);
  if(notificationPollTimer)clearInterval(notificationPollTimer);
- notificationPollTimer=setInterval(()=>{if(!document.hidden)loadNotifications();},45000);
+ notificationPollTimer=setInterval(()=>{if(!document.hidden&&navigator.onLine)loadNotifications();},120000);
  cloudPollTimer=setInterval(async()=>{
-  if(document.hidden||!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
+  if(document.hidden||!navigator.onLine||!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
   try{
    const latest=await apiRequest('load');
    cloudLastError=null;
@@ -733,7 +733,8 @@ function startCloudPolling(){
     loadNotifications();toast('↻ Shared data updated');
    }
   }catch(error){cloudApplying=false;console.error('Secure cloud refresh error:',error);if(!cloudLastError){cloudLastError=error;toast('⚠️ BRICH connection issue. Your latest data may not be synced: '+error.message,7000);}}
- },15000);
+ },60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine&&portalAuthToken){loadNotifications();}});
 }
 async function initializeCloudSync(){
  const loginButton=$('loginBtn');if(loginButton)loginButton.disabled=true;
@@ -755,7 +756,8 @@ async function loadNotifications(){
  finally{notificationsLoading=false;}
 }
 document.addEventListener('click',async e=>{const btn=e.target.closest('[data-read-notice]');if(!btn)return;try{await apiRequest('mark_notification_read',{notificationId:btn.dataset.readNotice});await loadNotifications();}catch(error){toast('Could not update notification: '+error.message);}});
-function renderBrichControlCenter(){
+function renderBrichControlCenter(){refreshBrichBackups();
+ updateSystemHealth();
  const rows=db.staff.map(s=>{const entries=Object.entries(s.reports||{}).sort((a,b)=>b[0].localeCompare(a[0]));const recent=entries.slice(0,3).map(([,r])=>score(s,r));const avg=recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:0;return {s,entries,avg,consistency:entries.length};}).sort((a,b)=>b.avg-a.avg);
  const allReports=db.staff.flatMap(s=>Object.values(s.reports||{}));
  const cash=allReports.reduce((n,r)=>n+Number(r.cashActual||0),0),signups=allReports.reduce((n,r)=>n+Number(r.signupActual||0),0),deliveries=allReports.reduce((n,r)=>n+Number(r.thirdActual||0),0);
@@ -766,7 +768,7 @@ function renderBrichControlCenter(){
 }
 async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)return;try{const r=await apiRequest('list_backups');sel.innerHTML=(r.backups||[]).map(b=>'<option value="'+esc(b.id)+'">'+new Date(b.created_at).toLocaleString()+' · '+esc(b.label)+'</option>').join('')||'<option value="">No backups yet</option>';$('brichBackupMsg').textContent=(r.backups||[]).length+' backup(s) available.';}catch(e){$('brichBackupMsg').textContent='Could not load backups: '+e.message;}}
 $('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
-$('refreshBrichBackups')?.addEventListener('click',refreshBrichBackups);
+
 $('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
 $('publishBrichNotice')?.addEventListener('click',async()=>{const title=$('brichNoticeTitle').value.trim(),message=$('brichNoticeMessage').value.trim(),audience=['admin','collector','activator'].filter(role=>$('brichAudience'+role[0].toUpperCase()+role.slice(1)).checked);if(!title||!message||!audience.length)return $('brichNoticeMsg').textContent='Enter a title, message and select at least one audience.';const b=$('publishBrichNotice');b.disabled=true;try{await apiRequest('create_notification',{title,message,audience});$('brichNoticeTitle').value='';$('brichNoticeMessage').value='';$('brichNoticeMsg').textContent='✓ Notification published to '+audience.join(', ')+'.';toast('🔔 BRICH notification published');}catch(e){$('brichNoticeMsg').textContent='Could not publish: '+e.message;}finally{b.disabled=false;}});
 function refreshScoringUI(){
@@ -792,8 +794,11 @@ function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,la
 const SESSION_KEY='brich-portal-session-v1';
 function showSignedInPortal(){
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  document.body.classList.add('portal-signed-in');
+  const companySignature=document.querySelector('.company-signature');
+  if(companySignature)$('app').insertBefore(companySignature,$('teamNotificationArea'));
   $('anonymousMessageCard').classList.toggle('hidden',role==='admin');
-  $('signedInGreeting').textContent='Welcome, '+active.name+'! 👋';
+ $('signedInGreeting').textContent='Welcome, '+active.name+'! 👋';
   $('signedInMessage').textContent=role==='admin'?'Manage company performance and your team from one place.':role==='collector'?'Your collection and performance workspace is ready. Let’s make today count.':'Your activator workspace is ready. Track your sign-ups and progress here.';
  $('signedInWelcome').classList.remove('role-admin','role-collector','role-activator');
  $('signedInWelcome').classList.add('role-'+role);
@@ -824,7 +829,11 @@ function restorePortalSession(){
  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
  if(notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
  portalAuthToken='';localStorage.removeItem(SESSION_KEY);active=null;role=null;
- $('app').classList.add('hidden');$('login').classList.remove('hidden');resetLoginFlow();
+ $('app').classList.add('hidden');document.body.classList.remove('portal-signed-in');
+  const companySignature=document.querySelector('.company-signature');
+  const brandHeader=document.querySelector('.brand-header');
+  if(companySignature&&brandHeader)brandHeader.insertAdjacentElement('afterend',companySignature);
+  $('login').classList.remove('hidden');resetLoginFlow();
 }
 function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=weekKey;$('cashTarget').value=Math.round(Number(active.cashTarget||0)/4);$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
 function thirdLabels(){}
@@ -834,6 +843,8 @@ async function saveReport(){
  const customerCount=Number($('customerCount').value),keys=['cashActual','signupActual','thirdTarget','thirdActual'],v=Object.fromEntries(keys.map(k=>[k,Number($(k).value)]));
  if(!date||!Number.isInteger(customerCount)||customerCount<=0||keys.some(k=>!Number.isFinite(v[k])||v[k]<0)||v.thirdTarget<=0||v.thirdActual>v.thirdTarget)return $('saveMsg').textContent='Enter valid figures. Successful deliveries cannot exceed total expected deliveries.';
  const report={...v,customerCount,cashTarget:Math.round(Number(active.cashTarget||0)/4),signupTarget:Number(active.signupTarget||10),weekStart:date};
+ const existing=active.reports?.[date];
+ if(existing&&JSON.stringify(existing)!==JSON.stringify(report)&&!confirm('A report already exists for this week. Replace the saved figures with these new figures?'))return;
  const button=$('saveReport'),old=button.textContent;button.disabled=true;button.textContent='Saving securely…';$('saveMsg').textContent='Sending report to the shared database…';
  try{await apiRequest('report',{date,report});active.reports=active.reports||{};active.reports[date]=report;persist();renderCollector();renderCollectorTeam();$('saveMsg').textContent='✓ Report securely saved to the shared database.';toast('✓ Performance report saved');}
  catch(error){$('saveMsg').textContent='Save failed: '+error.message+' Please retry. Your entry has not been confirmed.';}
@@ -929,42 +940,16 @@ function renderExpectationChart(){
   advice.querySelector('.advice-list').innerHTML=items.map(x=>'<div class="advice-item">'+x+'</div>').join('');
  }
 }
-function renderCompanyChart(){
- const box=$('companyChart'); if(!box)return;
- const monthly={};
- db.staff.forEach(s=>Object.entries(s.reports||{}).forEach(([date,r])=>{
-  const m=date.slice(0,7); if(!monthly[m])monthly[m]={cash:0,signups:0,deliveries:0,expected:0};
-  monthly[m].cash+=Number(r.cashActual||0); monthly[m].signups+=Number(r.signupActual||0);
-  monthly[m].deliveries+=Number(r.thirdActual||0); monthly[m].expected+=Number(r.thirdTarget||0);
- }));
- const keys=Object.keys(monthly).sort().slice(-6);
- if(!keys.length){box.innerHTML='<div class="notice">No submitted reports yet. The company trend chart will appear after the first staff reports.</div>';return;}
- const max=Math.max(1,...keys.map(k=>monthly[k].cash));
- const W=640,H=220,left=42,right=12,top=15,bottom=42,plotH=H-top-bottom,plotW=W-left-right;
- const pts=keys.map((k,i)=>({x:left+(keys.length===1?plotW/2:i*plotW/(keys.length-1)),y:top+plotH-(monthly[k].cash/max)*plotH,k}));
- const path=pts.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(' ');
- const labels=pts.map(p=>`<text x="${p.x}" y="${H-15}" text-anchor="middle" font-size="11" fill="#64748b">${p.k}</text>`).join('');
- const dots=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#2563eb"><title>${p.k}: GH₵${monthly[p.k].cash.toLocaleString()}</title></circle>`).join('');
- const grid=[0,.25,.5,.75,1].map(v=>{let y=top+plotH-v*plotH;return `<line x1="${left}" y1="${y}" x2="${W-right}" y2="${y}" stroke="#e8eef7"/><text x="${left-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#748198">${Math.round(max*v/1000)}k</text>`}).join('');
- box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly company collections trend" style="width:100%;height:auto;font-family:system-ui">${grid}<path d="${path}" fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>${dots}${labels}</svg>
- <div class="summary-grid"><div class="summary-tile"><span class="small">Total collections</span><b>GH₵${keys.reduce((n,k)=>n+monthly[k].cash,0).toLocaleString()}</b></div><div class="summary-tile"><span class="small">Total sign-ups</span><b>${keys.reduce((n,k)=>n+monthly[k].signups,0).toLocaleString()}</b></div><div class="summary-tile"><span class="small">Successful deliveries</span><b>${keys.reduce((n,k)=>n+monthly[k].deliveries,0).toLocaleString()}</b></div><div class="summary-tile"><span class="small">Delivery success</span><b>${(()=>{let a=keys.reduce((n,k)=>n+monthly[k].deliveries,0),b=keys.reduce((n,k)=>n+monthly[k].expected,0);return b?Math.round(a/b*100)+'%':'—'})()}</b></div></div>`;
-}
-
 function renderAdmin(){
- $('legacyAdminReports').hidden=true;$('adminHome').hidden=false;
- ['businessPortal','collectorsPortal','activatorsPortal'].forEach(id=>$(id).hidden=true);
+ $('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
+ if(role==='admin')loadAnonymousMessages();
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();
- renderCompanyChart();
- renderExpectationChart();
  renderNewAdminPortal();
  const list=ranking(),reports=db.staff.reduce((n,s)=>n+Object.keys(s.reports).length,0);
  $('staffCount').textContent=db.staff.length;
  $('reportCount').textContent=reports;
  const latestReports=db.staff.map(s=>latest(s)).filter(Boolean);
- $('teamCash').textContent='GH₵'+latestReports.reduce((n,r)=>n+Number(r.cashActual||0),0).toLocaleString();
- $('teamSignups').textContent=latestReports.reduce((n,r)=>n+Number(r.signupActual||0),0).toLocaleString();
- $('teamDelivered').textContent=latestReports.reduce((n,r)=>n+Number(r.thirdActual||0),0).toLocaleString();
- $('teamExpected').textContent=latestReports.reduce((n,r)=>n+Number(r.thirdTarget||0),0).toLocaleString();
  $('rankingCount').textContent=db.staff.length+' collectors';
  const submitted=list.filter(x=>x.r);
  const avg=submitted.length?submitted.reduce((n,x)=>n+x.v,0)/submitted.length:0;
@@ -1088,7 +1073,7 @@ function renderActivator(){
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
- if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}if(role!=='admin'&&isPeriodLocked(date)){ $('activatorSaveMsg').textContent='🔒 This reporting period has been closed by the manager.';return;}
+ if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}if(active.entries?.[date]&&Number(active.entries[date].signups)!==n&&!confirm('An entry already exists for this date. Replace the saved sign-up total?'))return;if(role!=='admin'&&isPeriodLocked(date)){ $('activatorSaveMsg').textContent='🔒 This reporting period has been closed by the manager.';return;}
  const button=$('saveActivatorReport'),old=button.textContent;button.disabled=true;button.textContent='Saving securely…';$('activatorSaveMsg').textContent='Sending entry to the shared database…';
  try{await apiRequest('activator_report',{date,count:n});active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='✓ Entry securely saved. Your rank and percentage are updated.';toast('✓ Activator entry saved');}
  catch(error){$('activatorSaveMsg').textContent='Save failed: '+error.message+' Please retry.';}
@@ -1274,14 +1259,14 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
   if(target?.id==='editStaffChoiceCard'||target?.id==='deleteStaffCard')refreshDeleteStaffSelect();
- if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();loadAnonymousMessages();}
+ if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();}
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
-  $('adminHome').hidden=true;$('legacyAdminReports').hidden=false;target.classList.add('active');
+  $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;target.classList.add('active');
   if(!target.querySelector('.admin-detail-back')){
    const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to admin dashboard';
-   back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;$('adminHome').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
+   back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});
    target.insertBefore(back,target.firstChild);
   }
   target.scrollIntoView({behavior:'smooth',block:'start'});
@@ -1298,15 +1283,15 @@ function weekId(start){return start}
 function isPeriodLocked(date){if(!date)return false;const wk=weekStartKey(date),mo=date.slice(0,7);return !!(db.weekClosures[wk]?.closed||db.monthClosures[mo]?.closed)}
 function weekReports(start){const end=weekEndKey(start);return db.staff.flatMap(staff=>Object.entries(staff.reports||{}).filter(([d])=>d>=start&&d<=end).map(([date,r])=>({staff,date,r})));}
 function sumRows(rows,k){return rows.reduce((n,x)=>n+Number(x.r[k]||0),0)}
-function weekSummary(start){const rows=weekReports(start);return {rows,cash:sumRows(rows,'cashActual'),cashTarget:rows.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0),signups:sumRows(rows,'signupActual'),signupTarget:rows.reduce((n,x)=>n+Number(x.r.signupTarget||x.staff.signupTarget||0),0),delivered:sumRows(rows,'thirdActual'),expected:sumRows(rows,'thirdTarget')};}
+function weekSummary(start){const rows=weekReports(start),end=weekEndKey(start),activators=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d>=start&&d<=end);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};});return {rows,activators,activatorSignups:activators.reduce((n,x)=>n+x.total,0),cash:sumRows(rows,'cashActual'),cashTarget:rows.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0),signups:sumRows(rows,'signupActual'),signupTarget:rows.reduce((n,x)=>n+Number(x.r.signupTarget||x.staff.signupTarget||0),0),delivered:sumRows(rows,'thirdActual'),expected:sumRows(rows,'thirdTarget')};}
 function monthWeeks(month){return [1,8,15,22].map(day=>month+'-'+String(day).padStart(2,'0'));}
 function renderAppraisalArchive(){const month=$('appraisalMonth')?.value||new Date().toISOString().slice(0,7);if($('appraisalMonth')&&!$('appraisalMonth').value)$('appraisalMonth').value=month;const weeks=monthWeeks(month);const list=$('weeklyAppraisalList');if(!list)return;
- list.innerHTML=weeks.length?weeks.map((w,i)=>{const t=weekSummary(w),closed=db.weekClosures[w]?.closed;const label=`Week ${i+1} · ${w} to ${weekEndKey(w)}`;return `<div class="appraisal-week ${closed?'closed':''}"><div class="appraisal-week-head"><div><h3>${closed?'🔒':'📋'} ${label}</h3><div class="small">${t.rows.length} collector weekly entry/entries · ${closed?'Closed and archived':'Open for submissions'}</div></div><button type="button" class="appraisal-action ${closed?'reopen':''}" data-week-action="${w}">${closed?'Reopen week':'Close & save week'}</button></div><div class="appraisal-stats"><div class="appraisal-stat"><small>💰 Collections</small><b>GH₵${t.cash.toLocaleString()}</b></div><div class="appraisal-stat"><small>⚡ Sign-ups</small><b>${t.signups.toLocaleString()}</b></div><div class="appraisal-stat"><small>📦 Deliveries</small><b>${t.delivered}/${t.expected}</b></div></div>${closed?`<div class="small">Archived as <b>${esc(db.weekClosures[w].label||label)}</b> · ${esc(db.weekClosures[w].closedAt||'')}</div>`:''}</div>`}).join(''):'<p class="notice">No weekly entries are recorded for this month yet. Weeks appear here when collectors submit their first report.</p>';
- const closedWeeks=weeks.filter(w=>db.weekClosures[w]?.closed);const monthKey=month;const totals=closedWeeks.map(w=>({w,t:db.weekClosures[w].totals||weekSummary(w)}));const m={cash:0,signups:0,delivered:0,expected:0};totals.forEach(({t})=>{m.cash+=Number(t.cash||0);m.signups+=Number(t.signups||0);m.delivered+=Number(t.delivered||0);m.expected+=Number(t.expected||0)});const isClosed=!!db.monthClosures[monthKey]?.closed;
- $('monthlyAppraisalSummary').innerHTML=`<h3>📈 ${new Date(month+'-15T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})} · Monthly overall</h3><p class="small">Automatically totals ${closedWeeks.length} closed week(s). The monthly appraisal is ready to close after the weekly reviews are complete.</p><div class="appraisal-stats"><div class="appraisal-stat"><small>💰 Monthly collections</small><b>GH₵${m.cash.toLocaleString()}</b></div><div class="appraisal-stat"><small>⚡ Monthly sign-ups</small><b>${m.signups.toLocaleString()}</b></div><div class="appraisal-stat"><small>📦 Monthly deliveries</small><b>${m.delivered}/${m.expected}</b></div></div><div>${db.staff.map(st=>{const v=totals.reduce((a,{w})=>{const snap=db.weekClosures[w]?.collectors?.[st.id]||{};return {cash:a.cash+Number(snap.cash||0),signups:a.signups+Number(snap.signups||0),delivered:a.delivered+Number(snap.delivered||0)}},{cash:0,signups:0,delivered:0});return `<div class="monthly-collector-row"><b>👤 ${esc(st.name)}</b><span>GH₵${v.cash.toLocaleString()} · ${v.signups} sign-ups · ${v.delivered} deliveries</span></div>`}).join('')}</div><p class="small">${isClosed?'🔒 Month closed · '+esc(db.monthClosures[monthKey].closedAt||''):'Only the administrator can close or reopen this month.'}</p><button type="button" class="appraisal-action ${isClosed?'reopen':''}" id="monthCloseAction" ${closedWeeks.length<4&&!isClosed?'disabled title="Close at least four weekly appraisals first"':''}>${isClosed?'Reopen month':'🔐 Close & save monthly appraisal'}</button>`;
+ list.innerHTML=weeks.length?weeks.map((w,i)=>{const t=weekSummary(w),closed=db.weekClosures[w]?.closed;const label=`Week ${i+1} · ${w} to ${weekEndKey(w)}`;return `<div class="appraisal-week ${closed?'closed':''}"><div class="appraisal-week-head"><div><h3>${closed?'🔒':'📋'} ${label}</h3><div class="small">${t.rows.length} collector report(s) · ${t.activators.filter(x=>x.count>0).length}/${db.activators.length} activators reporting · ${closed?'Closed and archived':'Open for submissions'}</div></div><button type="button" class="appraisal-action ${closed?'reopen':''}" data-week-action="${w}">${closed?'Reopen week':'Close & save week'}</button></div><div class="appraisal-stats"><div class="appraisal-stat"><small>💰 Collections</small><b>GH₵${t.cash.toLocaleString()}</b></div><div class="appraisal-stat"><small>⚡ Sign-ups</small><b>${t.signups.toLocaleString()}</b></div><div class="appraisal-stat"><small>📦 Deliveries</small><b>${t.delivered}/${t.expected}</b></div><div class="appraisal-stat"><small>⚡ Activator sign-ups</small><b>${t.activatorSignups.toLocaleString()}</b></div></div><div class="small"><b>Activator breakdown</b>${t.activators.map(x=>`<div class="monthly-collector-row"><span>${esc(x.a.name)}</span><span>${x.total.toLocaleString()} sign-ups</span></div>`).join("")||" · No activators added yet"}</div>${closed?`<div class="small">Archived as <b>${esc(db.weekClosures[w].label||label)}</b> · ${esc(db.weekClosures[w].closedAt||'')}</div>`:''}</div>`}).join(''):'<p class="notice">No weekly entries are recorded for this month yet. Weeks appear here when collectors submit their first report.</p>';
+ const closedWeeks=weeks.filter(w=>db.weekClosures[w]?.closed);const monthKey=month;const totals=closedWeeks.map(w=>({w,t:db.weekClosures[w].totals||weekSummary(w)}));const m={cash:0,signups:0,delivered:0,expected:0,activatorSignups:0};totals.forEach(({t,w})=>{m.cash+=Number(t.cash||0);m.signups+=Number(t.signups||0);m.delivered+=Number(t.delivered||0);m.expected+=Number(t.expected||0);m.activatorSignups+=Number(t.activatorSignups??weekSummary(w).activatorSignups??0)});const isClosed=!!db.monthClosures[monthKey]?.closed;
+ $('monthlyAppraisalSummary').innerHTML=`<h3>📈 ${new Date(month+'-15T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})} · Monthly overall</h3><p class="small">Automatically totals ${closedWeeks.length} closed week(s). The monthly appraisal is ready to close after the weekly reviews are complete.</p><div class="appraisal-stats"><div class="appraisal-stat"><small>💰 Monthly collections</small><b>GH₵${m.cash.toLocaleString()}</b></div><div class="appraisal-stat"><small>⚡ Monthly sign-ups</small><b>${m.signups.toLocaleString()}</b></div><div class="appraisal-stat"><small>📦 Monthly deliveries</small><b>${m.delivered}/${m.expected}</b></div><div class="appraisal-stat"><small>⚡ Activator sign-ups</small><b>${m.activatorSignups.toLocaleString()}</b></div></div><div><h4>Monthly activator totals</h4>${db.activators.map(a=>{const total=weeks.reduce((n,w)=>n+(weekSummary(w).activators.find(x=>x.a.id===a.id)?.total||0),0);return `<div class="monthly-collector-row"><b>${esc(a.name)}</b><span>${total.toLocaleString()} sign-ups</span></div>`}).join("")||"<p class=\"small\">No activators added yet.</p>"}</div><div>${db.staff.map(st=>{const v=totals.reduce((a,{w})=>{const snap=db.weekClosures[w]?.collectors?.[st.id]||{};return {cash:a.cash+Number(snap.cash||0),signups:a.signups+Number(snap.signups||0),delivered:a.delivered+Number(snap.delivered||0)}},{cash:0,signups:0,delivered:0});return `<div class="monthly-collector-row"><b>👤 ${esc(st.name)}</b><span>GH₵${v.cash.toLocaleString()} · ${v.signups} sign-ups · ${v.delivered} deliveries</span></div>`}).join('')}</div><p class="small">${isClosed?'🔒 Month closed · '+esc(db.monthClosures[monthKey].closedAt||''):'Only the administrator can close or reopen this month.'}</p><button type="button" class="appraisal-action ${isClosed?'reopen':''}" id="monthCloseAction" ${closedWeeks.length<4&&!isClosed?'disabled title="Close at least four weekly appraisals first"':''}>${isClosed?'Reopen month':'🔐 Close & save monthly appraisal'}</button>`;
 }
 $('appraisalMonth')?.addEventListener('change',renderAppraisalArchive);
-$('weeklyAppraisalList')?.addEventListener('click',e=>{const b=e.target.closest('[data-week-action]');if(!b)return;const w=b.getAttribute('data-week-action');if(db.weekClosures[w]?.closed){if(!confirm('Reopen this week? Collectors will be able to edit entries again.'))return;delete db.weekClosures[w];}else{if(!confirm('Close and archive this week? Collector changes will be locked until an administrator reopens it.'))return;const t=weekSummary(w),collectors={};db.staff.forEach(st=>{const rows=t.rows.filter(x=>x.staff.id===st.id);collectors[st.id]={cash:sumRows(rows,'cashActual'),signups:sumRows(rows,'signupActual'),delivered:sumRows(rows,'thirdActual'),expected:sumRows(rows,'thirdTarget')}});const label=`Week ${monthWeeks(w.slice(0,7)).indexOf(w)+1} · ${new Date(w+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})}`;db.weekClosures[w]={closed:true,label,closedAt:new Date().toLocaleString(),totals:{cash:t.cash,signups:t.signups,delivered:t.delivered,expected:t.expected},collectors};}persist();renderAppraisalArchive();toast('✓ Appraisal archive updated');});
+$('weeklyAppraisalList')?.addEventListener('click',e=>{const b=e.target.closest('[data-week-action]');if(!b)return;const w=b.getAttribute('data-week-action');if(db.weekClosures[w]?.closed){if(!confirm('Reopen this week? Collectors will be able to edit entries again.'))return;delete db.weekClosures[w];}else{if(!confirm('Close and archive this week? Collector changes will be locked until an administrator reopens it.'))return;const t=weekSummary(w),collectors={};db.staff.forEach(st=>{const rows=t.rows.filter(x=>x.staff.id===st.id);collectors[st.id]={cash:sumRows(rows,'cashActual'),signups:sumRows(rows,'signupActual'),delivered:sumRows(rows,'thirdActual'),expected:sumRows(rows,'thirdTarget')}});const label=`Week ${monthWeeks(w.slice(0,7)).indexOf(w)+1} · ${new Date(w+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})}`;const activators={};t.activators.forEach(x=>{activators[x.a.id]={signups:x.total,entries:x.count};});db.weekClosures[w]={closed:true,label,closedAt:new Date().toLocaleString(),totals:{cash:t.cash,signups:t.signups,delivered:t.delivered,expected:t.expected,activatorSignups:t.activatorSignups},collectors,activators};}persist();renderAppraisalArchive();toast('✓ Appraisal archive updated');});
 $('monthlyAppraisalSummary')?.addEventListener('click',e=>{if(e.target.id!=='monthCloseAction')return;const m=$('appraisalMonth').value;if(db.monthClosures[m]?.closed){if(!confirm('Reopen this month?'))return;delete db.monthClosures[m];}else{const weeks=monthWeeks(m).filter(w=>db.weekClosures[w]?.closed);if(weeks.length<4)return alert('Close at least four weekly appraisals before closing the month.');if(!confirm('Close and archive this month? Only the administrator will be able to reopen it.'))return;db.monthClosures[m]={closed:true,closedAt:new Date().toLocaleString(),weeks};}persist();renderAppraisalArchive();toast('✓ Monthly appraisal updated');});
 
 // Period-aware portal summaries use only saved collector submissions.
@@ -1324,13 +1309,13 @@ function periodTotals(){
  const cash=sum('cashActual'),cashTarget=rows.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0);
  const signups=sum('signupActual'),signupTarget=rows.reduce((n,x)=>n+Number(x.r.signupTarget||x.staff.signupTarget||0),0);
  const delivered=sum('thirdActual'),expected=sum('thirdTarget');
- return {rows,cash,cashTarget,signups,signupTarget,delivered,expected,cashPct:cashTarget?cash/cashTarget*100:0,signupPct:signupTarget?signups/signupTarget*100:0,deliveryPct:expected?delivered/expected*100:0};
+ const activatorSignups=db.activators.reduce((n,a)=>n+Object.entries(a.entries||{}).filter(([date])=>{const d=new Date(date+'T12:00:00');if(selectedPeriod==='monthly')return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth();return date>=currentBlockStart&&date<=currentBlockEnd;}).reduce((m,[,r])=>m+Number(r.signups||0),0),0);return {rows,cash,cashTarget,signups,signupTarget,activatorSignups,delivered,expected,cashPct:cashTarget?cash/cashTarget*100:0,signupPct:signupTarget?signups/signupTarget*100:0,deliveryPct:expected?delivered/expected*100:0};
 }
 function renderNewAdminPortal(){
  const t=periodTotals(),fmt=n=>'GH₵'+Math.round(n).toLocaleString();
- $('homeCash').textContent=fmt(t.cash);$('homeCashTarget').textContent=fmt(t.cashTarget);$('homeSignups').textContent=t.signups.toLocaleString();$('homeDelivery').textContent=t.expected?Math.round(t.deliveryPct)+'%':'—';
+ $('homeCash').textContent=fmt(t.cash);$('homeCashTarget').textContent=fmt(t.cashTarget);$('homeSignups').textContent=(t.signups+t.activatorSignups).toLocaleString();$('homeDelivery').textContent=t.expected?Math.round(t.deliveryPct)+'%':'—';
  $('businessPeriodLabel').textContent=(selectedPeriod==='weekly'?'Weekly':'Monthly')+' results · '+t.rows.length+' submitted report(s)';
- const tiles=[['Collection target',fmt(t.cashTarget)],['Actual collections',fmt(t.cash)],['Collection achievement',Math.round(t.cashPct)+'%'],['Sign-up target',t.signupTarget],['Actual sign-ups',t.signups],['Sign-up achievement',Math.round(t.signupPct)+'%'],['Successful deliveries',t.delivered],['Delivery performance',t.expected?Math.round(t.deliveryPct)+'%':'—']];
+ const tiles=[['Collection target',fmt(t.cashTarget)],['Actual collections',fmt(t.cash)],['Collection achievement',Math.round(t.cashPct)+'%'],['Sign-up target',t.signupTarget],['Collector sign-ups',t.signups],['Activator sign-ups',t.activatorSignups],['Collector sign-up achievement',Math.round(t.signupPct)+'%'],['Successful deliveries',t.delivered],['Delivery performance',t.expected?Math.round(t.deliveryPct)+'%':'—']];
  $('businessPortalMetrics').innerHTML=tiles.map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${b}</b></div>`).join('');
  const bars=[['Collections',t.cash,t.cashTarget],['Sign-ups',t.signups,t.signupTarget],['Deliveries',t.delivered,t.expected]];
  $('businessPortalChart').innerHTML=bars.map(([n,a,b])=>`<div style="margin:13px 0"><div class="row"><b>${n}</b><span class="small">${Math.round(a).toLocaleString()} / ${Math.round(b).toLocaleString()} (${b?Math.round(a/b*100):0}%)</span></div><div class="bar"><span style="width:${b?Math.min(100,a/b*100):0}%;background:#174ea6"></span></div></div>`).join('')+(t.rows.length?'':'<p class="notice">No submitted reports were found for this period.</p>');
@@ -1405,16 +1390,17 @@ function buildBusinessSuggestions(){
  $('aiSuggestionsContent').innerHTML=items.map(([h,b])=>`<div class="ai-result"><b>${esc(h)}</b><div>${esc(b)}</div></div>`).join('')+'<p class="small">These recommendations are calculated from saved company performance data using built-in analysis rules. No external generative-AI service is connected, so this is data-driven automated analysis rather than a live chatbot.</p>';
 }
 function openPortal(name){
- $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal'].forEach(id=>$(id).hidden=true);
+ $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true);
  $(name+'Portal').hidden=false;
  if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
+ if(name==='appraisal')renderAppraisalArchive();
  if(name==='aiBusiness')$('aiSuggestionsPanel').hidden=true;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function returnAdminHome(){
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal'].forEach(id=>$(id).hidden=true);
- $('adminHome').hidden=false;$('legacyAdminReports').hidden=true;window.scrollTo({top:0,behavior:'smooth'});
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true);
+ $('adminHome').hidden=false;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
@@ -1424,78 +1410,9 @@ $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hi
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
-function openOpsView(id){
- $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','earlyOps','fridayOps','historyOps','auditOps'].forEach(x=>{if($(x))$(x).hidden=true;});
- $(id).hidden=false;
- if(id==='earlyOps')renderEarlyWarnings();
- if(id==='fridayOps')renderFridayAppraisal();
- if(id==='historyOps')renderEmployeeHistory();
- if(id==='auditOps')renderAuditTrail();
- window.scrollTo({top:0,behavior:'smooth'});
-}
-function closeOpsView(){['earlyOps','fridayOps','historyOps','auditOps'].forEach(x=>$(x).hidden=true);$('adminHome').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
-document.querySelectorAll('[data-open-ops]').forEach(b=>b.addEventListener('click',()=>openOpsView(({early:'earlyOps',friday:'fridayOps',history:'historyOps',audit:'auditOps'})[b.dataset.openOps])));
-document.querySelectorAll('[data-ops-back]').forEach(b=>b.addEventListener('click',closeOpsView));
-function currentWeekKey(){return weekStartKey(today());}
-function renderEarlyWarnings(){
- const wk=currentWeekKey(),warnings=[],staffReporting=[];
- db.staff.forEach(s=>{
-  const r=s.reports?.[wk];
-  if(!r){warnings.push({name:s.name,kind:'Missed weekly report',detail:'No report has been submitted for the current week.'});return;}
-  const cp=Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4))?Number(r.cashActual||0)/Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4))*100:0;
-  const sp=Number(r.signupTarget||s.signupTarget||10)?Number(r.signupActual||0)/Number(r.signupTarget||s.signupTarget||10)*100:0;
-  if(cp<75)warnings.push({name:s.name,kind:'Collections behind target',detail:'At '+Math.round(cp)+'% of weekly collection target.'});
-  if(sp<75)warnings.push({name:s.name,kind:'Sign-ups behind target',detail:'At '+Math.round(sp)+'% of sign-up target.'});
-  staffReporting.push(s.id);
- });
- const month=today().slice(0,7),activatorWeekStart=wk;
- db.activators.forEach(a=>{
-  const rows=Object.entries(a.entries||{}).filter(([d])=>d>=month+'-01'&&d<=today());
-  if(!rows.length)warnings.push({name:a.name,kind:'No activator entries this month',detail:'No dated sign-up entry has been submitted this month.'});
-  else{const total=rows.reduce((n,[,v])=>n+Number(v.signups||0),0);const elapsed=Math.max(1,new Date().getDate());const expected=70*elapsed/30;if(total<expected*.65)warnings.push({name:a.name,kind:'Activator sign-ups behind pace',detail:total+' sign-ups recorded so far this month.'});}
- });
- const missed=db.staff.filter(s=>!s.reports?.[wk]).length;
- $('earlyWarningContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Collectors not reporting</span><b>'+missed+' / '+db.staff.length+'</b></div><div class="ops-kpi"><span class="small">Warnings raised</span><b>'+warnings.length+'</b></div></div><div class="ops-list">'+(warnings.length?warnings.map(w=>'<div class="ops-item warn"><strong>⚠️ '+esc(w.name)+' · '+esc(w.kind)+'</strong><div class="small">'+esc(w.detail)+'</div></div>').join(''):'<div class="ops-item good"><strong>✓ No current warning flags</strong><div class="small">All staff with available targets are currently on track based on submitted data.</div></div>')+'</div>';
- $('sendWarningNotices').disabled=!warnings.length;
-}
-$('sendWarningNotices')?.addEventListener('click',async()=>{
- const wk=currentWeekKey(),items=[];
- db.staff.forEach(s=>{const r=s.reports?.[wk];if(!r)items.push(s.name+': missing weekly report');else{const target=Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4));if(target&&Number(r.cashActual||0)/target<.75)items.push(s.name+': collections below 75%');if(Number(r.signupTarget||s.signupTarget||10)&&Number(r.signupActual||0)/Number(r.signupTarget||s.signupTarget||10)<.75)items.push(s.name+': sign-ups below 75%');}});
- db.activators.forEach(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.startsWith(today().slice(0,7)));const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);if(!entries.length)items.push(a.name+': no entries this month');else if(total<70*new Date().getDate()/30*.65)items.push(a.name+': sign-ups behind monthly pace');});
- const message=items.slice(0,18).join('; ');try{await apiRequest('create_notification',{title:'BRICH early-warning summary',message:message||'No warnings.',audience:['admin']});$('warningNoticeStatus').textContent='✓ Warning summary sent to administrators.';toast('Admin warning notification sent');}catch(e){$('warningNoticeStatus').textContent='Could not send: '+e.message;}
-});
-function renderFridayAppraisal(){
- const wk=currentWeekKey(),t=weekSummary(wk),rank=db.staff.map(s=>{const r=s.reports?.[wk];return {s,r,v:r?score(s,r):0};}).filter(x=>x.r).sort((a,b)=>b.v-a.v);
- const activatorTotals=db.activators.map(a=>({name:a.name,total:Object.entries(a.entries||{}).filter(([d])=>d>=wk&&d<=weekEndKey(wk)).reduce((n,[,r])=>n+Number(r.signups||0),0)})).sort((a,b)=>b.total-a.total);
- const improved=db.staff.map(s=>{const dates=Object.keys(s.reports||{}).sort();const current=s.reports?.[wk];if(!current||dates.length<2)return null;const prior=s.reports[dates.filter(d=>d!==wk).at(-1)];return {name:s.name,delta:score(s,current)-score(s,prior)};}).filter(Boolean).sort((a,b)=>b.delta-a.delta);
- const money=n=>'GH₵'+Number(n||0).toLocaleString();
- const closed=!!db.weekClosures[wk]?.closed,published=!!db.weekClosures[wk]?.published;
- $('fridayPeriodLabel').textContent='Week '+wk+' to '+weekEndKey(wk)+' · '+t.rows.length+'/'+db.staff.length+' collector reports and '+activatorTotals.filter(x=>x.total>0).length+'/'+db.activators.length+' reporting activator(s)';
- const closeBtn=$('closeAndViewWeeklyEntries');if(closeBtn){closeBtn.disabled=published;closeBtn.textContent=published?'✓ Results Published':closed?'📣 Publish Closed Entries & View All':'🔒 Close Entries & View All Entries';}
- $('weeklyCloseStatus').textContent=published?'This week is closed. The final results have been published to the whole team.':closed?'Entries are locked. The manager can review all submitted entries below.':'Waiting for manager closure. Incomplete submissions will be clearly marked.';
- $('fridayAppraisalContent').innerHTML=(closed?'<div class="notice">🔒 Entries are closed. These are the saved entries available for the final review.</div>':'<div class="notice">Live submissions are provisional. No winner is final until the manager closes entries.</div>')+'<div class="ops-kpis"><div class="ops-kpi"><span class="small">Collections</span><b>'+money(t.cash)+'</b></div><div class="ops-kpi"><span class="small">Sign-ups</span><b>'+t.signups.toLocaleString()+'</b></div><div class="ops-kpi"><span class="small">Deliveries</span><b>'+t.delivered+'/'+t.expected+'</b></div><div class="ops-kpi"><span class="small">Reports received</span><b>'+t.rows.length+'/'+db.staff.length+'</b></div></div><div class="ops-item"><strong>🥇 Top collector</strong><div class="small">'+(rank[0]?esc(rank[0].s.name)+' · '+rank[0].v.toFixed(1)+'%':'No collector reports yet')+'</div></div><div class="ops-item"><strong>📈 Most improved</strong><div class="small">'+(improved[0]?esc(improved[0].name)+' · '+(improved[0].delta>=0?'+':'')+improved[0].delta.toFixed(1)+' points versus their previous report':'Not enough prior reports to compare')+'</div></div><div class="ops-item"><strong>⚡ Leading activator</strong><div class="small">'+(activatorTotals[0]&&activatorTotals[0].total?esc(activatorTotals[0].name)+' · '+activatorTotals[0].total+' sign-ups':'No activator sign-ups entered this week')+'</div></div><div class="ops-item"><strong>🤝 Needs support</strong><div class="small">'+(rank.filter(x=>x.v<70).map(x=>esc(x.s.name)+' ('+x.v.toFixed(1)+'%)').join(', ')||'No reported collector below 70%, or no reports available')+'</div></div>';
-}
-async function closeAndPublishWeeklyResults(){
- if(role!=='admin')return;
- const wk=currentWeekKey();if(db.weekClosures[wk]?.published){toast('This week has already been published');return;}
- const missingCollectors=db.staff.filter(s=>!s.reports?.[wk]).map(s=>s.name);
- const missingActivators=db.activators.filter(a=>!Object.keys(a.entries||{}).some(d=>d>=wk&&d<=weekEndKey(wk))).map(a=>a.name);
- const missing=missingCollectors.length+missingActivators.length;
- const warning=missing?'\\n\\nStill missing ('+missing+'): '+[...missingCollectors,...missingActivators].join(', ')+'. These will be marked as not submitted.':'';
- if(!confirm('Close all entries for '+wk+' and publish the final results to every employee?'+warning+'\\n\\nThis locks submissions until an administrator reopens the week.'))return;
- const t=weekSummary(wk),rank=db.staff.map(s=>({name:s.name,score:s.reports?.[wk]?score(s,s.reports[wk]):0,submitted:!!s.reports?.[wk]})).filter(x=>x.submitted).sort((a,b)=>b.score-a.score);
- const improved=db.staff.map(s=>{const dates=Object.keys(s.reports||{}).filter(d=>d<wk).sort();const prev=dates.length?s.reports[dates[dates.length-1]]:null,cur=s.reports?.[wk];return cur&&prev?{name:s.name,delta:score(s,cur)-score(s,prev)}:null;}).filter(Boolean).sort((a,b)=>b.delta-a.delta);
- const activatorRank=db.activators.map(a=>({name:a.name,signups:Object.entries(a.entries||{}).filter(([d])=>d>=wk&&d<=weekEndKey(wk)).reduce((n,[,v])=>n+Number(v.signups||0),0)})).filter(x=>x.signups>0).sort((a,b)=>b.signups-a.signups);
- const collectors={};db.staff.forEach(st=>{const r=st.reports?.[wk];collectors[st.id]={cash:Number(r?.cashActual||0),signups:Number(r?.signupActual||0),delivered:Number(r?.thirdActual||0),expected:Number(r?.thirdTarget||0)};});
- const results={collector:rank[0]||null,improved:improved[0]||null,activator:activatorRank[0]||null,collectorRanking:rank,activatorRanking:activatorRank,missingCollectors,missingActivators,publishedAt:new Date().toISOString()};
- const label='Week '+wk+' to '+weekEndKey(wk);
- db.weekClosures[wk]={...(db.weekClosures[wk]||{}),closed:true,published:true,label,closedAt:db.weekClosures[wk]?.closedAt||new Date().toLocaleString(),totals:{cash:t.cash,signups:t.signups,delivered:t.delivered,expected:t.expected},collectors,results};
- persist();renderFridayAppraisal();
- try{await apiRequest('create_notification',{title:'BRICH weekly results published',message:'The manager has closed all entries and published the final weekly performance results. Open BRICH to view the team rankings and appraisal.',audience:['admin','collector','activator']});toast('Weekly results published and team notification sent');}
- catch(e){toast('Results saved, but notification could not be sent: '+e.message,5000);}
-}
-$('closeAndViewWeeklyEntries')?.addEventListener('click',closeAndPublishWeeklyResults);
+function openOpsView(id){$('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','historyOps'].forEach(x=>{if($(x))$(x).hidden=true;});$(id).hidden=false;renderEmployeeHistory();window.scrollTo({top:0,behavior:'smooth'});}
+function closeOpsView(){$('historyOps').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-open-ops="history"]').forEach(b=>b.addEventListener('click',()=>openOpsView('historyOps')));document.querySelectorAll('[data-ops-back]').forEach(b=>b.addEventListener('click',closeOpsView));
 function renderEmployeeHistory(){
  const sel=$('historyPerson'),old=sel.value;sel.innerHTML='<optgroup label="Collectors">'+db.staff.map(s=>'<option value="c:'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup><optgroup label="Activators">'+db.activators.map(a=>'<option value="a:'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</optgroup>';if([...sel.options].some(o=>o.value===old))sel.value=old;else if(sel.options.length)sel.selectedIndex=0;showSelectedHistory();
 }
@@ -1506,10 +1423,21 @@ function showSelectedHistory(){
  else{const rows=Object.entries(person.entries||{}).sort((a,b)=>b[0].localeCompare(a[0]));const total=rows.reduce((n,[,r])=>n+Number(r.signups||0),0);$('historyContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Entries recorded</span><b>'+rows.length+'</b></div><div class="ops-kpi"><span class="small">Total sign-ups</span><b>'+total.toLocaleString()+'</b></div></div><div class="ops-list">'+(rows.map(([d,r])=>'<div class="ops-item"><strong>'+esc(d)+'</strong><div class="small">'+Number(r.signups||0)+' sign-ups</div></div>').join('')||'<div class="ops-item">No history available yet.</div>')+'</div>';}
 }
 $('historyPerson')?.addEventListener('change',showSelectedHistory);
-function renderAuditTrail(){
- const rows=Array.isArray(db.auditLog)?db.auditLog:[];
- $('auditTrailContent').innerHTML=rows.length?'<div style="overflow-x:auto"><table class="ops-table"><thead><tr><th>Time</th><th>Person</th><th>Action recorded</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(new Date(x.at).toLocaleString())+'</td><td>'+esc(x.actor)+'<div class="small">'+esc(x.role)+'</div></td><td>'+esc(x.action)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="ops-item">No changes have been recorded since the audit trail was introduced.</div>';
+function brichReportRows(){
+ const rows=[['Record type','Employee','Date','Collections (GH₵)','Sign-ups','Successful deliveries','Expected deliveries','Performance score']];
+ db.staff.forEach(s=>Object.entries(s.reports||{}).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([date,r])=>rows.push(['Collector',s.name,date,Number(r.cashActual||0),Number(r.signupActual||0),Number(r.thirdActual||0),Number(r.thirdTarget||0),Number(score(s,r).toFixed(1))])));
+ db.activators.forEach(a=>Object.entries(a.entries||{}).sort((x,y)=>x[0].localeCompare(y[0])).forEach(([date,r])=>rows.push(['Activator',a.name,date,'',Number(r.signups||0),'','',''])));
+ return rows;
 }
+function csvCell(value){const s=String(value??'');return '"'+s.replace(/"/g,'""')+'"';}
+function exportBrichCsv(){
+ const rows=brichReportRows(),csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='BRICH-performance-report-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('brichExportMsg').textContent='✓ CSV report generated. Open it in Excel or Google Sheets.';
+}
+$('exportBrichCsv')?.addEventListener('click',exportBrichCsv);
+
 async function runSmartNotifications(){
  if(role!=='admin'||!portalAuthToken||!cloudReady)return;
  db.smartAlertState=db.smartAlertState||{};
@@ -1554,17 +1482,6 @@ initializeCloudSync();
   alert(isIOS?'To install BRICH: tap Share in Safari, then choose “Add to Home Screen”.':'To install BRICH: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
  });
 })();
-
- // Keep collector highlights inside the independently opened overall collector portal.
- // Their existing IDs are preserved so the current ranking renderer continues to work.
- (() => {
-  const destination=$('collectorPerformanceHighlights');
-  ['podium','lowestPerformer'].forEach(id=>{
-   const node=$(id);
-   const card=node?.closest('.card');
-   if(destination&&card&&!destination.contains(card))destination.appendChild(card);
-  });
- })();
 </script>
 </body>
 </html>
