@@ -1152,18 +1152,25 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  const later=document.getElementById('brichUpdateLater');
  let updateNoticeShown=false;
  let hadController=!!navigator.serviceWorker.controller;
+ let refreshing=false;
+ let activeRegistration=null;
  const showUpdate=()=>{
   if(updateNoticeShown||!notice)return;
   updateNoticeShown=true;
   notice.style.display='block';
  };
  refresh?.addEventListener('click',()=>{
-  refresh.disabled=true;refresh.textContent='Refreshing…';
-  window.location.reload();
+  refresh.disabled=true;refresh.textContent='Updating…';
+  const waiting=activeRegistration?.waiting;
+  if(waiting)waiting.postMessage({type:'SKIP_WAITING'});
+  else if(activeRegistration)activeRegistration.update().then(()=>{
+   if(activeRegistration.waiting)activeRegistration.waiting.postMessage({type:'SKIP_WAITING'});
+   else {refresh.disabled=false;refresh.textContent='Try again';}
+  }).catch(()=>{refresh.disabled=false;refresh.textContent='Try again';});
  });
  later?.addEventListener('click',()=>{if(notice)notice.style.display='none';});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-  if(hadController)showUpdate();
+  if(hadController&&!refreshing){refreshing=true;window.location.reload();}
   hadController=true;
  });
  const checkForUpdate=reg=>{
@@ -1171,7 +1178,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
   if(reg.waiting&&navigator.serviceWorker.controller)showUpdate();
   reg.update().catch(()=>{});
  };
- navigator.serviceWorker.register('./sw.js').then(reg=>{
+ navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
+  activeRegistration=reg;
   checkForUpdate(reg);
   reg.addEventListener('updatefound',()=>{
    const installing=reg.installing;
