@@ -592,6 +592,36 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 .public-anonymous-message{border:1px solid #f1d5e0;background:linear-gradient(145deg,#fff7fa,#fff);box-shadow:0 10px 26px #9f42600d}
 #legacyAdminReports:not([hidden]){display:block;position:relative;isolation:isolate;width:100%;min-height:55vh;background:#fff;border:1px solid #e5eaf2;border-radius:18px;padding:12px;z-index:1}
 #legacyAdminReports .admin-management-card.active{position:relative;display:block;width:100%;max-width:100%;margin:0 auto 14px}
+
+/* Premium, gentle pink-and-white treatment limited to the two overall team pages and admin summary tiles. */
+#collectorsPortal,#activatorsPortal{
+ background:linear-gradient(145deg,#fff0f5 0%,#fff8fb 54%,#fff 100%);
+ border:1px solid #f2d8e3;border-radius:24px;
+ box-shadow:0 16px 42px rgba(117,54,78,.08),inset 0 1px 0 #fff;
+ padding:clamp(14px,2.2vw,26px);
+}
+#collectorsPortal .summary-tile,#activatorsPortal .summary-tile{
+ background:linear-gradient(145deg,#fff 0%,#fff8fb 100%);
+ border:1px solid #f2dce5;border-radius:16px;
+ box-shadow:0 7px 20px rgba(126,58,84,.07);
+}
+#collectorsPortal .summary-tile b,#activatorsPortal .summary-tile b{color:#ad4c72}
+#activatorsPortal .card{background:#fff;border:1px solid #f2dce5;box-shadow:0 8px 22px rgba(126,58,84,.07);border-radius:17px}
+#activatorsPortal .rank-item{background:#fff;border:1px solid #f1dce5;border-radius:14px;box-shadow:0 4px 14px rgba(126,58,84,.06)}
+#activatorsPortal .rank-progress{background:#f8e5ed}
+#activatorsPortal .rank-progress span{background:linear-gradient(90deg,#f3a8c1,#d96f98)!important}
+#activatorsPortal .pill{background:#fde8ef;color:#9f4565}
+#adminLegacyDashboard .stat-card{
+ background:linear-gradient(145deg,#fff 0%,#fff5f8 100%);
+ border:1px solid #f1dce5;border-radius:17px;
+ box-shadow:0 8px 22px rgba(126,58,84,.07);
+}
+#adminLegacyDashboard .stat-label{color:#8b5369}
+#adminLegacyDashboard .stat-value{color:#ad4c72}
+#legacyAdminReports:not([hidden]){background:linear-gradient(145deg,#fff8fb,#fff);border-color:#f1dce5;box-shadow:0 12px 30px rgba(126,58,84,.06)}
+#brichControlCenterCard>.card{border:1px solid #e8edf5;border-radius:15px;box-shadow:0 5px 18px rgba(24,48,80,.05)}
+@media(max-width:560px){#collectorsPortal,#activatorsPortal{padding:13px;border-radius:18px}}
+
 </style>
 
 <style>
@@ -1593,6 +1623,9 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 
 // Move admin feature pages outside the legacy dashboard container so they remain visible when that dashboard is hidden.
  const adminFeaturePages=$('legacyAdminReports');if(adminFeaturePages&&$('adminPanel'))$('adminPanel').appendChild(adminFeaturePages);
+ // Reattach the existing monitoring, export and notification tools to their intended Control Center page.
+ const controlCenter=$('brichControlCenterCard');
+ ['brichSystemHealth','exportBrichCsv','brichNoticeTitle'].forEach(id=>{const node=$(id),card=node?.closest('.card');if(controlCenter&&card)controlCenter.appendChild(card);});
  const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
 // Keep scoring controls accessible from the admin menu, outside the hidden legacy dashboard.
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
