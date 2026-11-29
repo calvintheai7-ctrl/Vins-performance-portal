@@ -765,7 +765,7 @@ async function login(){
   portalAuthToken=result.token;role=result.user.role;cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
   active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
-  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();
+  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
  }catch(error){portalAuthToken='';$('loginError').textContent=error.message||'Unable to sign in.';}
  finally{button.disabled=false;button.innerHTML=old;}
 }
@@ -1428,6 +1428,29 @@ function renderAuditTrail(){
  const rows=Array.isArray(db.auditLog)?db.auditLog:[];
  $('auditTrailContent').innerHTML=rows.length?'<div style="overflow-x:auto"><table class="ops-table"><thead><tr><th>Time</th><th>Person</th><th>Action recorded</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(new Date(x.at).toLocaleString())+'</td><td>'+esc(x.actor)+'<div class="small">'+esc(x.role)+'</div></td><td>'+esc(x.action)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="ops-item">No changes have been recorded since the audit trail was introduced.</div>';
 }
+async function runSmartNotifications(){
+ if(role!=='admin'||!portalAuthToken||!cloudReady)return;
+ db.smartAlertState=db.smartAlertState||{};
+ const wk=currentWeekKey(),month=today().slice(0,7),alerts=[];
+ db.staff.forEach(s=>{
+  const r=s.reports?.[wk];if(!r)return;
+  const cashTarget=Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4)),signupTarget=Number(r.signupTarget||s.signupTarget||10);
+  if(cashTarget>0&&Number(r.cashActual||0)>=cashTarget)alerts.push({key:'cash:'+wk+':'+s.id,title:'Collection target achieved',message:s.name+' has met or exceeded the weekly collection target.',audience:['admin']});
+  if(signupTarget>0&&Number(r.signupActual||0)>=signupTarget)alerts.push({key:'signup:'+wk+':'+s.id,title:'Sign-up target achieved',message:s.name+' has met or exceeded the weekly sign-up target.',audience:['admin']});
+ });
+ db.activators.forEach(a=>{
+  const total=Object.entries(a.entries||{}).filter(([d])=>d.startsWith(month)).reduce((n,[,r])=>n+Number(r.signups||0),0);
+  if(total>=70)alerts.push({key:'activator70:'+month+':'+a.id,title:'Activator benchmark achieved',message:a.name+' has reached 70 sign-ups this month.',audience:['admin']});
+ });
+ const day=new Date().getDay(),hour=new Date().getHours();
+ if((day===5&&hour>=15)||day===6||day===0){
+  db.staff.filter(s=>!s.reports?.[wk]).forEach(s=>alerts.push({key:'missing:'+wk+':'+s.id,title:'Weekly report missing',message:s.name+' has not submitted a report for the current week.',audience:['admin']}));
+ }
+ let changed=false;
+ for(const a of alerts){if(db.smartAlertState[a.key])continue;try{await apiRequest('create_notification',{title:a.title,message:a.message,audience:a.audience});db.smartAlertState[a.key]=new Date().toISOString();changed=true;}catch(e){console.warn('Smart notification not sent:',e.message);}}
+ if(changed)persist();
+}
+setInterval(()=>{if(role==='admin')runSmartNotifications();},300000);
 initializeCloudSync();
 </script>
 
