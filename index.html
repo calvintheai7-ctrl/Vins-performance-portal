@@ -1249,7 +1249,7 @@ $('editStaffChoiceCard')?.addEventListener('click',e=>{
  if(action==='history'){openOpsView('historyOps');return;}
  const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard','directory':'staffDirectoryCard','targets':'editCollectorCard','delete':'deleteStaffCard'};
  const target=$(targets[action]);if(!target)return;
- if(action==='directory')renderStaffDirectory();if(action==='delete')refreshDeleteStaffSelect();
+ if(action==='directory'){refreshActivatorAdmin();$('directoryCollectors').classList.remove('hidden');$('directoryActivators').classList.add('hidden');$('showCollectorsTab').className='primary';$('showActivatorsTab').className='secondary';}if(action==='delete')refreshDeleteStaffSelect();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));target.classList.add('active');
  let back=target.querySelector('.staff-subpage-back');
  if(!back){back=document.createElement('button');back.type='button';back.className='staff-subpage-back secondary full';back.textContent='← Back to staff menu';back.addEventListener('click',()=>{target.classList.remove('active');$('editStaffChoiceCard').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
