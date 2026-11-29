@@ -1349,7 +1349,7 @@ function reportBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
  if(selectedPeriod==='monthly'){
   const monthKey=dateKeyLocal(new Date()).slice(0,7);
-  return weekEndKey(date).slice(0,7)===monthKey;
+  return weekEndKey(weekStartKey(date)).slice(0,7)===monthKey;
  }
  return date>=start&&date<=end;
 }
@@ -1388,8 +1388,9 @@ function renderNewAdminPortal(){
   const target=a.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0);
   return {staff,avg:a.length?a.reduce((n,x)=>n+x.v,0)/a.length:0,reports:a.length,cash:sum('cashActual'),target,signups:sum('signupActual'),delivered:sum('thirdActual'),expected:sum('thirdTarget')};
  }).sort((a,b)=>b.avg-a.avg||a.staff.name.localeCompare(b.staff.name));
- const avg=people.length?people.reduce((n,x)=>n+x.avg,0)/people.length:0;
- $('collectorPortalMetrics').innerHTML=[['Collectors reporting',people.length+' / '+db.staff.length],['Average performance',people.length?avg.toFixed(1)+'%':'—'],['Best performer',people[0]?.staff.name||'—'],['Lowest performer',people.at(-1)?.staff.name||'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
+ const reportingPeople=people.filter(x=>x.reports>0);
+ const avg=reportingPeople.length?reportingPeople.reduce((n,x)=>n+x.avg,0)/reportingPeople.length:0;
+ $('collectorPortalMetrics').innerHTML=[['Collectors reporting',reportingPeople.length+' / '+db.staff.length],['Average performance',reportingPeople.length?avg.toFixed(1)+'%':'—'],['Best performer',reportingPeople[0]?.staff.name||'—'],['Lowest performer',people[people.length-1]?.staff.name||'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
  $('collectorPodium').innerHTML=people.length?people.slice(0,3).map((x,i)=>`<div class="podium-card ${['first','second','third'][i]}"><div class="activator-rank-medal">${['🥇','🥈','🥉'][i]}</div><b>${esc(x.staff.name)}</b><div class="podium-score">${x.avg.toFixed(1)}%</div><small>Collections performance</small></div>`).join(''):' ';
  $('collectorPortalRows').innerHTML=people.length?people.map((x,i)=>`<div class="rank-item"><div class="rank-number">${i+1}</div><div><div class="rank-name">${esc(x.staff.name)}</div><div class="rank-meta">${x.reports} report(s) · Collections ${fmt(x.cash)} / ${fmt(x.target)} · ${x.signups} sign-ups · Deliveries ${x.delivered}/${x.expected}</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%;background:#0e9185"></span></div></div><div class="rank-score">${x.avg.toFixed(1)}%</div></div>`).join(''):'<p class="notice">No collector reports are available for this period.</p>';
 
