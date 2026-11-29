@@ -160,8 +160,10 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 .portal-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:12px 0}
 .portal-card{border:0;border-radius:20px;padding:19px;color:#fff;text-align:left;width:100%;min-height:180px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 12px 28px #0f172a18}
 .portal-card.business{background:linear-gradient(135deg,#0b1e3b,#17477f 70%,#b58a35);min-height:220px}
-.portal-card.collectors{background:linear-gradient(135deg,#075b58,#0e9185)}
-.portal-card.activators{background:linear-gradient(135deg,#39206d,#7546b7)}
+.portal-card.collectors{background:linear-gradient(135deg,#fffafd 0%,#f8dce7 100%);color:#21151b;border:1px solid #efc6d7}
+.portal-card.collectors p,.portal-card.collectors .portal-link{color:#35232b}
+.portal-card.activators{background:linear-gradient(135deg,#fffdf2 0%,#f5edc9 100%);color:#211d12;border:1px solid #e9dfad}
+.portal-card.activators p,.portal-card.activators .portal-link{color:#302b1d}
 .portal-card .portal-icon{font-size:27px}.portal-card h3{font-size:17px;margin:9px 0 5px}.portal-card p{font-size:12px;line-height:1.5;color:#e8efff;margin:0}.portal-link{font-size:12px;font-weight:850;margin-top:13px;color:#fff}
 .portal-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
 .portal-metric{background:#ffffff17;border:1px solid #ffffff2b;border-radius:12px;padding:10px}.portal-metric small{display:block;color:#dbeafe;font-size:10px}.portal-metric b{display:block;font-size:19px;margin-top:3px}
@@ -803,9 +805,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </section>
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
- <p class="admin-subtitle">Rankings and results from submitted collector reports for the selected period.</p>
+ <p class="admin-subtitle">A summary of collector results for the selected reporting period.</p>
  <div class="summary-grid" id="collectorPortalMetrics"></div>
- <div class="card"><div class="section-head"><h2>🏆 Collector rankings</h2><span class="pill">Live · Selected period</span></div><div class="podium" id="collectorPodium"></div><div id="collectorPortalRows" class="rank-list"></div></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>ACTIVATOR RANKINGS</h2>
@@ -1756,8 +1757,7 @@ function renderNewAdminPortal(){
  const reportingPeople=people.filter(x=>x.reports>0);
  const avg=reportingPeople.length?reportingPeople.reduce((n,x)=>n+x.avg,0)/reportingPeople.length:0;
  $('collectorPortalMetrics').innerHTML=[['Total collectors',db.staff.length],['Collectors reporting',reportingPeople.length+' / '+db.staff.length],['Average collector performance',reportingPeople.length?avg.toFixed(1)+'%':'—'],['Best performer',reportingPeople[0]?.staff.name||'—'],['Lowest performer',reportingPeople.length?reportingPeople[reportingPeople.length-1].staff.name:'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
- $('collectorPodium').innerHTML=people.length?people.slice(0,3).map((x,i)=>`<div class="podium-card ${['first','second','third'][i]}"><div class="activator-rank-medal">${['🥇','🥈','🥉'][i]}</div><b>${esc(x.staff.name)}</b><div class="podium-score">${x.avg.toFixed(1)}%</div><small>Collections performance</small></div>`).join(''):' ';
- $('collectorPortalRows').innerHTML=people.length?people.map((x,i)=>`<div class="rank-item"><div class="rank-number">${['🥇','🥈','🥉'][i]||'🏅'}<small style="display:block;font-size:10px">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</small></div><div><div class="rank-name">${esc(x.staff.name)}</div><div class="rank-meta">${x.reports} report(s) · Collections ${fmt(x.cash)} / ${fmt(x.target)} · ${x.signups} sign-ups · Deliveries ${x.delivered}/${x.expected}</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%;background:#0e9185"></span></div></div><div class="rank-score">${x.avg.toFixed(1)}%</div></div>`).join(''):'<p class="notice">No collector reports are available for this period.</p>';
+
 
  const actRows=db.activators.map(a=>{
   const vals=Object.entries(a.entries||{}).filter(([d])=>activatorEntryBelongsToSelectedPeriod(d));
