@@ -392,6 +392,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button data-admin-view="editStaffChoiceCard">✏️ Edit staff<span>Choose collector or activator before making changes</span></button>
  <button data-admin-view="deleteStaffCard">🗑️ Delete staff account<span>Choose a collector or activator account to remove</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
+ <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
 </div>
 <div class="admin-hero">
  <div class="eyebrow">Brich · Administrator workspace</div>
@@ -464,6 +465,26 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <label>Activator name</label><input id="editActivatorName" placeholder="Activator name">
  <label>New PIN (leave blank to keep current PIN)</label><input id="editActivatorPin" type="password" inputmode="numeric" placeholder="Optional new PIN">
  <button class="primary full" id="saveActivatorProfile">Save activator details</button><p class="small" id="editActivatorMsg"></p>
+</div>
+<div class="card admin-management-card" id="brichControlCenterCard">
+ <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Admin only</span></div>
+ <p class="admin-subtitle">Advanced controls are kept here so the main dashboards remain clean.</p>
+ <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
+  <h3>🗄️ Database protection & recovery</h3><p class="small">Create secure snapshots before major changes. Automatic snapshots are also created periodically.</p>
+  <button class="primary full" id="createBrichBackup">Create backup now</button><label for="brichBackupSelect">Available backups</label><select id="brichBackupSelect"></select>
+  <button class="secondary full" id="refreshBrichBackups">Refresh backup list</button><button class="secondary full" id="restoreBrichBackup" style="border-color:#d97706;color:#92400e">Restore selected backup</button><p class="small" id="brichBackupMsg" role="status"></p>
+ </div>
+ <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
+  <h3>📊 Executive performance & forecasting</h3><p class="small">Forecasts are estimates based on recent submitted reports, not guaranteed results.</p>
+  <div id="brichExecutiveMetrics"></div><div id="brichForecastRankings"></div>
+ </div>
+ <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
+  <h3>🔔 Smart team notifications</h3><p class="small">Send important announcements to everyone or choose specific work groups.</p>
+  <label for="brichNoticeTitle">Notification title</label><input id="brichNoticeTitle" maxlength="90" placeholder="e.g. New weekly target">
+  <label for="brichNoticeMessage">Message</label><textarea id="brichNoticeMessage" rows="3" maxlength="700" placeholder="Write a clear update for your team"></textarea>
+  <div class="grid"><label><input type="checkbox" id="brichAudienceAdmin" checked> Admins</label><label><input type="checkbox" id="brichAudienceCollector" checked> Collectors</label><label><input type="checkbox" id="brichAudienceActivator" checked> Activators</label></div>
+  <button class="primary full" id="publishBrichNotice">Publish notification</button><p class="small" id="brichNoticeMsg" role="status"></p>
+ </div>
 </div>
 <div class="card">
  <div class="section-head"><h2>📊 Business expectations vs results</h2><span class="pill">Latest reports</span></div>
@@ -641,6 +662,20 @@ async function loadNotifications(){
  }catch(error){console.warn('Notification load failed:',error);}
 }
 document.addEventListener('click',async e=>{const btn=e.target.closest('[data-read-notice]');if(!btn)return;try{await apiRequest('mark_notification_read',{notificationId:btn.dataset.readNotice});await loadNotifications();}catch(error){toast('Could not update notification: '+error.message);}});
+function renderBrichControlCenter(){
+ const rows=db.staff.map(s=>{const entries=Object.entries(s.reports||{}).sort((a,b)=>b[0].localeCompare(a[0]));const recent=entries.slice(0,3).map(([,r])=>score(s,r));const avg=recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:0;return {s,entries,avg,consistency:entries.length};}).sort((a,b)=>b.avg-a.avg);
+ const allReports=db.staff.flatMap(s=>Object.values(s.reports||{}));
+ const cash=allReports.reduce((n,r)=>n+Number(r.cashActual||0),0),signups=allReports.reduce((n,r)=>n+Number(r.signupActual||0),0),deliveries=allReports.reduce((n,r)=>n+Number(r.thirdActual||0),0);
+ const avgScore=rows.length?rows.reduce((n,r)=>n+r.avg,0)/rows.length:0;
+ const activatorSignups=db.activators.reduce((n,a)=>n+Object.values(a.entries||{}).reduce((m,e)=>m+Number(e.signups||0),0),0);
+ $('brichExecutiveMetrics').innerHTML='<div class="summary-grid"><div class="summary-tile"><span class="small">Average recent score</span><b>'+avgScore.toFixed(1)+'%</b></div><div class="summary-tile"><span class="small">Collector reports</span><b>'+allReports.length+'</b></div><div class="summary-tile"><span class="small">Collections recorded</span><b>GH₵'+cash.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Collector sign-ups</span><b>'+signups.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Deliveries</span><b>'+deliveries.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Activator sign-ups</span><b>'+activatorSignups.toLocaleString()+'</b></div></div>';
+ $('brichForecastRankings').innerHTML='<h4>Team rankings & consistency</h4>'+rows.map((x,i)=>'<div class="rank-item"><div class="rank-number">'+(i+1)+'</div><div><div class="rank-name">'+esc(x.s.name)+'</div><div class="rank-meta">'+x.consistency+' report(s) submitted · rolling estimate from '+Math.min(3,x.consistency)+' recent report(s)</div><div class="rank-progress"><span style="width:'+Math.min(100,x.avg)+'%"></span></div></div><div class="rank-score">'+x.avg.toFixed(1)+'%</div></div>').join('')+'<p class="small">Rolling team estimate: '+avgScore.toFixed(1)+'%. This is a planning estimate, not a guaranteed result.</p>';
+}
+async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)return;try{const r=await apiRequest('list_backups');sel.innerHTML=(r.backups||[]).map(b=>'<option value="'+esc(b.id)+'">'+new Date(b.created_at).toLocaleString()+' · '+esc(b.label)+'</option>').join('')||'<option value="">No backups yet</option>';$('brichBackupMsg').textContent=(r.backups||[]).length+' backup(s) available.';}catch(e){$('brichBackupMsg').textContent='Could not load backups: '+e.message;}}
+$('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
+$('refreshBrichBackups')?.addEventListener('click',refreshBrichBackups);
+$('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored successfully.';}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
+$('publishBrichNotice')?.addEventListener('click',async()=>{const title=$('brichNoticeTitle').value.trim(),message=$('brichNoticeMessage').value.trim(),audience=['admin','collector','activator'].filter(role=>$('brichAudience'+role[0].toUpperCase()+role.slice(1)).checked);if(!title||!message||!audience.length)return $('brichNoticeMsg').textContent='Enter a title, message and select at least one audience.';const b=$('publishBrichNotice');b.disabled=true;try{await apiRequest('create_notification',{title,message,audience});$('brichNoticeTitle').value='';$('brichNoticeMessage').value='';$('brichNoticeMsg').textContent='✓ Notification published to '+audience.join(', ')+'.';toast('🔔 BRICH notification published');}catch(e){$('brichNoticeMsg').textContent='Could not publish: '+e.message;}finally{b.disabled=false;}});
 function refreshScoringUI(){
  const w=db.scoring||{collection:70,signup:20,delivery:10};
  [['collectionWeight',w.collection],['signupWeight',w.signup],['deliveryWeight',w.delivery]].forEach(([id,v])=>{if($(id))$(id).value=v;});
@@ -1130,6 +1165,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
   if(target?.id==='editStaffChoiceCard'||target?.id==='deleteStaffCard')refreshDeleteStaffSelect();
+ if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();}
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
