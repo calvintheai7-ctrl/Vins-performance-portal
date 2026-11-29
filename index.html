@@ -1576,7 +1576,9 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
   notice.style.display='block';updateNoticeShown=true;
   if(refresh){refresh.style.display=complete?'none':'inline-block';refresh.disabled=true;refresh.textContent=complete?'Done':'Installing automatically…';}
   if(later)later.style.display='none';
-  hideNoticeTimer=setTimeout(()=>{notice.style.display='none';},5000);
+  // Keep deployment notices visible for the entire installation. Once complete,
+  // show the success message for 10 seconds, then allow later updates to notify.
+  if(complete)hideNoticeTimer=setTimeout(()=>{notice.style.display='none';updateNoticeShown=false;},10000);
  };
  if(sessionStorage.getItem('brichUpdateCompleted')==='1'){
   sessionStorage.removeItem('brichUpdateCompleted');
