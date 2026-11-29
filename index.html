@@ -1458,7 +1458,9 @@ function renderActivator(){
    const person=db.activators.find(a=>a.id===btn.getAttribute('data-view-activator-input'));if(!person)return;
    const entries=Object.entries(person.entries||{}).sort((a,b)=>b[0].localeCompare(a[0]));
    const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);
-   detail.innerHTML=`<div class="detail-head"><div><b>${esc(person.name)} — Input and performance</b><div class="small">${total.toLocaleString()} total sign-ups · ${activatorPerformancePercent(total).toFixed(1)}% performance</div></div></div><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Reporting date</th><th>Sign-ups</th></tr></thead><tbody>${entries.length?entries.map(([date,r])=>`<tr><td>${esc(date)}</td><td><b>${Number(r.signups)||0}</b></td></tr>`).join(''):'<tr><td colspan="2">No entries submitted yet.</td></tr>'}</tbody></table></div>`;
+   const monthEntries=entries.filter(([date])=>date.slice(0,7)===month);
+   const monthTotal=monthEntries.reduce((n,[,r])=>n+Number(r.signups||0),0);
+   detail.innerHTML=`<div class="detail-head"><div><b>${esc(person.name)} — Input and performance</b><div class="small">${monthTotal.toLocaleString()} sign-ups this month · ${activatorPerformancePercent(monthTotal).toFixed(1)}% current-month performance · ${total.toLocaleString()} all-time sign-ups</div></div></div><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Reporting date</th><th>Sign-ups</th></tr></thead><tbody>${entries.length?entries.map(([date,r])=>`<tr><td>${esc(date)}</td><td><b>${Number(r.signups)||0}</b></td></tr>`).join(''):'<tr><td colspan="2">No entries submitted yet.</td></tr>'}</tbody></table></div>`;
    detail.classList.remove('hidden');
   };
  }
@@ -1656,8 +1658,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
     if(installing.state==='installed'&&navigator.serviceWorker.controller)activateWaiting();
    });
   });
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate(reg);});
-  window.addEventListener('online',()=>checkForUpdate(reg));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkForUpdate(reg);checkPublishedVersion();}});
+  window.addEventListener('online',()=>{checkForUpdate(reg);checkPublishedVersion();});
   window.setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)checkForUpdate(reg);},60000);
  }).catch(error=>console.warn('BRICH update check unavailable:',error));
 });
