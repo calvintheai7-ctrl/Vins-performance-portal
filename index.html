@@ -228,6 +228,43 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 .collector-admin-low{margin:10px 0;padding:12px;border-radius:13px;background:linear-gradient(100deg,#fff1e9,#fff8f1);border:1px solid #f4d8c8;color:#8b4325}
 .collector-admin-list .rank-item{background:linear-gradient(110deg,#f1f7ff,#f3fbf8);border:1px solid #e1eaf5;border-radius:14px;padding:12px;margin:9px 0}
 @media(max-width:420px){.collector-admin-podium{gap:5px}.collector-admin-podium-card{padding:9px 3px;font-size:12px}}
+
+
+/* Wide-screen and television presentation */
+@media (min-width: 1100px) {
+  .wrap{width:min(94vw,1680px);max-width:1680px;padding:30px 36px}
+  header,.brand-header,.admin-hero{border-radius:22px;padding:28px 30px}
+  .brand-header h1{font-size:clamp(28px,2.2vw,38px)}
+  h1{font-size:clamp(27px,2vw,34px)}
+  h2{font-size:clamp(21px,1.45vw,27px)}
+  .card,.stat-card,.portal-view{padding:24px;border-radius:20px}
+  .portal-card{min-height:250px;padding:25px}
+  .portal-card h3{font-size:clamp(20px,1.4vw,26px)}
+  .portal-card p,.admin-subtitle,.muted{font-size:15px}
+  .metric{font-size:clamp(34px,2.5vw,48px)}
+  .stat-card .stat-value{font-size:clamp(30px,2vw,40px)}
+  .summary-tile{padding:17px}
+  .summary-tile b{font-size:clamp(21px,1.5vw,28px)}
+  .rank-item{padding:16px;gap:15px}
+  .rank-name{font-size:16px}
+  .rank-meta,.rank-rank{font-size:13px}
+  .rank-score,.activator-rank-percent{font-size:20px}
+  .admin-menu-panel.open{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .expectation-chart{max-height:600px}
+  button{font-size:16px;padding:14px 19px}
+  input,select{font-size:16px;padding:14px}
+}
+@media (min-width: 1500px) {
+  .wrap{width:min(94vw,1800px);max-width:1800px}
+  .portal-card{min-height:280px}
+  .card,.stat-card,.portal-view{padding:28px}
+}
+/* Keep motion crisp and GPU-friendly; avoid animating large card shadows/layouts. */
+.card,.stat-card,.admin-hero{animation:cardRise .22s cubic-bezier(.2,.75,.25,1) both}
+@keyframes cardRise{from{opacity:.85;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+button,.stat-card{will-change:auto}
+button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outline-offset:3px}
+
 </style>
 </head>
 <body><main class="wrap">
