@@ -1518,14 +1518,16 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  const refresh=document.getElementById('brichUpdateRefresh');
  const later=document.getElementById('brichUpdateLater');
  let updateNoticeShown=false,hadController=!!navigator.serviceWorker.controller,refreshing=false,activeRegistration=null;
+ let hideNoticeTimer=null;
  const showNotice=(heading,message,complete=false)=>{
   if(!notice)return;
+  clearTimeout(hideNoticeTimer);
   notice.querySelector('div').textContent=heading;
   notice.querySelectorAll('div')[1].textContent=message;
   notice.style.display='block';updateNoticeShown=true;
   if(refresh){refresh.style.display=complete?'none':'inline-block';refresh.disabled=true;refresh.textContent=complete?'Done':'Installing automatically…';}
   if(later)later.style.display='none';
-  setTimeout(()=>{notice.style.display='none';},5000);
+  hideNoticeTimer=setTimeout(()=>{notice.style.display='none';},5000);
  };
  if(sessionStorage.getItem('brichUpdateCompleted')==='1'){
   sessionStorage.removeItem('brichUpdateCompleted');
@@ -1566,7 +1568,9 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 });
 
 
-const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
+// Move admin feature pages outside the legacy dashboard container so they remain visible when that dashboard is hidden.
+ const adminFeaturePages=$('legacyAdminReports');if(adminFeaturePages&&$('adminPanel'))$('adminPanel').appendChild(adminFeaturePages);
+ const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
 // Keep scoring controls accessible from the admin menu, outside the hidden legacy dashboard.
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
 // Show the complete collector ranking only inside Overall Collector Performance.
