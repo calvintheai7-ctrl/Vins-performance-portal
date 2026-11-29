@@ -1041,11 +1041,11 @@ $('continueLogin').addEventListener('click',()=>{
 $('backToRole').addEventListener('click',resetLoginFlow);
 $('loginBtn').addEventListener('click',login);$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
 $('logout').addEventListener('click',async()=>{try{if(portalAuthToken)await apiRequest('logout');}catch(e){console.warn('Logout request:',e);}restorePortalSession();});
-['signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=(Math.round(total*10)/10)+'%';$('weightMessage').textContent=Math.round(total*10)/10===100?'✓ All performance contributions total 100%.':'All three contributions must add up to exactly 100%.';}));
+['collectionWeight','signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=(Math.round(total*10)/10)+'%';$('weightMessage').textContent=Math.round(total*10)/10===100?'✓ All performance contributions total 100%.':'All three contributions must add up to exactly 100%.';}));
 $('saveWeights')?.addEventListener('click',()=>loadingButton($('saveWeights'),'Saving weights…',()=>{
  const collection=Number($('collectionWeight').value),signup=Number($('signupWeight').value),delivery=Number($('deliveryWeight').value);
  if([collection,signup,delivery].some(v=>!Number.isFinite(v)||v<0||v>100)||Math.round((collection+signup+delivery)*10)/10!==100){$('weightMessage').textContent='All three contributions must be between 0 and 100 and add up to exactly 100%.';return;}
- db.scoring={collection,signup,delivery};persist();refreshScoringUI();renderAdmin();renderCollectorTeam();
+ db.scoring={collection,signup,delivery};persist();refreshScoringUI();refreshActivatorAdmin();renderCollectorTeam();
  $('weightMessage').textContent='✓ Performance contributors saved. All scores now use the new weights.';toast('✓ Performance contributors updated');
 }));
 $('saveReport').addEventListener('click',saveReport);
