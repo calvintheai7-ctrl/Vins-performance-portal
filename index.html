@@ -148,6 +148,12 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 .stat-card{background:linear-gradient(145deg,#fff,#f2f6ff);border:1px solid #e2eaf6;box-shadow:0 8px 22px #16345b0b}
 #averageScore,#bestScore{color:#174ea6}
 
+.ops-launch-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0 16px}
+.ops-launch{min-height:92px;text-align:left;padding:13px;border-radius:14px;color:#fff;font-weight:850;box-shadow:0 7px 18px #15284412}
+.ops-launch span{display:block;font-size:11px;font-weight:500;line-height:1.4;margin-top:5px;color:#eef4ff}
+.ops-launch.warning{background:linear-gradient(135deg,#7c3b12,#d97706)}.ops-launch.appraisal{background:linear-gradient(135deg,#805b12,#c28b25)}.ops-launch.history{background:linear-gradient(135deg,#075b58,#0e9185)}.ops-launch.audit{background:linear-gradient(135deg,#26354c,#53657e)}
+.ops-view{min-height:55vh}.ops-list{display:grid;gap:9px;margin-top:12px}.ops-item{background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:12px}.ops-item strong{display:block}.ops-item .small{line-height:1.5}.ops-item.warn{border-left:4px solid #d97706}.ops-item.good{border-left:4px solid #0e9185}.ops-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0}.ops-kpi{background:#f5f8fc;border:1px solid #e2e8f0;border-radius:12px;padding:11px}.ops-kpi b{display:block;font-size:20px;margin-top:3px;color:#174ea6}.ops-table{width:100%;border-collapse:collapse;font-size:12px}.ops-table td,.ops-table th{padding:9px 6px;border-bottom:1px solid #e6edf6;text-align:left;vertical-align:top}
+@media(max-width:390px){.ops-launch-grid{grid-template-columns:1fr}.ops-launch{min-height:76px}}
 /* BRICH administrator portal */
 .admin-period{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0}
 .admin-period select{max-width:180px;font-weight:700}
@@ -402,6 +408,12 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
 </div>
 <div id="adminHome">
+ <div class="ops-launch-grid">
+  <button type="button" class="ops-launch warning" data-open-ops="early">🚦 Early warnings <span>Spot missed reports and performance gaps</span></button>
+  <button type="button" class="ops-launch appraisal" data-open-ops="friday">🏆 Friday appraisal <span>Weekly company review and recognition</span></button>
+  <button type="button" class="ops-launch history" data-open-ops="history">📈 Staff history <span>Review individual performance over time</span></button>
+  <button type="button" class="ops-launch audit" data-open-ops="audit">🛡️ Audit trail <span>See recorded changes and who made them</span></button>
+ </div>
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period to update the figures</div></div>
   <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
  </div>
@@ -420,6 +432,10 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>OVERALL ACTIVATOR PERFORMANCE</h3><p>Activator sign-ups, benchmark and individual rankings.</p></div><div class="portal-link">Open activator portal →</div></button>
  </div>
 </div>
+<section class="portal-view ops-view" id="earlyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🚦 Early-warning intelligence</h2><p class="admin-subtitle">Flags are calculated from the latest saved weekly reports and activator entries.</p><div id="earlyWarningContent"></div><button class="primary full" id="sendWarningNotices">Send warning summary to admins</button><p class="small" id="warningNoticeStatus"></p></section>
+<section class="portal-view ops-view" id="fridayOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🏆 Weekly performance appraisal</h2><p class="admin-subtitle" id="fridayPeriodLabel"></p><div id="fridayAppraisalContent"></div><p class="notice">This is a live weekly review. The existing appraisal archive remains the place to close and save a week.</p></section>
+<section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
+<section class="portal-view ops-view" id="auditOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>🛡️ Audit trail</h2><p class="admin-subtitle">Records changes captured when portal data is saved. Older changes made before this feature was added are not included.</p><div id="auditTrailContent"></div></section>
 <section class="portal-view" id="businessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <h2>OVERALL BUSINESS PERFORMANCE</h2><p class="admin-subtitle" id="businessPeriodLabel"></p>
@@ -603,7 +619,22 @@ async function apiRequest(action,payload={},authenticated=true){
  if(!response.ok)throw new Error(result.error||('BRICH server request failed ('+response.status+')'));
  return result;
 }
+let auditBaseline=JSON.stringify({staff:db.staff,activators:db.activators,scoring:db.scoring,weekClosures:db.weekClosures,monthClosures:db.monthClosures});
+function captureAuditChanges(){
+ try{
+  const current={staff:db.staff,activators:db.activators,scoring:db.scoring,weekClosures:db.weekClosures,monthClosures:db.monthClosures};
+  const next=JSON.stringify(current);if(next===auditBaseline)return;
+  const previous=JSON.parse(auditBaseline||'{}'),areas=[];
+  if(JSON.stringify(previous.staff)!==JSON.stringify(current.staff))areas.push('collector records, targets or reports');
+  if(JSON.stringify(previous.activators)!==JSON.stringify(current.activators))areas.push('activator profiles or entries');
+  if(JSON.stringify(previous.scoring)!==JSON.stringify(current.scoring))areas.push('scoring settings');
+  if(JSON.stringify(previous.weekClosures)!==JSON.stringify(current.weekClosures)||JSON.stringify(previous.monthClosures)!==JSON.stringify(current.monthClosures))areas.push('appraisal archive');
+  if(areas.length){db.auditLog=Array.isArray(db.auditLog)?db.auditLog:[];db.auditLog.unshift({id:'aud_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),at:new Date().toISOString(),actor:active?.name||(role==='admin'?'Administrator':role||'System'),role:role||'system',action:areas.join('; ')});db.auditLog=db.auditLog.slice(0,500);}
+  auditBaseline=next;
+ }catch(e){console.warn('Audit capture skipped:',e);}
+}
 const persist=()=>{
+ captureAuditChanges();
  localStorage.setItem(KEY,JSON.stringify(db));
  if(cloudReady&&!cloudApplying&&role==='admin'&&portalAuthToken){
   clearTimeout(cloudSaveTimer);
@@ -623,6 +654,8 @@ function applyCloudData(data){
  db.activators=Array.isArray(db.activators)?db.activators:[];
  db.activators.forEach(a=>a.entries=a.entries||{});
  db.activators=db.activators.filter(a=>!db._deletedActivators[a.id]);
+ db.auditLog=Array.isArray(db.auditLog)?db.auditLog:[];
+ auditBaseline=JSON.stringify({staff:db.staff,activators:db.activators,scoring:db.scoring,weekClosures:db.weekClosures,monthClosures:db.monthClosures});
  localStorage.setItem(KEY,JSON.stringify(db));
  return true;
 }
@@ -1332,6 +1365,69 @@ $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hi
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
+function openOpsView(id){
+ $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','earlyOps','fridayOps','historyOps','auditOps'].forEach(x=>{if($(x))$(x).hidden=true;});
+ $(id).hidden=false;
+ if(id==='earlyOps')renderEarlyWarnings();
+ if(id==='fridayOps')renderFridayAppraisal();
+ if(id==='historyOps')renderEmployeeHistory();
+ if(id==='auditOps')renderAuditTrail();
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeOpsView(){['earlyOps','fridayOps','historyOps','auditOps'].forEach(x=>$(x).hidden=true);$('adminHome').hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-open-ops]').forEach(b=>b.addEventListener('click',()=>openOpsView(({early:'earlyOps',friday:'fridayOps',history:'historyOps',audit:'auditOps'})[b.dataset.openOps])));
+document.querySelectorAll('[data-ops-back]').forEach(b=>b.addEventListener('click',closeOpsView));
+function currentWeekKey(){return weekStartKey(today());}
+function renderEarlyWarnings(){
+ const wk=currentWeekKey(),warnings=[],staffReporting=[];
+ db.staff.forEach(s=>{
+  const r=s.reports?.[wk];
+  if(!r){warnings.push({name:s.name,kind:'Missed weekly report',detail:'No report has been submitted for the current week.'});return;}
+  const cp=Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4))?Number(r.cashActual||0)/Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4))*100:0;
+  const sp=Number(r.signupTarget||s.signupTarget||10)?Number(r.signupActual||0)/Number(r.signupTarget||s.signupTarget||10)*100:0;
+  if(cp<75)warnings.push({name:s.name,kind:'Collections behind target',detail:'At '+Math.round(cp)+'% of weekly collection target.'});
+  if(sp<75)warnings.push({name:s.name,kind:'Sign-ups behind target',detail:'At '+Math.round(sp)+'% of sign-up target.'});
+  staffReporting.push(s.id);
+ });
+ const month=today().slice(0,7),activatorWeekStart=wk;
+ db.activators.forEach(a=>{
+  const rows=Object.entries(a.entries||{}).filter(([d])=>d>=month+'-01'&&d<=today());
+  if(!rows.length)warnings.push({name:a.name,kind:'No activator entries this month',detail:'No dated sign-up entry has been submitted this month.'});
+  else{const total=rows.reduce((n,[,v])=>n+Number(v.signups||0),0);const elapsed=Math.max(1,new Date().getDate());const expected=70*elapsed/30;if(total<expected*.65)warnings.push({name:a.name,kind:'Activator sign-ups behind pace',detail:total+' sign-ups recorded so far this month.'});}
+ });
+ const missed=db.staff.filter(s=>!s.reports?.[wk]).length;
+ $('earlyWarningContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Collectors not reporting</span><b>'+missed+' / '+db.staff.length+'</b></div><div class="ops-kpi"><span class="small">Warnings raised</span><b>'+warnings.length+'</b></div></div><div class="ops-list">'+(warnings.length?warnings.map(w=>'<div class="ops-item warn"><strong>⚠️ '+esc(w.name)+' · '+esc(w.kind)+'</strong><div class="small">'+esc(w.detail)+'</div></div>').join(''):'<div class="ops-item good"><strong>✓ No current warning flags</strong><div class="small">All staff with available targets are currently on track based on submitted data.</div></div>')+'</div>';
+ $('sendWarningNotices').disabled=!warnings.length;
+}
+$('sendWarningNotices')?.addEventListener('click',async()=>{
+ const wk=currentWeekKey(),items=[];
+ db.staff.forEach(s=>{const r=s.reports?.[wk];if(!r)items.push(s.name+': missing weekly report');else{const target=Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4));if(target&&Number(r.cashActual||0)/target<.75)items.push(s.name+': collections below 75%');if(Number(r.signupTarget||s.signupTarget||10)&&Number(r.signupActual||0)/Number(r.signupTarget||s.signupTarget||10)<.75)items.push(s.name+': sign-ups below 75%');}});
+ db.activators.forEach(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.startsWith(today().slice(0,7)));const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);if(!entries.length)items.push(a.name+': no entries this month');else if(total<70*new Date().getDate()/30*.65)items.push(a.name+': sign-ups behind monthly pace');});
+ const message=items.slice(0,18).join('; ');try{await apiRequest('create_notification',{title:'BRICH early-warning summary',message:message||'No warnings.',audience:['admin']});$('warningNoticeStatus').textContent='✓ Warning summary sent to administrators.';toast('Admin warning notification sent');}catch(e){$('warningNoticeStatus').textContent='Could not send: '+e.message;}
+});
+function renderFridayAppraisal(){
+ const wk=currentWeekKey(),t=weekSummary(wk),rank=db.staff.map(s=>{const r=s.reports?.[wk];return {s,r,v:r?score(s,r):0};}).filter(x=>x.r).sort((a,b)=>b.v-a.v);
+ const activatorTotals=db.activators.map(a=>({name:a.name,total:Object.entries(a.entries||{}).filter(([d])=>d>=wk&&d<=weekEndKey(wk)).reduce((n,[,r])=>n+Number(r.signups||0),0)})).sort((a,b)=>b.total-a.total);
+ const improved=db.staff.map(s=>{const dates=Object.keys(s.reports||{}).sort();const current=s.reports?.[wk];if(!current||dates.length<2)return null;const prior=s.reports[dates.filter(d=>d!==wk).at(-1)];return {name:s.name,delta:score(s,current)-score(s,prior)};}).filter(Boolean).sort((a,b)=>b.delta-a.delta);
+ const money=n=>'GH₵'+Number(n||0).toLocaleString();
+ $('fridayPeriodLabel').textContent='Week '+wk+' to '+weekEndKey(wk)+' · '+t.rows.length+' collector report(s) and '+activatorTotals.filter(x=>x.total>0).length+' reporting activator(s)';
+ $('fridayAppraisalContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Collections</span><b>'+money(t.cash)+'</b></div><div class="ops-kpi"><span class="small">Sign-ups</span><b>'+t.signups.toLocaleString()+'</b></div><div class="ops-kpi"><span class="small">Deliveries</span><b>'+t.delivered+'/'+t.expected+'</b></div><div class="ops-kpi"><span class="small">Reports received</span><b>'+t.rows.length+'/'+db.staff.length+'</b></div></div><div class="ops-item"><strong>🥇 Top collector</strong><div class="small">'+(rank[0]?esc(rank[0].s.name)+' · '+rank[0].v.toFixed(1)+'%':'No collector reports yet')+'</div></div><div class="ops-item"><strong>📈 Most improved</strong><div class="small">'+(improved[0]?esc(improved[0].name)+' · '+(improved[0].delta>=0?'+':'')+improved[0].delta.toFixed(1)+' points versus their previous report':'Not enough prior reports to compare')+'</div></div><div class="ops-item"><strong>⚡ Leading activator</strong><div class="small">'+(activatorTotals[0]&&activatorTotals[0].total?esc(activatorTotals[0].name)+' · '+activatorTotals[0].total+' sign-ups':'No activator sign-ups entered this week')+'</div></div><div class="ops-item"><strong>🤝 Needs support</strong><div class="small">'+(rank.filter(x=>x.v<70).map(x=>esc(x.s.name)+' ('+x.v.toFixed(1)+'%)').join(', ')||'No reported collector below 70%, or no reports available')+'</div></div>';
+}
+function renderEmployeeHistory(){
+ const sel=$('historyPerson'),old=sel.value;sel.innerHTML='<optgroup label="Collectors">'+db.staff.map(s=>'<option value="c:'+esc(s.id)+'">'+esc(s.name)+'</option>').join('')+'</optgroup><optgroup label="Activators">'+db.activators.map(a=>'<option value="a:'+esc(a.id)+'">'+esc(a.name)+'</option>').join('')+'</optgroup>';if([...sel.options].some(o=>o.value===old))sel.value=old;else if(sel.options.length)sel.selectedIndex=0;showSelectedHistory();
+}
+function showSelectedHistory(){
+ const value=$('historyPerson').value;if(!value){$('historyContent').innerHTML='<p class="small">No employees are available.</p>';return;}
+ const [kind,id]=value.split(':'),person=kind==='c'?db.staff.find(x=>x.id===id):db.activators.find(x=>x.id===id);if(!person)return;
+ if(kind==='c'){const rows=Object.entries(person.reports||{}).sort((a,b)=>b[0].localeCompare(a[0]));$('historyContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Reports submitted</span><b>'+rows.length+'</b></div><div class="ops-kpi"><span class="small">Average score</span><b>'+(rows.length?(rows.reduce((n,[d,r])=>n+score(person,r),0)/rows.length).toFixed(1)+'%':'—')+'</b></div></div><div style="overflow-x:auto"><table class="ops-table"><thead><tr><th>Week</th><th>Collections</th><th>Sign-ups</th><th>Deliveries</th><th>Score</th></tr></thead><tbody>'+(rows.map(([d,r])=>'<tr><td>'+esc(d)+'</td><td>'+Number(r.cashActual||0).toLocaleString()+' / '+Number(r.cashTarget||0).toLocaleString()+'</td><td>'+Number(r.signupActual||0)+' / '+Number(r.signupTarget||0)+'</td><td>'+Number(r.thirdActual||0)+' / '+Number(r.thirdTarget||0)+'</td><td><b>'+score(person,r).toFixed(1)+'%</b></td></tr>').join('')||'<tr><td colspan="5">No history available yet.</td></tr>')+'</tbody></table></div>';}
+ else{const rows=Object.entries(person.entries||{}).sort((a,b)=>b[0].localeCompare(a[0]));const total=rows.reduce((n,[,r])=>n+Number(r.signups||0),0);$('historyContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Entries recorded</span><b>'+rows.length+'</b></div><div class="ops-kpi"><span class="small">Total sign-ups</span><b>'+total.toLocaleString()+'</b></div></div><div class="ops-list">'+(rows.map(([d,r])=>'<div class="ops-item"><strong>'+esc(d)+'</strong><div class="small">'+Number(r.signups||0)+' sign-ups</div></div>').join('')||'<div class="ops-item">No history available yet.</div>')+'</div>';}
+}
+$('historyPerson')?.addEventListener('change',showSelectedHistory);
+function renderAuditTrail(){
+ const rows=Array.isArray(db.auditLog)?db.auditLog:[];
+ $('auditTrailContent').innerHTML=rows.length?'<div style="overflow-x:auto"><table class="ops-table"><thead><tr><th>Time</th><th>Person</th><th>Action recorded</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(new Date(x.at).toLocaleString())+'</td><td>'+esc(x.actor)+'<div class="small">'+esc(x.role)+'</div></td><td>'+esc(x.action)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="ops-item">No changes have been recorded since the audit trail was introduced.</div>';
+}
 initializeCloudSync();
 </script>
 
