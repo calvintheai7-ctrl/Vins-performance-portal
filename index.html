@@ -273,6 +273,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
  <label for="activatorDate">Reporting date</label><input type="date" id="activatorDate">
  <label for="activatorSignups">Total sign-ups</label><input type="number" min="0" step="1" id="activatorSignups" placeholder="Enter total sign-ups">
  <button class="primary full" id="saveActivatorReport">Submit sign-ups</button><p class="small" id="activatorSaveMsg"></p></div>
+ <div class="card" id="activatorStandingCard"><div class="section-head"><h2>My current standings</h2><span class="pill">This month</span></div><div class="summary-grid"><div class="summary-tile"><span class="small">Current rank</span><b id="myActivatorRank">—</b></div><div class="summary-tile"><span class="small">Performance</span><b id="myActivatorPercent">—</b></div></div><p class="small" id="myActivatorStandingNote">Your position updates after your entry is saved to the shared database.</p></div>
  <div class="card"><h2>My submitted entries</h2><div id="myActivatorEntries"></div></div>
 </section>
 <section id="adminPanel" class="hidden">
@@ -780,11 +781,23 @@ $('saveReport').addEventListener('click',()=>loadingButton($('saveReport'),'Savi
 $('addStaff').addEventListener('click',()=>loadingButton($('addStaff'),'Creating account…',()=>{const name=$('newName').value.trim(),pin=$('newPin').value.trim(),cash=+$('newCash').value,signup=+$('newSignup').value||10;if(!name||!pin||cash<=0||signup<=0)return $('addMsg').textContent='Enter a name, PIN and positive targets.';db.staff.push({id:'u'+Date.now(),name,pin,cashTarget:cash,signupTarget:signup,reports:{}});persist();refreshSelect();renderAdmin();$('addMsg').textContent='✓ Collector account created successfully.';toast('✓ New collector added');['newName','newPin','newCash','newSignup'].forEach(k=>$(k).value='');}));
 
 
+function activatorStandings(){
+ const month=today().slice(0,7);
+ const rows=db.activators.map(a=>({a,total:Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month).reduce((n,[,r])=>n+Number(r.signups||0),0)})).sort((x,y)=>y.total-x.total);
+ const highest=rows.length?rows[0].total:0;
+ rows.forEach((x,i)=>{x.rank=i+1;x.percent=highest>0?Math.round(x.total/highest*100):0;});
+ return rows;
+}
 function renderActivator(){
+ active=db.activators.find(a=>a.id===active.id)||active;
  $('activatorDate').value=today();$('activatorSignups').value=active.entries[today()]?.signups??'';
  $('myActivatorEntries').innerHTML=Object.entries(active.entries||{}).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,r])=>`<div class="row"><span>${esc(d)}</span><b>${Number(r.signups)||0} sign-ups</b></div>`).join('')||'<p class="small">No entries submitted yet.</p>';
+ const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
+ $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
+ $('myActivatorPercent').textContent=mine?mine.percent+'%':'—';
+ $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Percentage is measured against the highest activator total this month.':'No activator standings are available yet.';
 }
-$('saveActivatorReport')?.addEventListener('click',()=>{const date=$('activatorDate').value,n=Number($('activatorSignups').value);if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='✓ Your sign-up entry has been saved.';toast('✓ Activator entry saved');});
+$('saveActivatorReport')?.addEventListener('click',async()=>{const date=$('activatorDate').value,n=Number($('activatorSignups').value);if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='Saving entry to shared database…';await new Promise(resolve=>setTimeout(resolve,450));await cloudSaveChain;if(cloudLastError){$('activatorSaveMsg').textContent='Entry is on this device, but database saving failed. Please try again.';}else if(cloudReady){$('activatorSaveMsg').textContent='✓ Entry saved to the shared database. Your rank and percentage are updated.';toast('✓ Entry saved to shared database');}else{$('activatorSaveMsg').textContent='Entry saved on this device. Shared database is not connected.';}});
 function refreshActivatorAdmin(){
  const sel=$('editActivatorSelect');if(!sel)return;const old=sel.value;sel.innerHTML=db.activators.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');if(db.activators.some(a=>a.id===old))sel.value=old;loadActivatorProfile();
  const ranked=db.staff.map(st=>{const latestDate=Object.keys(st.reports||{}).sort().pop(),r=latestDate?st.reports[latestDate]:null;return {st,latestDate,r,score:r?score(st,r):0};}).sort((a,b)=>b.score-a.score);
