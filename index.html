@@ -310,6 +310,17 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 
 <style>
 #installAppBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;display:flex;align-items:center;gap:9px;padding:12px 17px;border:1px solid #6abfff;border-radius:999px;background:linear-gradient(135deg,#092957,#0879df);color:#fff;font-weight:850;box-shadow:0 8px 28px #06234b55;letter-spacing:.2px}#installAppBtn:focus-visible{outline:3px solid #ffd34d;outline-offset:3px}#installAppBtn svg{width:19px;height:19px;flex:none}@media(min-width:900px){#installAppBtn{right:28px;bottom:28px;padding:14px 20px}}
+
+/* Activator leaderboard and administrator inbox polish */
+.admin-inbox-feature{margin:28px 0 10px;padding:22px;border:1px solid #dbe5f1;border-radius:20px;background:linear-gradient(145deg,#f8fbff 0%,#fff 62%,#f3f7fc 100%);box-shadow:0 12px 34px rgba(20,45,80,.08);}
+.admin-inbox-heading{display:flex;align-items:center;gap:15px;position:relative;padding:4px 2px 20px;border-bottom:1px solid #e2eaf3;}
+.admin-inbox-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:16px;background:#e8f0fb;font-size:27px;}
+.admin-inbox-copy{min-width:0;flex:1;}.admin-inbox-eyebrow{font-size:10px;font-weight:850;letter-spacing:1.4px;color:#54708f;}.admin-inbox-copy h2{margin:4px 0;font-size:21px;color:#172b46;}.admin-inbox-copy p{margin:0;color:#64748b;font-size:13px;line-height:1.55;}
+.admin-inbox-private{white-space:nowrap;border:1px solid #d8e4f1;border-radius:999px;padding:7px 10px;background:#fff;color:#425b78;font-size:11px;font-weight:750;}
+.admin-inbox-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 2px;}.admin-inbox-toolbar>div{display:flex;flex-direction:column;gap:3px;}.admin-inbox-toolbar>div b{font-size:14px;color:#1d3553;}.admin-inbox-toolbar>div span{font-size:11px;color:#718096;}.admin-inbox-toolbar button{width:auto;min-width:128px;}
+.admin-inbox-content{border:1px solid #e4ebf3;border-radius:14px;background:#fff;padding:4px 14px;min-height:76px;}.admin-inbox-content article{padding:15px 2px!important;border-top:1px solid #edf1f6!important;}.admin-inbox-content article:first-child{border-top:0!important;}
+.activator-lowest{margin:16px 0;padding:14px;border:1px solid #f1d8d8;border-radius:14px;background:#fffafa;}
+@media(max-width:560px){.admin-inbox-feature{padding:15px;border-radius:16px}.admin-inbox-heading{align-items:flex-start;flex-wrap:wrap}.admin-inbox-private{margin-left:69px}.admin-inbox-toolbar{align-items:flex-start;flex-direction:column}.admin-inbox-toolbar button{width:100%}}
 </style>
 </head>
 <body>
@@ -408,16 +419,17 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <label for="activatorSignups">Total sign-ups</label><input type="number" min="0" step="1" id="activatorSignups" placeholder="Enter total sign-ups">
  <button class="primary full" id="saveActivatorReport">Submit sign-ups</button><p class="small" id="activatorSaveMsg"></p></div>
  <div class="card" id="activatorStandingCard"><div class="section-head"><h2>My current standings</h2><span class="pill">This month</span></div><div class="summary-grid"><div class="summary-tile"><span class="small">Current rank</span><b id="myActivatorRank">—</b></div><div class="summary-tile"><span class="small">Performance</span><b id="myActivatorPercent">—</b></div></div><p class="small" id="myActivatorStandingNote">Your position updates after your entry is saved to the shared database.</p></div>
- <div class="card"><h2>My submitted entries</h2><div id="myActivatorEntries"></div></div>
+ <div class="card"><div class="section-head"><h2>🏆 Activator team rankings</h2><span class="pill">Live · This month</span></div><p class="admin-subtitle">See the top three performers, the person who needs the most improvement, and the complete team order. Rankings update from saved sign-ups.</p><div class="activator-podium" id="myActivatorPodium"></div><div class="lowest-card activator-lowest" id="myActivatorLowest"><p class="small">No activator entries yet.</p></div><div class="rank-list" id="myActivatorTeamRows"></div></div>
+ <div class="card"><h2>🗓️ My submitted entries</h2><div id="myActivatorEntries"></div></div>
 </section>
 <section id="adminPanel" class="hidden">
 <div class="admin-toolbar"><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
 <div class="admin-menu-panel" id="adminMenuPanel">
  <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
- <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
+ <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
 </div>
 <div id="adminHome">
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period to update the figures</div></div>
@@ -437,12 +449,15 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   <button class="portal-card collectors" data-portal="collectors" type="button"><div><div class="portal-icon">👥</div><h3>OVERALL COLLECTOR PERFORMANCE</h3><p>Overall collector results, targets, collections, sign-ups and deliveries.</p></div><div class="portal-link">Open collector portal →</div></button>
   <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>OVERALL ACTIVATOR PERFORMANCE</h3><p>Activator sign-ups, benchmark and individual performance.</p></div><div class="portal-link">Open activator portal →</div></button>
  </div>
-  <div class="card admin-management-card" id="anonymousInboxCard">
-  <div class="section-head"><h3>📥 Anonymous messages</h3><span class="pill" id="anonymousMessageCount">Inbox</span></div>
-  <p class="small">Private messages sent by staff. Only signed-in administrators can view, update or delete them.</p>
-  <button class="secondary full" id="refreshAnonymousMessages" type="button">Refresh inbox</button>
-  <div id="anonymousMessageInbox" aria-live="polite"><p class="small">Messages will load automatically.</p></div>
- </div>
+  <section class="admin-inbox-feature" id="anonymousInboxCard" aria-labelledby="anonymousInboxTitle">
+   <div class="admin-inbox-heading">
+    <div class="admin-inbox-icon">📨</div>
+    <div class="admin-inbox-copy"><span class="admin-inbox-eyebrow">CONFIDENTIAL STAFF CHANNEL</span><h2 id="anonymousInboxTitle">Anonymous messages</h2><p>Listen to your team. Review concerns and suggestions privately, and take action where needed.</p></div>
+    <span class="admin-inbox-private">🔒 Admin only</span>
+   </div>
+   <div class="admin-inbox-toolbar"><div><b id="anonymousMessageCount">Inbox</b><span>Messages are visible only to signed-in administrators.</span></div><button class="secondary" id="refreshAnonymousMessages" type="button">↻ Refresh inbox</button></div>
+   <div class="admin-inbox-content" id="anonymousMessageInbox" aria-live="polite"><p class="small">Messages will load automatically.</p></div>
+  </section>
 </div>
 <section class="portal-view" id="appraisalPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to admin dashboard</button>
@@ -1072,6 +1087,11 @@ function renderActivator(){
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
  $('myActivatorPercent').textContent=mine?mine.percent.toFixed(1)+'%':'—';
  $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score rises with your sign-ups against the 70-sign-up company target. Scores reflect current market results; 70 or more sign-ups earns 100%.':'No activator standings are available yet.';
+ const medals=['🥇','🥈','🥉'];
+ $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${['1st place','2nd place','3rd place'][i]}</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted this month.</p>';
+ const lowest=rows.length?rows[rows.length-1]:null;
+ $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">The lowest position will appear after an activator submits an entry.</p>';
+ $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}</div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${i+1}${i===0?'st':i===1?'nd':i===2?'rd':'th'} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
