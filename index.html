@@ -275,7 +275,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
   .card,.stat-card,.portal-view{padding:28px}
 }
 /* Keep motion crisp and GPU-friendly; avoid animating large card shadows/layouts. */
-.card,.stat-card,.admin-hero{animation:cardRise .22s cubic-bezier(.2,.75,.25,1) both}
+@media(max-width:600px){.card,.stat-card,.admin-hero{animation:none}button{touch-action:manipulation}}
 @keyframes cardRise{from{opacity:.85;transform:translate3d(0,5px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 button,.stat-card{will-change:auto}
 button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outline-offset:3px}
@@ -676,9 +676,9 @@ function queueCloudSave(){
 function startCloudPolling(){
  if(cloudPollTimer)clearInterval(cloudPollTimer);
  if(notificationPollTimer)clearInterval(notificationPollTimer);
- notificationPollTimer=setInterval(loadNotifications,20000);
+ notificationPollTimer=setInterval(()=>{if(!document.hidden)loadNotifications();},45000);
  cloudPollTimer=setInterval(async()=>{
-  if(!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
+  if(document.hidden||!portalAuthToken||cloudSaveTimer||cloudSavePending)return;
   try{
    const latest=await apiRequest('load');
    cloudLastError=null;
@@ -689,7 +689,7 @@ function startCloudPolling(){
     loadNotifications();toast('↻ Shared data updated');
    }
   }catch(error){cloudApplying=false;console.error('Secure cloud refresh error:',error);if(!cloudLastError){cloudLastError=error;toast('⚠️ BRICH connection issue. Your latest data may not be synced: '+error.message,7000);}}
- },5000);
+ },15000);
 }
 async function initializeCloudSync(){
  const loginButton=$('loginBtn');if(loginButton)loginButton.disabled=true;
@@ -734,7 +734,7 @@ function refreshScoringUI(){
 
 let toastTimer;
 function toast(message,duration=2600){const el=$('statusToast');if(!el)return;el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),duration);}
-function loadingButton(button,message,done){if(!button)return done();const old=button.innerHTML;button.classList.add('is-loading');button.disabled=true;button.innerHTML='<span class="spinner"></span>'+message;setTimeout(()=>{try{done();}finally{button.classList.remove('is-loading');button.disabled=false;button.innerHTML=old;}},320);}
+function loadingButton(button,message,done){if(!button)return done();done();}
 const performanceBadge=v=>v>=90?'🔥 Excellent':v>=75?'⚡ Strong':v>=50?'👍 Fair':'🧊 Needs improvement';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>new Date().toISOString().slice(0,10);
@@ -1102,7 +1102,7 @@ const businessInspirations=[
  "A clear target gives direction; consistent action turns that target into achievement.",
  "Listen closely to customers. Their problems are often the starting point for your next big opportunity.",
  "Leadership is turning a shared vision into daily actions that everyone can own.",
- "Celebrate progress, study setbacks and keep raising the standard. Momentum belongs to teams that learn.",
+ "Recognise progress, study setbacks and keep raising the standard. Momentum belongs to teams that learn.",
  "Profit follows value. Focus on solving real problems exceptionally well.",
  "The best strategy means little without execution. Start, measure, improve and repeat.",
  "Trust is a business asset. Protect it through honesty, transparency and dependable service.",
