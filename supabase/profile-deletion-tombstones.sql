@@ -36,7 +36,7 @@ create or replace function public.merge_portal_state(p_data jsonb)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   result jsonb;
