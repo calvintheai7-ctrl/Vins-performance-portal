@@ -511,6 +511,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div class="card admin-management-card" id="brichControlCenterCard">
  <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Admin only</span></div>
  <p class="admin-subtitle">Advanced controls are kept here so the main dashboards remain clean.</p>
+ <div class="card"><h3>📊 Executive overview</h3><div id="brichExecutiveMetrics"></div></div>
+ <div class="card"><div id="brichForecastRankings"></div></div>
  <div class="card">
   <h3>🗄️ Backup old data</h3>
   <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
@@ -1413,10 +1415,10 @@ function buildBusinessSuggestions(){
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true);
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
  $(name+'Portal').hidden=false;
  if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
- if(name==='appraisal')renderAppraisalArchive();
+ if(name==='appraisal'){ $('appraisalArchiveCard')?.classList.add('active'); renderAppraisalArchive(); }
  if(name==='aiBusiness')$('aiSuggestionsPanel').hidden=true;
  window.scrollTo({top:0,behavior:'smooth'});
 }
