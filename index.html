@@ -105,6 +105,11 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 @keyframes cardRise{from{opacity:.72;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 #newWelcome{border:0;text-decoration:underline;text-underline-offset:3px}
 #welcomeMessage{transition:opacity .18s ease,transform .18s ease}
+#signedInWelcome{position:relative;overflow:hidden;margin:14px 0 16px;padding:20px 18px;border-radius:18px;color:#fff;background:radial-gradient(circle at 90% 5%,#ffffff38,transparent 34%),linear-gradient(120deg,#102b59 0%,#1769c2 58%,#0c9388 125%);box-shadow:0 12px 28px #174ea626}
+#signedInWelcome:after{content:'✦';position:absolute;right:16px;top:3px;font-size:72px;line-height:1;color:#ffffff20}
+#signedInWelcome .welcome-small{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;font-weight:850;color:#d9eaff}
+#signedInWelcome h2{font-size:24px;line-height:1.2;margin:7px 0;color:#fff}
+#signedInWelcome p{font-size:13px;line-height:1.5;color:#edf7ff;margin:0;max-width:90%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* Compact administrator navigation */
@@ -247,6 +252,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 </section>
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
 <section id="app" class="hidden">
+<div id="signedInWelcome" role="status" aria-live="polite"><div class="welcome-small">YOUR PERSONAL SPACE</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 <div class="row"><div><div class="small" id="roleLabel"></div><b id="userName"></b></div><button class="secondary" id="logout">Sign out</button></div>
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
@@ -534,6 +540,8 @@ function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,la
 const SESSION_KEY='brich-portal-session-v1';
 function showSignedInPortal(){
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
+  $('signedInGreeting').textContent='Hi, '+active.name+'! 👋';
+  $('signedInMessage').textContent='Welcome to your personal performance space. Your dashboard is ready — let’s make today count.';
  $('roleLabel').textContent=role==='admin'?'Administration':role==='activator'?'Activator':'Collector';
  $('userName').textContent=active.name;
  $('collectorPanel').classList.toggle('hidden',role!=='collector');
