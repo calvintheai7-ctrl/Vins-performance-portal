@@ -831,13 +831,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="exportBrichCsv" type="button">Export to file (CSV)</button>
   <p class="small" id="brichExportMsg" role="status"></p>
  </div>
- <div class="card" style="background:#f6f9ff;border:1px solid #dce7f7">
-  <h3>🔔 Smart team notifications</h3><p class="small">Send an announcement to every admin, collector and activator. It appears on their phone or login screen for 10 seconds.</p>
-  <label for="brichNoticeTitle">Notification title</label><input id="brichNoticeTitle" maxlength="90" placeholder="e.g. New weekly target">
-  <label for="brichNoticeMessage">Message</label><textarea id="brichNoticeMessage" rows="3" maxlength="700" placeholder="Write a clear update for your team"></textarea>
-  <p class="small">This message is sent to every admin, collector and activator and appears on their phone or login screen for 10 seconds.</p>
-  <button class="primary full" id="publishBrichNotice">Publish notification</button><p class="small" id="brichNoticeMsg" role="status"></p>
- </div>
+
 
 
  </div>
@@ -1127,7 +1121,7 @@ async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)re
 $('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
 
 $('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
-$('publishBrichNotice')?.addEventListener('click',async()=>{const title=$('brichNoticeTitle').value.trim(),message=$('brichNoticeMessage').value.trim(),audience=['admin','collector','activator'];if(!title||!message)return $('brichNoticeMsg').textContent='Enter a title and message.';const b=$('publishBrichNotice');b.disabled=true;try{await apiRequest('create_notification',{title,message,audience:['admin','collector','activator']});$('brichNoticeTitle').value='';$('brichNoticeMessage').value='';$('brichNoticeMsg').textContent='✓ Notification sent to everyone. It will display for 10 seconds.';toast('🔔 BRICH notification published');}catch(e){$('brichNoticeMsg').textContent='Could not publish: '+e.message;}finally{b.disabled=false;}});
+
 function refreshScoringUI(){
  const w=db.scoring||{collection:90,signup:7,delivery:3};
  [['collectionWeight',w.collection],['signupWeight',w.signup],['deliveryWeight',w.delivery]].forEach(([id,v])=>{if($(id))$(id).value=v;});
@@ -1624,14 +1618,14 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 
 // Move admin feature pages outside the legacy dashboard container so they remain visible when that dashboard is hidden.
  const adminFeaturePages=$('legacyAdminReports');if(adminFeaturePages&&$('adminPanel'))$('adminPanel').appendChild(adminFeaturePages);
- // Reattach the existing monitoring, export and notification tools to their intended Control Center page.
+ // Reattach the existing monitoring and export tools to their intended Control Center page.
  const controlCenter=$('brichControlCenterCard');
- ['brichSystemHealth','exportBrichCsv','brichNoticeTitle'].forEach(id=>{const node=$(id),card=node?.closest('.card');if(controlCenter&&card)controlCenter.appendChild(card);});
+ ['brichSystemHealth','exportBrichCsv'].forEach(id=>{const node=$(id),card=node?.closest('.card');if(controlCenter&&card)controlCenter.appendChild(card);});
  const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
 // Keep scoring controls accessible from the admin menu, outside the hidden legacy dashboard.
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
-// Keep the Control Center and activator staff forms in the same independent admin panel as Scoring Setup.
-['brichControlCenterCard','addActivatorCard','editActivatorCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
+// Keep every admin detail page in the independent admin panel, not inside the hidden dashboard.
+['brichControlCenterCard','addCollectorCard','editCollectorCard','editCollectorTargetsCard','addActivatorCard','editActivatorCard','deleteStaffCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
 // Show the complete collector ranking only inside Overall Collector Performance.
 const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('collectorsPortal'))$('collectorsPortal').appendChild(legacyRankingPanels);
 function closeAdminMenu(){
@@ -1655,7 +1649,7 @@ $('editStaffChoiceCard')?.addEventListener('click',e=>{
  if(action==='delete')refreshDeleteStaffSelect();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));target.classList.add('active');
  let back=target.querySelector('.staff-subpage-back');
- if(!back){back=document.createElement('button');back.type='button';back.className='staff-subpage-back secondary full';back.textContent='← Back to staff menu';back.addEventListener('click',()=>{target.classList.remove('active');$('editStaffChoiceCard').classList.add('active');window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
+ if(!back){back=document.createElement('button');back.type='button';back.className='staff-subpage-back secondary full';back.textContent='← Back to staff menu';back.addEventListener('click',()=>{target.classList.remove('active');$('editStaffChoiceCard').classList.add('active');$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
  $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
