@@ -406,12 +406,6 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
 </div>
 <div id="adminHome">
- <div class="ops-launch-grid">
-  <button type="button" class="ops-launch warning" data-open-ops="early">🚦 Early warnings <span>Spot missed reports and performance gaps</span></button>
-  <button type="button" class="ops-launch appraisal" data-open-ops="friday">🏆 Friday appraisal <span>Weekly company review and recognition</span></button>
-  <button type="button" class="ops-launch history" data-open-ops="history">📈 Staff history <span>Review individual performance over time</span></button>
-  <button type="button" class="ops-launch audit" data-open-ops="audit">🛡️ Audit trail <span>See recorded changes and who made them</span></button>
- </div>
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period to update the figures</div></div>
   <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
  </div>
@@ -578,6 +572,12 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <p class="small">Collection earns up to 90 points at target. Every GH₵1,000 above a collector’s own target adds 1 point (GH₵500 adds 0.5), capped at 100 overall. Sign-ups and successful deliveries contribute the remaining 10%.</p>
 </div>
 </div><!-- existing admin reports and management tools -->
+ <div class="ops-launch-grid">
+  <button type="button" class="ops-launch warning" data-open-ops="early">🚦 Early warnings <span>Spot missed reports and performance gaps</span></button>
+  <button type="button" class="ops-launch appraisal" data-open-ops="friday">🏆 Friday appraisal <span>Weekly company review and recognition</span></button>
+  <button type="button" class="ops-launch history" data-open-ops="history">📈 Staff history <span>Review individual performance over time</span></button>
+  <button type="button" class="ops-launch audit" data-open-ops="audit">🛡️ Audit trail <span>See recorded changes and who made them</span></button>
+ </div>
 </section>
 <section id="profilePage" class="hidden">
  <div class="card">
