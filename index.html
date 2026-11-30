@@ -1106,7 +1106,7 @@ async function initializeCloudSync(){
   // name/ID records as the full performance database or write them to storage.
   portalDirectory={staff:Array.isArray(result.state?.staff)?result.state.staff:[],activators:Array.isArray(result.state?.activators)?result.state.activators:[]};
   cloudReady=true;refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
-  restorePortalSession();if(loginButton)loginButton.disabled=false;toast('✓ Secure shared database connected',4000);
+  restorePortalSession();if(loginButton)loginButton.disabled=false;toast('Status: Online',4000);
  }catch(error){cloudApplying=false;console.error(error);if(loginButton)loginButton.disabled=false;toast('DATABASE ERROR: '+(error&&error.message?error.message:String(error)),12000);}
 }
 async function loadNotifications(){
