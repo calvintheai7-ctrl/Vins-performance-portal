@@ -130,6 +130,18 @@ button:active{transform:scale(.975);filter:brightness(.94)}
  .admin-menu-panel[hidden]{display:none!important}
 .admin-menu-panel button{background:#f1f5fb;color:#17345d;border:1px solid #e0e8f3;text-align:left;padding:14px;border-radius:11px;font-weight:750}
 .admin-menu-panel button span{display:block;font-size:12px;font-weight:500;color:#64748b;margin-top:3px}
+ .admin-menu-panel button.birthday-menu-item{background:linear-gradient(120deg,#fff0f7,#fff);border:1px solid #f4b8d2;color:#a52d68;box-shadow:inset 3px 0 #ec78ad,0 4px 12px #d9468b12}
+ .admin-menu-panel button.birthday-menu-item span{color:#a65b7d}
+ .birthday-manager{background:linear-gradient(155deg,#fff8fc,#fff 65%);border:1px solid #f3c5dc}
+ .birthday-hero{background:radial-gradient(circle at 90% 10%,#ffffffb8,transparent 35%),linear-gradient(120deg,#f8c7df,#fff0f7 58%,#fff);border:1px solid #f1bfd6;border-radius:16px;padding:16px;margin:12px 0;color:#85345c}
+ .birthday-hero h2{color:#91365f;margin:5px 0}.birthday-hero p{color:#995c79;margin:0;font-size:13px}
+ .birthday-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+ .birthday-metric{background:linear-gradient(145deg,#fff,#fff1f7);border:1px solid #f2c8dc;border-radius:14px;padding:13px}
+ .birthday-metric span{display:block;font-size:12px;color:#9b6480}.birthday-metric b{display:block;font-size:25px;color:#a52d68;margin-top:3px}
+ .birthday-list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f7dce9}
+ .birthday-list-item:last-child{border-bottom:0}
+ .birthday-chip{background:#ffe4f0;color:#a52d68;border-radius:30px;padding:5px 9px;font-size:12px;font-weight:750;white-space:nowrap}
+ .birthday-action{background:#fff0f7;color:#a52d68;border:1px solid #f1bfd6;padding:7px 10px;font-size:12px}
 .admin-management-card{display:none}
 .admin-management-card.active{display:block}
 .expectation-chart{width:100%;height:auto;display:block}
@@ -763,6 +775,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
  <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
+  <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
 </div>
  <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 
@@ -853,7 +866,22 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <p class="admin-subtitle">Total sign-ups submitted by activators for the selected reporting period. Rankings are based on actual saved entries.</p><div class="summary-grid" id="activatorPortalMetrics"></div><div class="activator-podium" id="activatorPodium"></div><div class="card"><h2>⚡ Activator rankings</h2><div id="activatorPortalRows" class="rank-list"></div></div><div class="card benchmark-note"><div class="small">ACTIVATOR PERFORMANCE BENCHMARK</div><h2 style="color:white;margin:5px 0">Benchmark score</h2><p class="small">Scores rise with sign-ups and reflect current market results. 28 sign-ups ≈ 82%; 70 or more = 100%.</p><p class="small">Note: Scores adjust to team results and market conditions.</p><b id="activatorBenchmark">70 sign-ups = 100%</b></div>
 </section>
 <div id="legacyAdminReports">
-<div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>👥 Staff & team management</h2><span class="pill">All staff tools</span></div><p class="admin-subtitle">Every staff-related action is organised here.</p><div class="grid"><button class="primary" type="button" data-open-edit="add-collector">＋ Add collector</button><button class="primary" type="button" data-open-edit="add-activator">＋ Add activator</button><button class="secondary" type="button" data-open-edit="collector">✏️ Edit collector / set PIN</button><button class="secondary" type="button" data-open-edit="activator">✏️ Edit activator / set PIN</button><button class="secondary" type="button" data-open-edit="targets">🎯 Edit collector targets</button><button class="secondary" type="button" data-open-edit="history">📈 Staff history</button><button class="secondary" type="button" data-open-edit="delete">🗑️ Delete staff account</button></div></div>
+<section class="card admin-management-card birthday-manager" id="birthdayManagerCard">
+  <div class="section-head"><h2>🎂 Team birthdays 🎈</h2><span class="pill" style="background:#ffe4f0;color:#a52d68">Admin only</span></div>
+  <div class="birthday-hero"><div style="font-size:25px">🎀 🎂 🎉</div><h2>Celebrate every team member</h2><p>Record birthdays once and BRICH will keep the monthly birthday calendar updated.</p></div>
+  <div class="birthday-metrics"><div class="birthday-metric"><span>🎂 Birthdays this month</span><b id="birthdayMonthCount">0</b></div><div class="birthday-metric"><span>🎈 Birthdays recorded</span><b id="birthdayTotalCount">0</b></div></div>
+  <label for="birthdayPerson">Select team member</label><select id="birthdayPerson"><option value="">Choose a collector or activator</option></select>
+  <label for="birthdayDate">Date of birth</label><input id="birthdayDate" type="date">
+  <button class="primary full" id="saveBirthday" type="button" style="background:linear-gradient(110deg,#d94f91,#f08ab8)">💗 Save birthday</button>
+  <p class="small" id="birthdaySaveMsg" role="status" aria-live="polite"></p>
+  <div class="section-head" style="margin-top:22px"><h3 style="margin:0;color:#96365f">🎁 This month’s birthdays</h3><span class="birthday-chip" id="birthdayMonthLabel"></span></div>
+  <div id="birthdayThisMonth"><p class="small">No birthdays recorded for this month yet.</p></div>
+  <div class="section-head" style="margin-top:22px"><h3 style="margin:0;color:#96365f">🌸 Monthly birthday calendar</h3></div>
+  <div id="birthdayMonthCalendar"></div>
+  <div class="section-head" style="margin-top:22px"><h3 style="margin:0;color:#96365f">💌 Saved birthdays</h3></div>
+  <div id="birthdaySavedList"><p class="small">No birthdays saved yet.</p></div>
+ </section>
+ <div class="card admin-management-card" id="editStaffChoiceCard"><div class="section-head"><h2>👥 Staff & team management</h2><span class="pill">All staff tools</span></div><p class="admin-subtitle">Every staff-related action is organised here.</p><div class="grid"><button class="primary" type="button" data-open-edit="add-collector">＋ Add collector</button><button class="primary" type="button" data-open-edit="add-activator">＋ Add activator</button><button class="secondary" type="button" data-open-edit="collector">✏️ Edit collector / set PIN</button><button class="secondary" type="button" data-open-edit="activator">✏️ Edit activator / set PIN</button><button class="secondary" type="button" data-open-edit="targets">🎯 Edit collector targets</button><button class="secondary" type="button" data-open-edit="history">📈 Staff history</button><button class="secondary" type="button" data-open-edit="delete">🗑️ Delete staff account</button></div></div>
 <div class="card admin-management-card" id="addCollectorCard">
  <div class="section-head"><h2>＋ Add collector</h2><span class="pill">Team management</span></div>
  <label>Name</label><input id="newName" placeholder="Collector name">
@@ -978,7 +1006,7 @@ const KEY='spt-prototype-v1';
 const seed=()=>({thirdName:'Deliveries',staff:Array.from({length:15},(_,i)=>({id:'u'+(i+1),name:'Collector '+String(i+1).padStart(2,'0'),pin:'1111',cashTarget:40000,signupTarget:10,reports:{}})),activators:[]});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||seed()}catch{db=seed()}
 db.scoring=db.scoring||{collection:90,signup:7,delivery:3};if([db.scoring.collection,db.scoring.signup,db.scoring.delivery].some(v=>!Number.isFinite(Number(v))||Number(v)<0)||Math.round((Number(db.scoring.collection)+Number(db.scoring.signup)+Number(db.scoring.delivery))*10)/10!==100)db.scoring={collection:90,signup:7,delivery:3};
-db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};
+db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};db.birthdays=Array.isArray(db.birthdays)?db.birthdays:[];
 db._deletedStaff=db._deletedStaff&&typeof db._deletedStaff==='object'?db._deletedStaff:{};
 db._deletedActivators=db._deletedActivators&&typeof db._deletedActivators==='object'?db._deletedActivators:{};
 db.staff=Array.isArray(db.staff)?db.staff:[];
@@ -1732,7 +1760,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
   if(target?.id==='editStaffChoiceCard'||target?.id==='deleteStaffCard')refreshDeleteStaffSelect();
- if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();}if(target?.id==='anonymousInboxCard')loadAnonymousMessages();
+ if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();}if(target?.id==='anonymousInboxCard')loadAnonymousMessages();if(target?.id==='birthdayManagerCard')renderBirthdayManager();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
@@ -1748,6 +1776,24 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  }
  $('adminMenuPanel').classList.remove('open');$('adminMenuToggle').textContent='☰';$('adminMenuToggle').setAttribute('aria-expanded','false');
 });
+
+
+ // Birthday register and monthly overview; saved through the shared portal state.
+ function birthdayPeople(){return [...db.staff.map(x=>({id:x.id,name:x.name,type:'collector',label:'Collector'})),...db.activators.map(x=>({id:x.id,name:x.name,type:'activator',label:'Activator'}))];}
+ function renderBirthdayManager(){
+  if(role!=='admin')return;db.birthdays=Array.isArray(db.birthdays)?db.birthdays:[];
+  const people=birthdayPeople(),select=$('birthdayPerson'),current=select?.value||'';
+  if(select){select.innerHTML='<option value="">Choose a collector or activator</option>'+people.map(p=>'<option value="'+esc(p.type+':'+p.id)+'">'+esc(p.name)+' · '+p.label+'</option>').join('');if(people.some(p=>p.type+':'+p.id===current))select.value=current;}
+  const now=new Date(),month=now.getMonth(),monthName=now.toLocaleDateString(undefined,{month:'long'});
+  const entries=db.birthdays.map(b=>{const p=people.find(x=>x.type===b.type&&x.id===b.personId);return {...b,name:p?.name||b.name||'Former team member',active:!!p};});
+  const list=entries.filter(b=>Number(b.month)===month+1).sort((a,b)=>Number(a.day)-Number(b.day)||a.name.localeCompare(b.name));
+  $('birthdayMonthCount').textContent=String(list.length);$('birthdayTotalCount').textContent=String(entries.length);$('birthdayMonthLabel').textContent=monthName;
+  $('birthdayThisMonth').innerHTML=list.length?list.map(b=>'<div class="birthday-list-item"><div><b>🎂 '+esc(b.name)+'</b><div class="small">'+new Date(2000,Number(b.month)-1,Number(b.day)).toLocaleDateString(undefined,{month:'long',day:'numeric'})+'</div></div><span class="birthday-chip">🎉 '+(Number(b.day)===now.getDate()?'Today!':'Coming up')+'</span></div>').join(''):'<p class="small">No birthdays recorded for '+monthName+' yet. Add them above 💗</p>';
+  $('birthdayMonthCalendar').innerHTML=Array.from({length:12},(_,i)=>{const n=entries.filter(b=>Number(b.month)===i+1).length;return '<div class="row"><span>'+(i===month?'🎀 ':'🌸 ')+new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'})+'</span><b style="color:'+(i===month?'#c13e7b':'#7b5870')+'">'+n+' '+(n===1?'birthday':'birthdays')+'</b></div>';}).join('');
+  $('birthdaySavedList').innerHTML=entries.length?entries.slice().sort((a,b)=>Number(a.month)-Number(b.month)||Number(a.day)-Number(b.day)||a.name.localeCompare(b.name)).map(b=>'<div class="birthday-list-item"><div><b>🎈 '+esc(b.name)+'</b><div class="small">'+new Date(2000,Number(b.month)-1,Number(b.day)).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(b.year?' · Born '+b.year:'')+(b.active?'':' · Not currently active')+'</div></div><div style="display:flex;gap:6px"><button class="birthday-action" type="button" data-birthday-edit="'+esc(b.type+':'+b.personId)+'">Edit</button><button class="birthday-action" type="button" data-birthday-delete="'+esc(b.type+':'+b.personId)+'">✕</button></div></div>').join(''):'<p class="small">No birthdays saved yet.</p>';
+ }
+ $('saveBirthday')?.addEventListener('click',()=>{if(role!=='admin')return;const key=$('birthdayPerson').value,date=$('birthdayDate').value;if(!key||!date)return $('birthdaySaveMsg').textContent='Choose a team member and enter their date of birth.';const [type,...parts]=key.split(':'),personId=parts.join(':'),person=birthdayPeople().find(p=>p.type===type&&p.id===personId);if(!person)return $('birthdaySaveMsg').textContent='That team member is no longer available.';const [year,month,day]=date.split('-').map(Number);if(!year||!month||!day)return $('birthdaySaveMsg').textContent='Please enter a valid date.';db.birthdays=db.birthdays.filter(b=>!(b.type===type&&b.personId===personId));db.birthdays.push({type,personId,name:person.name,dateOfBirth:date,year,month,day});persist();renderBirthdayManager();$('birthdayDate').value='';$('birthdaySaveMsg').textContent='💗 '+person.name+'’s birthday has been saved and synced.';toast('🎂 Birthday saved');});
+ $('birthdaySavedList')?.addEventListener('click',e=>{const edit=e.target.closest('[data-birthday-edit]'),del=e.target.closest('[data-birthday-delete]');if(edit){const key=edit.dataset.birthdayEdit,b=db.birthdays.find(x=>x.type+':'+x.personId===key),p=birthdayPeople().find(x=>x.type+':'+x.id===key);if(!b)return;$('birthdayPerson').value=key;$('birthdayDate').value=b.dateOfBirth||'';$('birthdaySaveMsg').textContent='Editing '+(p?.name||b.name)+'’s birthday. Save to update it.';$('birthdayPerson').scrollIntoView({behavior:'smooth',block:'center'});return;}if(del){const key=del.dataset.birthdayDelete,b=db.birthdays.find(x=>x.type+':'+x.personId===key);if(!b||!confirm('Remove this saved birthday?'))return;db.birthdays=db.birthdays.filter(x=>x.type+':'+x.personId!==key);persist();renderBirthdayManager();toast('Birthday removed');}});
 
 // Weekly appraisal archive: Monday-Sunday weeks, with admin-controlled close/reopen.
 function dateKeyLocal(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
