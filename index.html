@@ -1723,8 +1723,10 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
 // Keep every admin detail page in the independent admin panel, not inside the hidden dashboard.
 ['brichControlCenterCard','addCollectorCard','editCollectorCard','editCollectorTargetsCard','addActivatorCard','editActivatorCard','deleteStaffCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
-// Show the complete collector ranking only inside Overall Collector Performance.
-const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('collectorsPortal'))$('collectorsPortal').appendChild(legacyRankingPanels);
+// Keep the admin overview in the requested order: activators, collectors, then collector rankings.
+const adminHome=$('adminHome'),activatorsPortal=$('activatorsPortal'),collectorsPortal=$('collectorsPortal'),legacyRankingPanels=$('legacyRankingPanels');
+[activatorsPortal,collectorsPortal].forEach(section=>{if(section){section.hidden=false;section.classList.remove('portal-view');section.querySelector('.portal-back')?.remove();adminHome.appendChild(section);}});
+if(legacyRankingPanels&&adminHome)adminHome.appendChild(legacyRankingPanels);
 function closeAdminMenu(){
  const panel=$('adminMenuPanel');panel?.classList.remove('open');
  $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
@@ -1911,6 +1913,7 @@ function buildBusinessSuggestions(){
 }
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
+ if(name==='collectors'||name==='activators'){const section=$(name+'Portal');section?.scrollIntoView({behavior:'smooth',block:'start'});return;}
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
  $(name+'Portal').hidden=false;
