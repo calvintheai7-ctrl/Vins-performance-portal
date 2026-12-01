@@ -6,6 +6,7 @@ on:
     paths:
       - 'android/**'
       - 'brich-icon.svg'
+      - 'index.html'
       - '.github/workflows/build-android.yml'
 
 jobs:
