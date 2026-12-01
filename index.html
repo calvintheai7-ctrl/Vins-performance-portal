@@ -709,6 +709,28 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 @keyframes authComplete{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 @media(max-width:420px){.work-status-grid{gap:7px}.work-status-card{min-height:158px;padding:14px 8px 12px;border-radius:14px}.work-card-medallion{width:44px;height:44px;margin-bottom:14px}.work-card-medallion span{font-size:23px}.work-status-card strong{font-size:12px}.work-status-card small{font-size:8px}.work-card-index{right:9px;top:10px;font-size:8px}.work-card-arrow{right:10px;bottom:10px}}
 @media(prefers-reduced-motion:reduce){.work-status-card,.work-card-medallion,.work-status-card:before,.auth-orbit-core,.auth-orbit-core:before,.auth-orbit-core:after,.auth-orbit-core i,.auth-loading-copy strong{animation:none!important;transition:none!important}}
+
+/* Premium floating role controls — visual-only refinement */
+.work-status-grid{gap:12px;padding:10px 3px 22px;perspective:1400px}
+.work-status-card{min-height:184px;border-radius:20px;padding:18px 12px 15px;transform:translate3d(0,-2px,0) rotateX(5deg);box-shadow:inset 0 1px 0 #ffffff70,inset 0 -20px 28px #0005,0 7px 0 color-mix(in srgb,var(--edge),#071426 58%),0 17px 28px #0007,0 0 22px color-mix(in srgb,var(--glow),transparent 72%)}
+.work-status-card:after{inset:5px;border-radius:15px;border-color:color-mix(in srgb,var(--glow),white 28%);box-shadow:inset 0 0 22px color-mix(in srgb,var(--glow),transparent 88%),0 0 10px color-mix(in srgb,var(--glow),transparent 82%)}
+.work-status-card:hover{transform:translate3d(0,-9px,18px) rotateX(1deg) rotateY(-2deg) scale(1.025);box-shadow:inset 0 1px 0 #ffffffa0,0 8px 0 color-mix(in srgb,var(--edge),#071426 48%),0 27px 42px #0009,0 0 34px color-mix(in srgb,var(--glow),transparent 42%)}
+.work-status-card.selected{transform:translate3d(0,-12px,34px) rotateX(0) scale(1.045);box-shadow:inset 0 1px 0 #ffffffb0,inset 0 0 28px color-mix(in srgb,var(--glow),transparent 76%),0 8px 0 color-mix(in srgb,var(--edge),#071426 42%),0 30px 48px #000a,0 0 40px color-mix(in srgb,var(--glow),transparent 30%)}
+.work-card-medallion{width:58px;height:58px;margin-bottom:19px;border-width:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--glow),transparent 88%),0 0 28px color-mix(in srgb,var(--glow),transparent 28%),inset 0 3px 7px #fff9,inset 0 -8px 14px #0009}
+.work-card-medallion span{font-size:29px}
+.work-status-card.admin-card{--glow:#ffe39a;--edge:#e6b84e;--tone:#6f4a12;background:radial-gradient(ellipse at 50% -12%,#fff2c566,transparent 54%),linear-gradient(145deg,#a77a2b 0%,#674715 36%,#241708 82%);border:1px solid #f3d487;box-shadow:inset 0 1px 0 #fff9df,inset 0 -22px 32px #1b100b99,0 7px 0 #4a310e,0 18px 30px #0008,0 0 28px #e8b84b38}
+.work-status-card.admin-card:before{opacity:.9;background:linear-gradient(118deg,transparent 12%,#fff9dc55 28%,transparent 43%),radial-gradient(ellipse at 50% 0%,#ffe8a788,transparent 65%),linear-gradient(145deg,#ffffff0b,transparent 55%);background-size:230% 100%,100% 100%,100% 100%}
+.work-status-card.admin-card:after{border-color:#ffedbd99;box-shadow:inset 0 0 24px #ffe9ae22,0 0 14px #f8d47a25}
+.work-status-card.admin-card .work-card-medallion{background:radial-gradient(circle at 30% 18%,#fffde6 0%,#f7d98a 20%,#bd8730 53%,#56370e 100%);border-color:#fff0b8;box-shadow:0 0 0 5px #f5d78b22,0 0 32px #f4c86b88,inset 0 3px 7px #fff,inset 0 -9px 15px #4a2c0a}
+.work-status-card.admin-card .work-card-medallion span{color:#fff8df;text-shadow:0 1px 2px #71490e,0 0 14px #fff0ad}
+.work-status-card.admin-card .work-card-index{color:#fff0c0}
+.work-status-card.admin-card strong{color:#fff5d7;text-shadow:0 2px 12px #170d02}
+.work-status-card.admin-card small{color:#f4dfb3}
+.work-status-card.admin-card .work-card-arrow{color:#ffe7a1;text-shadow:0 0 12px #ffdb7a}
+.work-status-card.admin-card:hover,.work-status-card.admin-card.selected{box-shadow:inset 0 1px 0 #fff,inset 0 0 30px #ffe8a533,0 8px 0 #52360f,0 30px 48px #000a,0 0 42px #f3c96b88}
+@media(max-width:420px){.work-status-grid{gap:8px;padding:8px 2px 18px}.work-status-card{min-height:164px;padding:15px 8px 13px;border-radius:17px}.work-card-medallion{width:47px;height:47px;margin-bottom:15px}}
+@media(prefers-reduced-motion:reduce){.work-status-grid,.work-status-card,.work-card-medallion{transform:none!important}}
+
 </style>
 </head>
 <body>
