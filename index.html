@@ -841,7 +841,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div id="adminLegacyDashboard">
 <div class="grid">
  <div class="stat-card"><div class="stat-label">Total collectors</div><div class="stat-value" id="staffCount">15</div></div>
- <div class="stat-card"><div class="stat-label">Reports submitted</div><div class="stat-value" id="reportCount">0</div></div>
+ <div class="stat-card"><div class="stat-label">Total activators</div><div class="stat-value" id="activatorCount">0</div></div>
+ <div class="stat-card"><div class="stat-label">Reports submitted this period</div><div class="stat-value" id="reportCount">0</div></div>
 </div>
 <div class="grid" style="margin-top:12px">
  <div class="stat-card"><div class="stat-label">Average collector performance</div><div class="stat-value" id="averageScore">0%</div><div class="small">Across collectors with reports</div></div>
@@ -1299,10 +1300,12 @@ function renderAdmin(){
  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();
  renderNewAdminPortal();
- const list=ranking(),reports=db.staff.reduce((n,s)=>n+Object.keys(s.reports).length,0);
+ const rows=periodRows(),reports=rows.length;
+ const byStaff=db.staff.map(s=>{const own=rows.filter(x=>x.staff.id===s.id).sort((a,b)=>b.date.localeCompare(a.date));const entry=own[0];return {s,r:entry?.r||null,v:entry?score(s,entry.r):0,date:entry?.date||''};}).sort((a,b)=>b.v-a.v);
+ const list=byStaff;
  $('staffCount').textContent=db.staff.length;
+ $('activatorCount').textContent=db.activators.length;
  $('reportCount').textContent=reports;
- const latestReports=db.staff.map(s=>latest(s)).filter(Boolean);
  $('rankingCount').textContent=db.staff.length+' collectors';
  const submitted=list.filter(x=>x.r);
  const avg=submitted.length?submitted.reduce((n,x)=>n+x.v,0)/submitted.length:0;
@@ -1310,7 +1313,7 @@ function renderAdmin(){
  $('bestScore').textContent=submitted.length?submitted[0].v+'%':'—';
  $('bestName').textContent=submitted.length?submitted[0].s.name:'Awaiting reports';
  const lowest=submitted.length?submitted[submitted.length-1]:null;
- $('lowestPerformer').innerHTML=lowest?`<div class="team-view-row"><div><b>${esc(lowest.s.name)}</b><div class="small">${performanceBadge(lowest.v)} · Latest submitted score</div></div><div style="font-size:23px;font-weight:900;color:#b42318">${lowest.v}%</div></div><div class="rank-progress"><span style="width:${lowest.v}%;background:#d94b4b"></span></div>`:'<p class="small">No submitted reports yet.</p>';
+ $('lowestPerformer').innerHTML=lowest?`<div class="team-view-row"><div><b>${esc(lowest.s.name)}</b><div class="small">${performanceBadge(lowest.v)} · Selected-period score</div></div><div style="font-size:23px;font-weight:900;color:#b42318">${lowest.v}%</div></div><div class="rank-progress"><span style="width:${lowest.v}%;background:#d94b4b"></span></div>`:'<p class="small">No submitted reports yet.</p>';
 
  thirdLabels();
  const medals=['🥇','🥈','🥉'];
