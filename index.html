@@ -641,30 +641,74 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 @media(max-width:560px){.admin-inbox-feature{padding:15px;border-radius:16px}.admin-inbox-heading{align-items:flex-start;flex-wrap:wrap}.admin-inbox-private{margin-left:69px}.admin-inbox-toolbar{align-items:flex-start;flex-direction:column}.admin-inbox-toolbar button{width:100%}}
 </style>
 <style>
-/* 3D treatment is intentionally limited to the sign-in experience. */
-#login{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#f5f8ff 100%);border:1px solid #dce7f7;box-shadow:0 3px 0 #dce5f2,0 16px 34px rgba(16,42,82,.14),0 30px 60px rgba(16,42,82,.08);perspective:1400px}
-#login .login-welcome{box-shadow:0 8px 0 rgba(5,25,58,.22),0 18px 30px rgba(5,25,58,.24);transform:translateZ(18px)}
-#login .login-card-title{color:#132b50}
-#login .role-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
-.role-3d-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px;perspective:1000px}
-.role-3d-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:142px;padding:15px 9px 13px;border:1px solid transparent;border-radius:17px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transform:rotateX(7deg) translateY(0) translateZ(0);transform-style:preserve-3d;box-shadow:0 3px 0 rgba(0,0,0,.18),0 9px 0 rgba(0,0,0,.07),0 16px 25px rgba(10,25,50,.18),inset 0 1px 0 rgba(255,255,255,.38);transition:transform .24s ease,box-shadow .24s ease,filter .24s ease;cursor:pointer}
-.role-3d-card:before{content:"";position:absolute;inset:1px;border-radius:15px;background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 48%,rgba(0,0,0,.14));z-index:-1}
-.role-3d-card:after{content:"";position:absolute;top:-55%;left:-35%;width:75%;height:150%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:rotate(25deg);pointer-events:none}
-.role-3d-card[data-role-choice="collector"]{background:linear-gradient(145deg,#0d65cb,#123a83)}
-.role-3d-card[data-role-choice="admin"]{background:linear-gradient(145deg,#f0bd45,#98600b);color:#241705}
-.role-3d-card[data-role-choice="activator"]{background:linear-gradient(145deg,#8d5bd5,#452078)}
-.role-3d-card .role-3d-icon{font-size:30px;line-height:1.2;filter:drop-shadow(0 5px 3px rgba(0,0,0,.22));transform:translateZ(24px)}
-.role-3d-card strong{font-size:12px;letter-spacing:.35px;transform:translateZ(18px)}
-.role-3d-card small{font-size:10px;line-height:1.3;opacity:.88;transform:translateZ(14px)}
-.role-3d-card[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px;transform:rotateX(0) translateY(-7px) scale(1.035) translateZ(18px);box-shadow:0 4px 0 rgba(0,0,0,.18),0 10px 0 rgba(0,0,0,.07),0 22px 32px rgba(10,25,50,.25),0 0 0 5px rgba(23,105,194,.18),inset 0 1px 0 rgba(255,255,255,.45);filter:brightness(1.08)}
-#login #continueLogin{position:relative;box-shadow:0 4px 0 #0e397c,0 10px 18px rgba(23,78,166,.25),inset 0 1px 0 rgba(255,255,255,.28);transform:translateZ(12px);transition:transform .18s ease,box-shadow .18s ease}
-#login #continueLogin:active{transform:translateY(3px);box-shadow:0 1px 0 #0e397c,0 4px 9px rgba(23,78,166,.18)}
-#login #loginCredentials{padding:14px;border:1px solid #dbe6f5;border-radius:15px;background:linear-gradient(145deg,#fff,#f0f5ff);box-shadow:0 3px 0 #dce5f2,0 10px 22px rgba(16,42,82,.1);animation:loginPanelRise .35s ease both}
-#login #loginBtn{box-shadow:0 4px 0 #0e397c,0 10px 18px rgba(23,78,166,.2)}
-@keyframes loginPanelRise{from{opacity:0;transform:translateY(12px) rotateX(-5deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
-@media(hover:hover) and (pointer:fine){.role-3d-card:hover{transform:rotateX(0) translateY(-5px) translateZ(10px);filter:brightness(1.07);box-shadow:0 4px 0 rgba(0,0,0,.18),0 10px 0 rgba(0,0,0,.07),0 22px 30px rgba(10,25,50,.22),inset 0 1px 0 rgba(255,255,255,.4)}}
-@media(max-width:390px){.role-3d-grid{gap:7px}.role-3d-card{min-height:126px;padding:12px 5px}.role-3d-card .role-3d-icon{font-size:26px}.role-3d-card strong{font-size:11px}.role-3d-card small{font-size:9px}}
-@media(prefers-reduced-motion:reduce){.role-3d-card,#login #loginCredentials{animation:none!important;transition:none!important}}
+/* BRICH holographic work-status and PIN authentication — isolated to sign-in */
+#login{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(150deg,#071426,#0a1c35 55%,#101c31);border:1px solid #385171;border-radius:24px;color:#edf5ff;box-shadow:0 26px 70px rgba(3,12,28,.22),inset 0 1px 0 rgba(255,255,255,.09)}
+#login:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,rgba(42,134,255,.19),transparent 55%),linear-gradient(120deg,transparent 20%,rgba(255,255,255,.025),transparent 70%)}
+#login>.login-welcome{border:1px solid rgba(123,177,255,.24);box-shadow:0 18px 42px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+#login .login-card-title{color:#f4f8ff;font-size:20px;letter-spacing:-.35px}
+#login .work-status-heading{position:relative;margin:18px 0 13px}
+#login .work-step{display:block;color:#79bfff;font-size:9px;font-weight:900;letter-spacing:2px;margin-bottom:7px}
+#login .work-status-heading label{color:#f4f8ff;font-size:15px;margin:0 0 4px}
+#login .work-status-heading p{margin:0;color:#9fb3cd;font-size:11px}
+.work-status-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;perspective:1100px;padding:5px 2px 15px}
+.work-status-card{--glow:#42a5ff;--edge:#348eff;--tone:#082b59;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:178px;padding:17px 11px 14px;border-radius:17px;text-align:left;color:#f7fbff;background:linear-gradient(145deg,rgba(24,76,135,.92),rgba(5,19,42,.98) 72%);border:1px solid color-mix(in srgb,var(--edge),white 24%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -18px 30px rgba(0,0,0,.24),0 13px 24px rgba(0,0,0,.27),0 0 18px color-mix(in srgb,var(--glow),transparent 82%);transform:translateZ(0) rotateX(3deg);transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s}
+.work-status-card:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.72;background:linear-gradient(118deg,transparent 18%,rgba(255,255,255,.18) 33%,transparent 47%),radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--glow),transparent 55%),transparent 60%);background-size:220% 100%,100% 100%;animation:workHoloSweep 6s linear infinite}
+.work-status-card:after{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.13);border-radius:12px;pointer-events:none;box-shadow:inset 0 0 18px rgba(255,255,255,.035)}
+.work-status-card.collector-card{--glow:#36a8ff;--edge:#258dff;background:linear-gradient(145deg,#0b4384,#071b3d 74%)}
+.work-status-card.admin-card{--glow:#ffd16b;--edge:#d6a94e;background:linear-gradient(145deg,#76501a,#30210f 72%);border-color:#b98b3c;box-shadow:inset 0 1px 0 #fff4d1, inset 0 -18px 30px #1d130c66,0 13px 24px #0005,0 0 20px #e9b94b20}
+.work-status-card.activator-card{--glow:#bd8aff;--edge:#9864ef;background:linear-gradient(145deg,#512b88,#1c103b 74%)}
+.work-status-card:hover{transform:translateY(-5px) rotateX(0) rotateY(-2deg) scale(1.015);box-shadow:inset 0 1px 0 #ffffff55,0 22px 36px #0006,0 0 28px color-mix(in srgb,var(--glow),transparent 55%)}
+.work-status-card:active{transform:translateY(-2px) scale(.985)}
+.work-status-card.selected{transform:translateY(-9px) translateZ(34px) rotateX(0) scale(1.035);border-color:var(--glow);box-shadow:inset 0 1px 0 #ffffff88,inset 0 0 24px color-mix(in srgb,var(--glow),transparent 80%),0 24px 42px #0008,0 0 0 1px var(--glow),0 0 34px color-mix(in srgb,var(--glow),transparent 42%)}
+.work-card-medallion{position:relative;display:grid;place-items:center;width:52px;height:52px;margin:2px auto 17px;border-radius:50%;background:radial-gradient(circle at 32% 22%,#ffffff55,transparent 30%),linear-gradient(145deg,color-mix(in srgb,var(--glow),white 12%),color-mix(in srgb,var(--tone),black 30%));border:1px solid color-mix(in srgb,var(--glow),white 35%);box-shadow:0 0 0 4px color-mix(in srgb,var(--glow),transparent 88%),0 0 22px color-mix(in srgb,var(--glow),transparent 40%),inset 0 2px 5px #fff7,inset 0 -6px 12px #0007;transform:translateZ(25px);animation:medallionFloat 3.4s ease-in-out infinite}
+.work-card-medallion span{font-size:27px;font-weight:900;color:white;text-shadow:0 0 12px var(--glow)}
+.work-card-index{position:absolute;right:13px;top:13px;font-size:9px;letter-spacing:1px;color:#ffffff80;font-weight:850}
+.work-status-card strong{display:block;font-size:14px;letter-spacing:.2px;font-weight:900;text-shadow:0 2px 10px #0008}
+.work-status-card small{display:block;margin-top:4px;font-size:9px;line-height:1.3;color:#d6e6fa;white-space:normal}
+.work-card-arrow{position:absolute;right:13px;bottom:13px;color:var(--glow);font-size:16px;opacity:.8}
+.work-card-orbit{position:absolute;width:100px;height:100px;border:1px solid color-mix(in srgb,var(--glow),transparent 68%);border-radius:50%;right:-52px;top:-54px;box-shadow:0 0 16px color-mix(in srgb,var(--glow),transparent 65%);pointer-events:none}
+.work-status-card.selected .work-card-orbit{width:160px;height:160px;right:-78px;top:-90px;transition:all .4s}
+#continueLogin{position:relative;background:linear-gradient(110deg,#0d5fc2,#248dff 58%,#57caff);border:1px solid #85caff;color:#fff;border-radius:13px;box-shadow:0 9px 22px #1479e955,inset 0 1px 0 #ffffff75;letter-spacing:.3px}
+#continueLogin[hidden]{display:none}
+#loginCredentials{position:relative}
+#loginCredentials .small,#loginCredentials label{color:#b9cce4}
+#loginCredentials input,#loginCredentials select{background:#f7faff;color:#12233d;border:1px solid #8ba9ce}
+#loginBtn{position:relative;overflow:hidden;isolation:isolate;min-height:50px;background:linear-gradient(145deg,#277ee0,#0b3974 72%);border:1px solid #83c8ff;color:#fff;box-shadow:0 9px 20px #168bff38,inset 0 1px 0 #ffffff88,inset 0 -5px 10px #061a3c66;letter-spacing:1px}
+#loginBtn.is-authenticating{background:linear-gradient(145deg,#b4eaff,#1263b8 36%,#061c40 100%);border-color:#9deaff;box-shadow:0 0 0 1px #4bdcff,0 0 18px #25baffaa,0 12px 28px #0008,inset 0 2px 0 #fff9,inset 0 -8px 14px #03142e}
+#loginBtn.is-authenticating:before{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid transparent;border-top-color:#b8f5ff;border-right-color:#36baff;filter:drop-shadow(0 0 7px #36d5ff);animation:authEdgeSpin 1.2s linear infinite}
+#loginBtn.auth-failed{background:linear-gradient(145deg,#ff9b9b,#a91f36 70%);border-color:#ffb4b4;box-shadow:0 0 22px #f0445066,inset 0 1px 0 #fff8}
+.auth-loading-visual{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;min-height:102px;margin-top:12px;padding:13px;border:1px solid #3f8cc7;border-radius:16px;background:radial-gradient(ellipse at 50% 50%,#123c66,#07182d 72%);box-shadow:inset 0 1px 0 #ffffff20,0 12px 25px #0005;overflow:hidden}
+.auth-loading-visual[hidden]{display:none}
+.auth-orbit-core{position:relative;flex:0 0 68px;width:68px;height:68px;border:1px solid #55cfff66;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 18px #16aaff44,inset 0 0 16px #16aaff22;animation:authPulse 1.5s ease-in-out infinite}
+.auth-orbit-core:before,.auth-orbit-core:after{content:"";position:absolute;inset:-7px;border:2px solid transparent;border-top-color:#8cecff;border-bottom-color:#248fff;border-radius:50%;filter:drop-shadow(0 0 6px #31caff);animation:authRingSpin 1.3s linear infinite}
+.auth-orbit-core:after{inset:-13px;border-top-color:#fff;border-left-color:#238cff;opacity:.65;animation-duration:2.2s;animation-direction:reverse}
+.auth-orbit-core i{position:absolute;inset:8px;border:1px dashed #61caff77;border-radius:50%;animation:authRingSpin 5s linear infinite}
+.auth-orbit-core i:nth-child(2){inset:15px;animation-direction:reverse;animation-duration:3.2s}
+.auth-orbit-core i:nth-child(3){inset:22px;border-style:solid;animation-duration:2.4s}
+.auth-orbit-core b{font-size:21px;color:#dffaff;text-shadow:0 0 14px #3ed5ff}
+.auth-loading-copy strong{display:block;font-size:11px;letter-spacing:2px;color:#dffaff;text-shadow:0 0 12px #39caff;animation:authTextPulse 1.3s ease-in-out infinite}
+.auth-loading-copy span{display:block;margin-top:6px;font-size:10px;color:#9bbbd8}
+.auth-loading-visual.auth-failed{border-color:#f87171;background:radial-gradient(ellipse at 50% 50%,#642232,#1b0b1a 75%);animation:authErrorShake .36s ease}
+.auth-loading-visual.auth-failed .auth-orbit-core{border-color:#ff8585;box-shadow:0 0 20px #ef444466}
+.auth-loading-visual.auth-failed .auth-orbit-core:before{border-top-color:#ff8d8d;border-bottom-color:#ef4444}
+.auth-loading-visual.auth-failed .auth-loading-copy strong{color:#ffc2c2;text-shadow:0 0 12px #f04450}
+.auth-loading-visual.auth-success .auth-orbit-core:before,.auth-loading-visual.auth-success .auth-orbit-core:after{border-color:#65f0ba}
+.auth-loading-visual.auth-success .auth-loading-copy strong{color:#a7f3d0}
+.auth-completion-flash{position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);display:flex;align-items:center;gap:11px;padding:15px 21px;border:1px solid #70edc0;border-radius:16px;background:linear-gradient(145deg,#0d473f,#071e2c);color:#d7fff0;box-shadow:0 0 0 100vmax #03101b44,0 0 35px #32d9a377,inset 0 1px 0 #fff5;opacity:0;pointer-events:none}
+.auth-completion-flash[hidden]{display:none}
+.auth-completion-flash.show{animation:authComplete .68s cubic-bezier(.2,.8,.2,1) both}
+.auth-completion-flash span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#16a77a;color:white;font-weight:950;box-shadow:0 0 18px #40edb1}
+.auth-completion-flash strong{font-size:10px;letter-spacing:1.7px;white-space:nowrap}
+@keyframes workHoloSweep{0%{background-position:220% 0,0 0}100%{background-position:-220% 0,0 0}}
+@keyframes medallionFloat{0%,100%{transform:translate3d(0,0,25px) rotateY(-8deg)}50%{transform:translate3d(0,-5px,25px) rotateY(8deg)}}
+@keyframes authRingSpin{to{transform:rotate(360deg)}}
+@keyframes authEdgeSpin{to{transform:rotate(360deg)}}
+@keyframes authPulse{0%,100%{transform:scale(.96);filter:brightness(.9)}50%{transform:scale(1.04);filter:brightness(1.25)}}
+@keyframes authTextPulse{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes authErrorShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes authComplete{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@media(max-width:420px){.work-status-grid{gap:7px}.work-status-card{min-height:158px;padding:14px 8px 12px;border-radius:14px}.work-card-medallion{width:44px;height:44px;margin-bottom:14px}.work-card-medallion span{font-size:23px}.work-status-card strong{font-size:12px}.work-status-card small{font-size:8px}.work-card-index{right:9px;top:10px;font-size:8px}.work-card-arrow{right:10px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.work-status-card,.work-card-medallion,.work-status-card:before,.auth-orbit-core,.auth-orbit-core:before,.auth-orbit-core:after,.auth-orbit-core i,.auth-loading-copy strong{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -713,16 +757,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <h2 class="login-card-title">Sign in to continue</h2>
 <div id="offlineLoginNotice" role="status" aria-live="polite"><strong>📡 You’re offline</strong>No internet connection detected. Connect to the internet and try signing in again.</div>
 <div id="roleStep">
-<label for="role">Step 1 · Select your work status</label>
-<select id="role" class="account-select role-source" aria-hidden="true" tabindex="-1">
-<option value="" selected disabled>Choose Collector, Admin or Activator</option>
-<option value="collector">👥 Collector</option><option value="admin">🛡️ Admin</option><option value="activator">⚡ Activator</option></select>
-<div class="role-3d-grid" role="group" aria-label="Choose your work status">
-<button class="role-3d-card" type="button" data-role-choice="collector" aria-pressed="false"><span class="role-3d-icon">👥</span><strong>COLLECTOR</strong><small>Collections &amp; reports</small></button>
-<button class="role-3d-card" type="button" data-role-choice="admin" aria-pressed="false"><span class="role-3d-icon">🛡️</span><strong>ADMIN</strong><small>Management &amp; insights</small></button>
-<button class="role-3d-card" type="button" data-role-choice="activator" aria-pressed="false"><span class="role-3d-icon">⚡</span><strong>ACTIVATOR</strong><small>Customer sign-ups</small></button>
+<div class="work-status-heading"><span class="work-step">01 / ACCESS PROFILE</span><label>Choose your work status</label><p>Select the workspace assigned to your account.</p></div>
+<div class="work-status-grid" role="group" aria-label="Choose your work status">
+ <button class="work-status-card collector-card" type="button" data-work-role="collector" aria-pressed="false"><span class="work-card-orbit" aria-hidden="true"></span><span class="work-card-medallion" aria-hidden="true"><span>♙</span></span><span class="work-card-index">01</span><strong>Collector</strong><small>Collection workspace</small><span class="work-card-arrow" aria-hidden="true">↗</span></button>
+ <button class="work-status-card admin-card" type="button" data-work-role="admin" aria-pressed="false"><span class="work-card-orbit" aria-hidden="true"></span><span class="work-card-medallion" aria-hidden="true"><span>✧</span></span><span class="work-card-index">02</span><strong>Admin</strong><small>Management console</small><span class="work-card-arrow" aria-hidden="true">↗</span></button>
+ <button class="work-status-card activator-card" type="button" data-work-role="activator" aria-pressed="false"><span class="work-card-orbit" aria-hidden="true"></span><span class="work-card-medallion" aria-hidden="true"><span>ϟ</span></span><span class="work-card-index">03</span><strong>Activator</strong><small>Growth workspace</small><span class="work-card-arrow" aria-hidden="true">↗</span></button>
 </div>
-<button class="primary full" id="continueLogin" type="button">Continue</button>
+<select id="role" class="account-select" hidden aria-hidden="true" tabindex="-1"><option value="" selected disabled>Choose work status</option><option value="collector">Collector</option><option value="admin">Admin</option><option value="activator">Activator</option></select>
+<button class="primary full" id="continueLogin" type="button" hidden>Continue</button>
 </div>
 <div id="loginCredentials" class="hidden">
 <div class="small" id="selectedWorkStatus"></div>
@@ -730,11 +772,13 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div id="activatorChoice" class="hidden"><label for="activatorSelect">Step 2 · Select your activator account</label><select id="activatorSelect"></select></div>
 <label for="pin">Step 3 · Enter your PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Enter your account PIN" autocomplete="current-password">
 <button class="primary full" id="loginBtn">Sign in</button>
+<div id="authLoadingVisual" class="auth-loading-visual" hidden role="status" aria-live="polite"><div class="auth-orbit-core"><i></i><i></i><i></i><b>✦</b></div><div class="auth-loading-copy"><strong>AUTHENTICATING</strong><span>Establishing secure session</span></div></div>
 <button class="secondary full" id="backToRole" type="button">← Change work status</button>
 <p id="loginError" class="small danger"></p>
 <p class="small" id="loginHint">Select your profile and enter your PIN.</p>
 </div>
 </section>
+<div id="authCompletionFlash" class="auth-completion-flash" hidden aria-hidden="true"><span>✓</span><strong>ACCESS VERIFIED</strong></div>
 <section id="anonymousMessageCard" class="card public-anonymous-message collapsed" aria-labelledby="anonymousMessageTitle">
  <button type="button" class="anonymous-public-toggle" id="anonymousMessageToggle" aria-expanded="false" aria-controls="anonymousMessageForm"><span id="anonymousMessageTitle">✉️ Anonymous message to management</span><span id="anonymousMessageChevron" aria-hidden="true">＋</span></button>
  <div id="anonymousMessageForm" hidden>
@@ -1201,14 +1245,16 @@ async function login(){
  const selectedRole=$('role').value,pin=$('pin').value;
  const actorId=selectedRole==='admin'?'admin':selectedRole==='activator'?$ ('activatorSelect').value:$('collector').value;
  if(!selectedRole||!actorId||!pin){$('loginError').textContent='Choose your profile and enter your PIN.';return;}
- const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';$('loginError').textContent='';
+ const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';button.classList.add('is-authenticating');$('authLoadingVisual').hidden=false;$('authLoadingVisual').classList.remove('auth-failed','auth-success');$('loginError').textContent='';
  try{
   const result=await apiRequest('login',{role:selectedRole,actorId,pin},false);
   portalAuthToken=result.token;role=result.user.role;cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
   active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
+  button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
+  const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},720);}
   localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
- }catch(error){portalAuthToken='';$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');}
+ }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
 }
 function restorePortalSession(){
@@ -1409,14 +1455,21 @@ function renderAdmin(){
  };
 }
 function resetLoginFlow(){
- $('role').value='';document.querySelectorAll('[data-role-choice]').forEach(card=>card.setAttribute('aria-pressed','false'));$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
+ $('role').value='';$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
  $('collectorChoice').classList.add('hidden');$('activatorChoice').classList.add('hidden');
+ $('continueLogin').hidden=true;
+ document.querySelectorAll('[data-work-role]').forEach(card=>{card.classList.remove('selected');card.setAttribute('aria-pressed','false');});
+ $('authLoadingVisual').hidden=true;$('authLoadingVisual').classList.remove('auth-failed','auth-success');
+ $('loginBtn').classList.remove('is-authenticating','auth-success','auth-failed');
  $('pin').value='';$('loginError').textContent='';
 }
-document.querySelectorAll('[data-role-choice]').forEach(button=>button.addEventListener('click',()=>{
- const value=button.dataset.roleChoice;
- $('role').value=value;
- document.querySelectorAll('[data-role-choice]').forEach(card=>card.setAttribute('aria-pressed',String(card===button)));
+document.querySelectorAll('[data-work-role]').forEach(card=>card.addEventListener('click',()=>{
+ const selected=card.dataset.workRole;
+ $('role').value=selected;
+ document.querySelectorAll('[data-work-role]').forEach(item=>{
+  const active=item===card;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));
+ });
+ $('continueLogin').hidden=false;$('loginError').textContent='';
 }));
 $('continueLogin').addEventListener('click',()=>{
  const selected=$('role').value;
