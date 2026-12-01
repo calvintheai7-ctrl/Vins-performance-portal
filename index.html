@@ -654,6 +654,67 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
   #login .role-3d-card:after{animation:none}
 }
 
+
+/* Alternate holographic prism 3D work-status design — login only */
+#login .role-3d-grid{perspective:1800px;gap:14px}
+#login .role-3d-card{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:164px;padding:18px 10px 15px;border:1px solid rgba(255,255,255,.2);
+  border-radius:23px;
+  transform:perspective(1200px) rotateX(11deg) rotateY(-3deg) translateZ(0);
+  background-color:#10294b;
+  box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -1px 0 rgba(0,0,0,.25) inset,
+    0 9px 0 rgba(3,12,29,.25),0 22px 38px rgba(3,12,29,.3);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,filter .28s ease;
+  animation:prismHover 5s ease-in-out infinite;
+}
+#login .role-3d-card:before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;padding:1.5px;
+  background:conic-gradient(from var(--prism-angle,0deg),rgba(255,255,255,.12),rgba(255,255,255,.95),rgba(255,255,255,.12),rgba(255,255,255,.65),rgba(255,255,255,.12));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  animation:prismOrbit 7s linear infinite;
+}
+#login .role-3d-card:after{
+  content:"";position:absolute;inset:-70% -45%;z-index:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.26) 49%,rgba(255,255,255,.04) 54%,transparent 62%);
+  transform:translateX(-70%) rotate(12deg);
+  animation:prismSweep 5.8s ease-in-out infinite;
+}
+#login .role-3d-card[data-role-choice="collector"]{
+  background:radial-gradient(ellipse at 50% -15%,#75c8ff 0%,transparent 42%),linear-gradient(145deg,#174f91,#071d42 78%);
+  box-shadow:0 1px 0 #b8e4ff88 inset,0 -1px 0 #00122d inset,0 9px 0 #06152c,0 22px 38px #061a38aa,0 0 24px #218dff30;
+}
+#login .role-3d-card[data-role-choice="admin"]{
+  color:#fff8e6;background:radial-gradient(ellipse at 50% -15%,#fff0b5 0%,transparent 42%),linear-gradient(145deg,#9d701d,#392407 80%);
+  box-shadow:0 1px 0 #fff2c488 inset,0 -1px 0 #2c1900 inset,0 9px 0 #302006,0 22px 38px #251800aa,0 0 24px #f6bd4930;
+}
+#login .role-3d-card[data-role-choice="activator"]{
+  background:radial-gradient(ellipse at 50% -15%,#e0c4ff 0%,transparent 42%),linear-gradient(145deg,#6941a9,#241044 80%);
+  box-shadow:0 1px 0 #e6d2ff88 inset,0 -1px 0 #18072d inset,0 9px 0 #1c0d31,0 22px 38px #1b0a31aa,0 0 24px #a66bff30;
+}
+#login .role-3d-card .role-3d-icon{
+  width:55px;height:55px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.7);
+  background:radial-gradient(circle at 32% 25%,rgba(255,255,255,.8),rgba(255,255,255,.15) 35%,rgba(0,0,0,.28) 78%);
+  box-shadow:0 0 0 5px rgba(255,255,255,.07),0 8px 0 rgba(0,0,0,.2),0 14px 28px rgba(0,0,0,.3),inset 0 2px 5px rgba(255,255,255,.35);
+  transform:translateZ(38px);animation:prismIcon 3.8s ease-in-out infinite;
+}
+#login .role-3d-card strong,#login .role-3d-card small{position:relative;z-index:2;transform:translateZ(25px)}
+#login .role-3d-card[aria-pressed="true"]{
+  outline:2px solid rgba(255,255,255,.95);outline-offset:4px;
+  transform:perspective(1200px) rotateX(0) rotateY(0) translateY(-9px) translateZ(35px) scale(1.045);
+  box-shadow:0 1px 0 #fff9 inset,0 13px 0 rgba(0,0,0,.2),0 30px 48px rgba(0,0,0,.34),0 0 30px rgba(255,255,255,.2);
+  filter:brightness(1.13);
+}
+@keyframes prismHover{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -7px;rotate:.4deg}}
+@keyframes prismOrbit{to{--prism-angle:360deg}}
+@keyframes prismSweep{0%,55%,100%{transform:translateX(-70%) rotate(12deg);opacity:0}72%{opacity:1}92%{transform:translateX(70%) rotate(12deg);opacity:0}}
+@keyframes prismIcon{0%,100%{transform:translateY(0) translateZ(38px)}50%{transform:translateY(-6px) translateZ(44px)}}
+@media(hover:hover) and (pointer:fine){#login .role-3d-card:hover{transform:perspective(1200px) rotateX(2deg) rotateY(0) translateY(-8px) translateZ(22px) scale(1.025);filter:brightness(1.12)}}
+@media(max-width:390px){#login .role-3d-grid{gap:8px}#login .role-3d-card{min-height:145px;padding:14px 5px}#login .role-3d-card .role-3d-icon{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){#login .role-3d-card,#login .role-3d-card:before,#login .role-3d-card:after,#login .role-3d-card .role-3d-icon{animation:none!important}}
+
 </style>
 
 <style>
