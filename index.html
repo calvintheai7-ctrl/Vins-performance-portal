@@ -624,6 +624,36 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 #brichControlCenterCard>.card{border:1px solid #e8edf5;border-radius:15px;box-shadow:0 5px 18px rgba(24,48,80,.05)}
 @media(max-width:560px){#collectorsPortal,#activatorsPortal{padding:13px;border-radius:18px}}
 
+
+/* BRICH premium secure sign-in cinematic */
+#brichAuthCinematic{position:fixed;inset:0;z-index:100002;display:none;place-items:center;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#142e4d 0,#091629 38%,#030711 78%);color:#f4f7ff;opacity:0;pointer-events:none}
+#brichAuthCinematic.active{display:grid;opacity:1;pointer-events:auto;animation:brichAuthFadeIn .45s ease both}
+#brichAuthCinematic.leaving{opacity:0;transition:opacity .48s ease}
+#brichAuthCinematic:before{content:"";position:absolute;inset:-35%;z-index:-2;background:conic-gradient(from 0deg at 50% 50%,transparent 0 28%,#6bcfff10 34%,transparent 42% 65%,#d7b56b0c 72%,transparent 82%);animation:brichAuthAmbient 24s linear infinite}
+#brichAuthCinematic:after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,#02050cbd 100%)}
+#brichAuthCinematic .ba-grid{position:absolute;inset:0;opacity:.12;background-image:linear-gradient(#8bb8d822 1px,transparent 1px),linear-gradient(90deg,#8bb8d822 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at center,#000,transparent 70%);transform:perspective(600px) rotateX(62deg) scale(1.7) translateY(18%);transform-origin:center bottom}
+#brichAuthCinematic canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#brichAuthCinematic .ba-content{position:relative;z-index:2;width:min(92vw,620px);display:flex;flex-direction:column;align-items:center;text-align:center}
+#brichAuthCinematic .ba-kicker{font-size:10px;letter-spacing:.34em;font-weight:800;color:#b9c9df;text-transform:uppercase;opacity:0;animation:brichAuthRise .8s .18s forwards}
+#brichAuthCinematic .ba-stage{position:relative;width:min(66vw,330px);aspect-ratio:1;display:grid;place-items:center;margin:4px 0 -4px;perspective:1000px}
+#brichAuthCinematic .ba-stage:before{content:"";position:absolute;width:76%;height:76%;border-radius:50%;border:1px solid #6edbff00;animation:brichAuthHalo 2.8s .5s ease-out both}
+#brichAuthCinematic .ba-logo-shell{position:relative;width:58%;aspect-ratio:1;display:grid;place-items:center;transform-style:preserve-3d;opacity:0;transform:translateY(32px) rotateX(32deg) rotateY(-28deg) scale(.58);animation:brichAuthLogo 1.65s .28s cubic-bezier(.16,.86,.24,1) forwards}
+#brichAuthCinematic .ba-logo-shell:before{content:"";position:absolute;inset:5%;border-radius:28%;background:linear-gradient(145deg,#193e5c,#06101e 62%);box-shadow:0 30px 65px #000b,inset 0 1px 0 #ffffff32,inset 0 -2px 0 #000;transform:translateZ(-18px);filter:drop-shadow(0 0 30px #46cfff26)}
+#brichAuthCinematic .ba-logo-shell:after{content:"";position:absolute;inset:8%;border-radius:25%;border:1px solid #d8bd7a66;transform:translateZ(-5px);box-shadow:inset 0 0 22px #d5b76b14,0 0 22px #4fcfff24}
+#brichAuthCinematic .ba-logo{position:relative;z-index:2;width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 8px 2px #020712) drop-shadow(0 0 12px #60d9ff66) saturate(1.12);transform:translateZ(26px);animation:brichAuthFloat 4.5s 2s ease-in-out infinite}
+#brichAuthCinematic .ba-ring{position:absolute;width:86%;height:86%;border-radius:50%;border:1px solid transparent;border-top-color:#8be7ff;border-right-color:#d9b76b;transform:rotateX(72deg) rotateZ(-25deg);opacity:0;filter:drop-shadow(0 0 9px #60dfff);animation:brichAuthRingIn 1.4s .72s forwards,brichAuthRingSpin 11s 2s linear infinite}
+#brichAuthCinematic .ba-ring.second{width:103%;height:103%;border-top-color:#d8b96b;border-right-color:#4bbfff;animation:brichAuthRingIn 1.4s .95s forwards,brichAuthRingReverse 16s 2s linear infinite}
+#brichAuthCinematic .ba-reflection{position:absolute;bottom:7%;width:65%;height:12%;border-radius:50%;background:#53cfff;filter:blur(30px);opacity:.24}
+#brichAuthCinematic .ba-brand{font-size:clamp(27px,6vw,42px);font-weight:900;letter-spacing:.34em;padding-left:.34em;line-height:1;background:linear-gradient(180deg,#fff 10%,#dbe8f6 45%,#8ea8c6 100%);color:transparent;background-clip:text;-webkit-background-clip:text;opacity:0;animation:brichAuthRise .9s 1.28s forwards}
+#brichAuthCinematic .ba-tag{margin-top:12px;font-size:10px;letter-spacing:.3em;color:#c9b47e;font-weight:800;text-transform:uppercase;opacity:0;animation:brichAuthRise .8s 1.55s forwards}
+#brichAuthCinematic .ba-rule{width:min(250px,65vw);height:1px;margin:24px auto 17px;background:linear-gradient(90deg,transparent,#bba56b,#6dcfff,transparent);transform:scaleX(0);animation:brichAuthRule .9s 1.7s forwards}
+#brichAuthCinematic .ba-status{display:flex;align-items:center;gap:10px;color:#dce8f6;font-size:10px;letter-spacing:.2em;font-weight:800;text-transform:uppercase;opacity:0;animation:brichAuthRise .7s 1.85s forwards}
+#brichAuthCinematic .ba-dot{width:6px;height:6px;border-radius:50%;background:#8ce9ff;box-shadow:0 0 12px #6edfff;animation:brichAuthBlink 1s infinite}
+#brichAuthCinematic .ba-sub{margin-top:9px;color:#8da4bf;font-size:11px;opacity:0;animation:brichAuthRise .7s 2s forwards}
+#brichAuthCinematic .ba-footer{position:absolute;z-index:4;bottom:max(24px,env(safe-area-inset-bottom));font-size:9px;letter-spacing:.24em;color:#71849c;text-transform:uppercase}
+@keyframes brichAuthFadeIn{from{opacity:0}to{opacity:1}}@keyframes brichAuthAmbient{to{transform:rotate(360deg)}}@keyframes brichAuthRise{to{opacity:1;transform:translateY(0)}}@keyframes brichAuthLogo{0%{opacity:0;transform:translateY(32px) rotateX(32deg) rotateY(-28deg) scale(.58)}65%{opacity:1;transform:translateY(-4px) rotateX(-5deg) rotateY(7deg) scale(1.05)}100%{opacity:1;transform:translateY(0) rotateX(0) rotateY(0) scale(1)}}@keyframes brichAuthFloat{0%,100%{transform:translateZ(26px) translateY(0) rotateY(-2deg)}50%{transform:translateZ(38px) translateY(-7px) rotateY(2deg)}}@keyframes brichAuthHalo{0%{border-color:#6edbff00;box-shadow:0 0 0 0 #5bd8ff00;transform:scale(.5)}45%{border-color:#6edbffcc;box-shadow:0 0 65px 12px #5bd8ff33;transform:scale(1.08)}100%{border-color:#6edbff28;box-shadow:0 0 35px 4px #5bd8ff12;transform:scale(1)}}@keyframes brichAuthRingIn{from{opacity:0;scale:.65}to{opacity:.85;scale:1}}@keyframes brichAuthRingSpin{to{transform:rotateX(72deg) rotateZ(335deg)}}@keyframes brichAuthRingReverse{to{transform:rotateX(72deg) rotateZ(-325deg)}}@keyframes brichAuthRule{to{transform:scaleX(1)}}@keyframes brichAuthBlink{50%{opacity:.3;box-shadow:0 0 2px #6edfff}}
+@media(prefers-reduced-motion:reduce){#brichAuthCinematic *,#brichAuthCinematic *:before,#brichAuthCinematic *:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style>
 
 <style>
@@ -787,6 +817,19 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <p class="small" id="loginHint">Select your profile and enter your PIN.</p>
 </div>
 </section>
+
+<div id="brichAuthCinematic" aria-hidden="true">
+ <div class="ba-grid"></div><canvas id="brichAuthParticles"></canvas>
+ <div class="ba-content">
+  <div class="ba-kicker">A smarter standard of performance</div>
+  <div class="ba-stage"><div class="ba-ring"></div><div class="ba-ring second"></div><div class="ba-logo-shell"><img class="ba-logo" src="/brich-icon.svg" alt="BRICH"></div><div class="ba-reflection"></div></div>
+  <div class="ba-brand">BRICH</div><div class="ba-tag">Performance · Precision · Progress</div>
+  <div class="ba-rule"></div><div class="ba-status"><span class="ba-dot"></span><span>Authenticating secure access</span></div>
+  <div class="ba-sub">Establishing your protected workspace</div>
+ </div>
+ <div class="ba-footer">BRICH COMPANY LTD. · SECURE ACCESS</div>
+</div>
+
 <div id="authCompletionFlash" class="auth-completion-flash" hidden aria-hidden="true"><span>✓</span><strong>ACCESS VERIFIED</strong></div>
 <section id="anonymousMessageCard" class="card public-anonymous-message collapsed" aria-labelledby="anonymousMessageTitle">
  <button type="button" class="anonymous-public-toggle" id="anonymousMessageToggle" aria-expanded="false" aria-controls="anonymousMessageForm"><span id="anonymousMessageTitle">✉️ Anonymous message to management</span><span id="anonymousMessageChevron" aria-hidden="true">＋</span></button>
@@ -1249,22 +1292,39 @@ function showSignedInPortal(){
  else if(role==='activator')renderActivator();
  else renderAdmin();
 }
+
+function showBrichAuthCinematic(){
+ const overlay=$('brichAuthCinematic');if(!overlay)return;
+ overlay.classList.remove('leaving','active');void overlay.offsetWidth;overlay.classList.add('active');overlay.setAttribute('aria-hidden','false');
+ const canvas=$('brichAuthParticles');if(!canvas)return;
+ const ctx=canvas.getContext('2d');const d=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(innerWidth*d);canvas.height=Math.round(innerHeight*d);ctx.setTransform(d,0,0,d,0,0);
+ const cx=innerWidth/2,cy=innerHeight*.42,pts=[];
+ for(let i=0;i<145;i++){const a=Math.random()*Math.PI*2,v=1.1+Math.random()*5.2;pts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:55+Math.random()*55,r:.7+Math.random()*1.8,h:Math.random()>.72?42:190+Math.random()*28});}
+ let frame=0;const draw=()=>{if(!overlay.classList.contains('active'))return;ctx.clearRect(0,0,innerWidth,innerHeight);let alive=false;for(const p of pts){if(p.life<=0)continue;alive=true;p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.life--;ctx.globalAlpha=Math.min(1,p.life/32)*.85;ctx.fillStyle='hsla('+p.h+',90%,75%,1)';ctx.shadowBlur=11;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;ctx.shadowBlur=0;if(alive)requestAnimationFrame(draw);};
+ requestAnimationFrame(draw);
+}
+function hideBrichAuthCinematic(){
+ const overlay=$('brichAuthCinematic');if(!overlay||!overlay.classList.contains('active'))return Promise.resolve();
+ overlay.classList.add('leaving');return new Promise(resolve=>setTimeout(()=>{overlay.classList.remove('active','leaving');overlay.setAttribute('aria-hidden','true');resolve();},500));
+}
+
 async function login(){
  if(!navigator.onLine){updateOfflineLoginNotice();$('loginError').textContent='You are offline. Connect to the internet before signing in.';return;}
  const selectedRole=$('role').value,pin=$('pin').value;
  const actorId=selectedRole==='admin'?'admin':selectedRole==='activator'?$ ('activatorSelect').value:$('collector').value;
  if(!selectedRole||!actorId||!pin){$('loginError').textContent='Choose your profile and enter your PIN.';return;}
- const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';button.classList.add('is-authenticating');$('authLoadingVisual').hidden=false;$('authLoadingVisual').classList.remove('auth-failed','auth-success');$('loginError').textContent='';
+ const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';button.classList.add('is-authenticating');$('authLoadingVisual').hidden=true;$('authLoadingVisual').classList.remove('auth-failed','auth-success');$('loginError').textContent='';showBrichAuthCinematic();
  try{
   const result=await apiRequest('login',{role:selectedRole,actorId,pin},false);
-  await new Promise(resolve=>setTimeout(resolve,500));
+  await new Promise(resolve=>setTimeout(resolve,2800));
   portalAuthToken=result.token;role=result.user.role;cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
   active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
   button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
   const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},720);}
-  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
- }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
+  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();await hideBrichAuthCinematic();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
+ }catch(error){await hideBrichAuthCinematic();portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
 }
 function restorePortalSession(){
