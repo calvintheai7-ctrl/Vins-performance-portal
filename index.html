@@ -641,46 +641,30 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 @media(max-width:560px){.admin-inbox-feature{padding:15px;border-radius:16px}.admin-inbox-heading{align-items:flex-start;flex-wrap:wrap}.admin-inbox-private{margin-left:69px}.admin-inbox-toolbar{align-items:flex-start;flex-direction:column}.admin-inbox-toolbar button{width:100%}}
 </style>
 <style>
-
-/* BRICH 3D interface layer — preserves existing component colours and layout */
-:root{--brich-depth:0 2px 0 rgba(255,255,255,.82) inset,0 -2px 0 rgba(15,35,65,.045) inset,0 7px 0 rgba(15,35,65,.045),0 13px 24px rgba(15,35,65,.12),0 22px 42px rgba(15,35,65,.07)}
-.card,.stat-card,.portal-view,.portal-card,.admin-hero,.summary-tile,.rank-item,.ops-item,.ops-kpi,.appraisal-week,.detail-card,.business-advice,.admin-inbox-feature,.admin-management-card,.admin-menu-panel,.expectation-metric,.monthly-appraisal-card,.ai-panel,.admin-period{
- position:relative;transform:perspective(1100px) translateZ(0);transform-style:preserve-3d;
- box-shadow:var(--brich-depth);border-top-color:rgba(255,255,255,.82)
-}
-.portal-card,.ops-launch,.ai-launch,.admin-menu-panel button,.admin-menu-btn,.signout-btn,.primary,.secondary,.view-btn,.appraisal-action{
- transform:perspective(900px) translateZ(0);transform-style:preserve-3d;
- box-shadow:0 2px 0 rgba(255,255,255,.2) inset,0 -3px 0 rgba(0,0,0,.09) inset,0 6px 0 rgba(10,25,48,.10),0 12px 22px rgba(10,25,48,.16)
-}
-.portal-card:active,.ops-launch:active,.ai-launch:active,.admin-menu-panel button:active,.primary:active,.secondary:active{
- transform:perspective(900px) translateY(3px) translateZ(-2px) scale(.985);
- box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 2px 0 rgba(10,25,48,.10),0 5px 10px rgba(10,25,48,.12)
-}
-.portal-card h3,.portal-card .portal-icon,.portal-card p,.portal-card .portal-link,.portal-metric,
-.stat-card .stat-value,.summary-tile b,.rank-number,.podium-card,.collector-admin-podium-card,.activator-podium .podium-card{
- transform:translateZ(13px)
-}
-.portal-metric,.podium-card,.collector-admin-podium-card{box-shadow:0 2px 0 rgba(255,255,255,.85) inset,0 5px 0 rgba(15,35,65,.045),0 9px 17px rgba(15,35,65,.09)}
-input,select,textarea{
- box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 3px 0 rgba(15,35,65,.045),0 6px 12px rgba(15,35,65,.06)
-}
-@media(hover:hover) and (pointer:fine){
- .card:hover,.stat-card:hover,.portal-view:hover,.portal-card:hover,.summary-tile:hover,.rank-item:hover,.ops-item:hover,.appraisal-week:hover,.detail-card:hover,.expectation-metric:hover{
-  transform:perspective(1100px) translateY(-4px) rotateX(1.2deg) translateZ(5px);
-  box-shadow:0 2px 0 rgba(255,255,255,.88) inset,0 -2px 0 rgba(15,35,65,.04) inset,0 9px 0 rgba(15,35,65,.05),0 19px 32px rgba(15,35,65,.16),0 30px 52px rgba(15,35,65,.08)
- }
- .portal-card:hover,.ops-launch:hover,.ai-launch:hover,.admin-menu-panel button:hover{
-  transform:perspective(900px) translateY(-5px) rotateX(1.5deg) translateZ(8px);
-  filter:brightness(1.025)
- }
-}
-@media(max-width:600px){
- .card,.stat-card,.portal-view,.portal-card,.summary-tile,.rank-item,.ops-item,.ops-kpi,.appraisal-week,.detail-card,.business-advice,.admin-inbox-feature,.admin-management-card,.expectation-metric{
-  box-shadow:0 1px 0 rgba(255,255,255,.82) inset,0 -2px 0 rgba(15,35,65,.035) inset,0 4px 0 rgba(15,35,65,.04),0 9px 18px rgba(15,35,65,.09)
- }
-}
-@media(prefers-reduced-motion:reduce){.card,.stat-card,.portal-view,.portal-card,.summary-tile,.rank-item,.ops-item,.appraisal-week,.detail-card,.expectation-metric{transform:none!important}}
-
+/* 3D treatment is intentionally limited to the sign-in experience. */
+#login{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#fff 0%,#f5f8ff 100%);border:1px solid #dce7f7;box-shadow:0 3px 0 #dce5f2,0 16px 34px rgba(16,42,82,.14),0 30px 60px rgba(16,42,82,.08);perspective:1400px}
+#login .login-welcome{box-shadow:0 8px 0 rgba(5,25,58,.22),0 18px 30px rgba(5,25,58,.24);transform:translateZ(18px)}
+#login .login-card-title{color:#132b50}
+#login .role-source{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.role-3d-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px;perspective:1000px}
+.role-3d-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:142px;padding:15px 9px 13px;border:1px solid transparent;border-radius:17px;color:#fff;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;transform:rotateX(7deg) translateY(0) translateZ(0);transform-style:preserve-3d;box-shadow:0 3px 0 rgba(0,0,0,.18),0 9px 0 rgba(0,0,0,.07),0 16px 25px rgba(10,25,50,.18),inset 0 1px 0 rgba(255,255,255,.38);transition:transform .24s ease,box-shadow .24s ease,filter .24s ease;cursor:pointer}
+.role-3d-card:before{content:"";position:absolute;inset:1px;border-radius:15px;background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 48%,rgba(0,0,0,.14));z-index:-1}
+.role-3d-card:after{content:"";position:absolute;top:-55%;left:-35%;width:75%;height:150%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:rotate(25deg);pointer-events:none}
+.role-3d-card[data-role-choice="collector"]{background:linear-gradient(145deg,#0d65cb,#123a83)}
+.role-3d-card[data-role-choice="admin"]{background:linear-gradient(145deg,#f0bd45,#98600b);color:#241705}
+.role-3d-card[data-role-choice="activator"]{background:linear-gradient(145deg,#8d5bd5,#452078)}
+.role-3d-card .role-3d-icon{font-size:30px;line-height:1.2;filter:drop-shadow(0 5px 3px rgba(0,0,0,.22));transform:translateZ(24px)}
+.role-3d-card strong{font-size:12px;letter-spacing:.35px;transform:translateZ(18px)}
+.role-3d-card small{font-size:10px;line-height:1.3;opacity:.88;transform:translateZ(14px)}
+.role-3d-card[aria-pressed="true"]{outline:3px solid #fff;outline-offset:2px;transform:rotateX(0) translateY(-7px) scale(1.035) translateZ(18px);box-shadow:0 4px 0 rgba(0,0,0,.18),0 10px 0 rgba(0,0,0,.07),0 22px 32px rgba(10,25,50,.25),0 0 0 5px rgba(23,105,194,.18),inset 0 1px 0 rgba(255,255,255,.45);filter:brightness(1.08)}
+#login #continueLogin{position:relative;box-shadow:0 4px 0 #0e397c,0 10px 18px rgba(23,78,166,.25),inset 0 1px 0 rgba(255,255,255,.28);transform:translateZ(12px);transition:transform .18s ease,box-shadow .18s ease}
+#login #continueLogin:active{transform:translateY(3px);box-shadow:0 1px 0 #0e397c,0 4px 9px rgba(23,78,166,.18)}
+#login #loginCredentials{padding:14px;border:1px solid #dbe6f5;border-radius:15px;background:linear-gradient(145deg,#fff,#f0f5ff);box-shadow:0 3px 0 #dce5f2,0 10px 22px rgba(16,42,82,.1);animation:loginPanelRise .35s ease both}
+#login #loginBtn{box-shadow:0 4px 0 #0e397c,0 10px 18px rgba(23,78,166,.2)}
+@keyframes loginPanelRise{from{opacity:0;transform:translateY(12px) rotateX(-5deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
+@media(hover:hover) and (pointer:fine){.role-3d-card:hover{transform:rotateX(0) translateY(-5px) translateZ(10px);filter:brightness(1.07);box-shadow:0 4px 0 rgba(0,0,0,.18),0 10px 0 rgba(0,0,0,.07),0 22px 30px rgba(10,25,50,.22),inset 0 1px 0 rgba(255,255,255,.4)}}
+@media(max-width:390px){.role-3d-grid{gap:7px}.role-3d-card{min-height:126px;padding:12px 5px}.role-3d-card .role-3d-icon{font-size:26px}.role-3d-card strong{font-size:11px}.role-3d-card small{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.role-3d-card,#login #loginCredentials{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -730,9 +714,14 @@ input,select,textarea{
 <div id="offlineLoginNotice" role="status" aria-live="polite"><strong>📡 You’re offline</strong>No internet connection detected. Connect to the internet and try signing in again.</div>
 <div id="roleStep">
 <label for="role">Step 1 · Select your work status</label>
-<select id="role" class="account-select">
+<select id="role" class="account-select role-source" aria-hidden="true" tabindex="-1">
 <option value="" selected disabled>Choose Collector, Admin or Activator</option>
 <option value="collector">👥 Collector</option><option value="admin">🛡️ Admin</option><option value="activator">⚡ Activator</option></select>
+<div class="role-3d-grid" role="group" aria-label="Choose your work status">
+<button class="role-3d-card" type="button" data-role-choice="collector" aria-pressed="false"><span class="role-3d-icon">👥</span><strong>COLLECTOR</strong><small>Collections &amp; reports</small></button>
+<button class="role-3d-card" type="button" data-role-choice="admin" aria-pressed="false"><span class="role-3d-icon">🛡️</span><strong>ADMIN</strong><small>Management &amp; insights</small></button>
+<button class="role-3d-card" type="button" data-role-choice="activator" aria-pressed="false"><span class="role-3d-icon">⚡</span><strong>ACTIVATOR</strong><small>Customer sign-ups</small></button>
+</div>
 <button class="primary full" id="continueLogin" type="button">Continue</button>
 </div>
 <div id="loginCredentials" class="hidden">
@@ -794,8 +783,9 @@ input,select,textarea{
  <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
 </div>
 <div id="adminHome">
- <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period to update the figures</div></div>
+ <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period and month to update the figures</div></div>
   <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
+  <label class="month-filter-label" for="reportMonth">Month</label><input type="month" id="reportMonth" aria-label="Performance month">
  </div>
  <button class="ai-launch admin-ai-shortcut" id="adminAiShortcut" type="button"><strong>✦ AI BUSINESS INSIGHTS</strong><small>Get clear recommendations from your team's actual performance. Open insights directly from the admin dashboard.</small></button>
  <div class="portal-grid">
@@ -841,7 +831,7 @@ input,select,textarea{
 <section class="portal-view" id="aiBusinessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <div class="section-head"><div><h2>✦ AI BUSINESS INSIGHTS</h2><p class="admin-subtitle">Company-wide analysis across collections, sign-ups, deliveries, collectors and activators.</p></div></div>
- <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select></div>
+ <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select><label class="month-filter-label" for="aiReportMonth">Month</label><input type="month" id="aiReportMonth" aria-label="AI analysis month"></div>
  <button class="ai-launch" id="viewAiSuggestions" type="button"><strong>✦ Get Business Ideas &amp; Suggestions</strong><small>Analyse company performance and generate practical recommendations when you choose.</small></button>
  <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Business suggestions</b><button class="secondary" id="closeAiSuggestions" type="button">Turn off insights ✕</button></div><div id="aiSuggestionsContent"></div></div>
 </section>
@@ -1419,10 +1409,15 @@ function renderAdmin(){
  };
 }
 function resetLoginFlow(){
- $('role').value='';$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
+ $('role').value='';document.querySelectorAll('[data-role-choice]').forEach(card=>card.setAttribute('aria-pressed','false'));$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
  $('collectorChoice').classList.add('hidden');$('activatorChoice').classList.add('hidden');
  $('pin').value='';$('loginError').textContent='';
 }
+document.querySelectorAll('[data-role-choice]').forEach(button=>button.addEventListener('click',()=>{
+ const value=button.dataset.roleChoice;
+ $('role').value=value;
+ document.querySelectorAll('[data-role-choice]').forEach(card=>card.setAttribute('aria-pressed',String(card===button)));
+}));
 $('continueLogin').addEventListener('click',()=>{
  const selected=$('role').value;
  if(!['collector','admin','activator'].includes(selected)){ $('loginError').textContent='Please select your work status first.';return; }
@@ -1756,19 +1751,21 @@ $('monthlyAppraisalSummary')?.addEventListener('click',e=>{if(e.target.id!=='mon
 
 // Period-aware portal summaries use only saved collector submissions.
 let selectedPeriod='monthly';
+let selectedMonth=dateKeyLocal(new Date()).slice(0,7);
+function monthDisplayName(key){const [year,month]=key.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+function syncMonthControls(){['reportMonth','aiReportMonth'].forEach(id=>{const el=$(id);if(el)el.value=selectedMonth;});}
 // Collector reports are weekly aggregates keyed by their week-start date.
 // Attribute the entire report to the calendar month in which that week ends.
 function reportBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
  if(selectedPeriod==='monthly'){
-  const monthKey=dateKeyLocal(new Date()).slice(0,7);
-  return weekEndKey(weekStartKey(date)).slice(0,7)===monthKey;
+  return weekEndKey(weekStartKey(date)).slice(0,7)===selectedMonth;
  }
  return date>=start&&date<=end;
 }
 function activatorEntryBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
- if(selectedPeriod==='monthly')return date.slice(0,7)===dateKeyLocal(new Date()).slice(0,7);
+ if(selectedPeriod==='monthly')return date.slice(0,7)===selectedMonth;
  return date>=start&&date<=end;
 }
 function periodRows(){
@@ -1790,7 +1787,7 @@ function periodTotals(){
 function renderNewAdminPortal(){
  const t=periodTotals(),fmt=n=>'GH₵'+Math.round(n).toLocaleString();
  $('homeCash').textContent=fmt(t.cash);$('homeCashTarget').textContent=fmt(t.cashTarget);$('homeSignups').textContent=(t.signups+t.activatorSignups).toLocaleString();$('homeDelivery').textContent=t.expected?Math.round(t.deliveryPct)+'%':'—';
- $('businessPeriodLabel').textContent=(selectedPeriod==='weekly'?'Weekly':'Monthly')+' results · '+t.rows.length+' submitted report(s)';
+ $('businessPeriodLabel').textContent=selectedPeriod==='weekly'?'Weekly results · '+t.rows.length+' submitted report(s)':'Monthly results · '+monthDisplayName(selectedMonth)+' · '+t.rows.length+' submitted report(s)';
  const tiles=[['Collection target',fmt(t.cashTarget)],['Actual collections',fmt(t.cash)],['Collection achievement',Math.round(t.cashPct)+'%'],['Sign-up target',t.signupTarget],['Collector sign-ups',t.signups],['Activator sign-ups',t.activatorSignups],['Collector sign-up achievement',Math.round(t.signupPct)+'%'],['Successful deliveries',t.delivered],['Delivery performance',t.expected?Math.round(t.deliveryPct)+'%':'—']];
  $('businessPortalMetrics').innerHTML=tiles.map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${b}</b></div>`).join('');
  const bars=[['Collections',t.cash,t.cashTarget],['Sign-ups',t.signups,t.signupTarget],['Deliveries',t.delivered,t.expected]];
@@ -1874,8 +1871,11 @@ function returnAdminHome(){
 }
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
-$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();});
+syncMonthControls();
+$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderAdmin();});
+$('reportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderAdmin();}});
 $('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
+$('aiReportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
