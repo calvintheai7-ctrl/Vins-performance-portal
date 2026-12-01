@@ -696,7 +696,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 .auth-loading-visual.auth-success .auth-loading-copy strong{color:#a7f3d0}
 .auth-completion-flash{position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);display:flex;align-items:center;gap:11px;padding:15px 21px;border:1px solid #70edc0;border-radius:16px;background:linear-gradient(145deg,#0d473f,#071e2c);color:#d7fff0;box-shadow:0 0 0 100vmax #03101b44,0 0 35px #32d9a377,inset 0 1px 0 #fff5;opacity:0;pointer-events:none}
 .auth-completion-flash[hidden]{display:none}
-.auth-completion-flash.show{animation:authComplete .68s cubic-bezier(.2,.8,.2,1) both}
+.auth-completion-flash.show{animation:authComplete 2.68s cubic-bezier(.2,.8,.2,1) both}
 .auth-completion-flash span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#16a77a;color:white;font-weight:950;box-shadow:0 0 18px #40edb1}
 .auth-completion-flash strong{font-size:10px;letter-spacing:1.7px;white-space:nowrap}
 @keyframes workHoloSweep{0%{background-position:220% 0,0 0}100%{background-position:-220% 0,0 0}}
@@ -1253,7 +1253,7 @@ async function login(){
   active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
   button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
-  const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},720);}
+  const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},2720);}
   localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
  }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
