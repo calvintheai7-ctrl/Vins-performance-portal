@@ -624,6 +624,36 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 #brichControlCenterCard>.card{border:1px solid #e8edf5;border-radius:15px;box-shadow:0 5px 18px rgba(24,48,80,.05)}
 @media(max-width:560px){#collectorsPortal,#activatorsPortal{padding:13px;border-radius:18px}}
 
+
+/* Faster, sharper work-status selection — login only */
+#login #roleStep{animation-duration:.18s}
+#login .role-3d-card{
+  min-height:150px;
+  border:1px solid rgba(255,255,255,.5);
+  border-bottom:4px solid rgba(3,16,39,.32);
+  border-radius:18px;
+  transform:perspective(900px) rotateX(9deg) translateY(0) translateZ(0);
+  box-shadow:0 5px 0 rgba(3,16,39,.24),0 12px 18px rgba(8,27,59,.18),inset 0 2px 0 rgba(255,255,255,.48);
+  transition:transform .1s ease-out,box-shadow .1s ease-out,filter .1s ease-out;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+#login .role-3d-card[aria-pressed="true"]{
+  transform:perspective(900px) rotateX(0) translateY(-5px) translateZ(18px) scale(1.025);
+  border-bottom-width:2px;
+  box-shadow:0 2px 0 rgba(3,16,39,.2),0 17px 25px rgba(8,27,59,.27),0 0 0 4px rgba(255,255,255,.32),inset 0 2px 0 rgba(255,255,255,.58);
+  transition-duration:.1s;
+}
+#login .role-3d-card:active{
+  transform:perspective(900px) rotateX(0) translateY(2px) translateZ(5px) scale(.99);
+  transition-duration:.06s;
+}
+#login #loginCredentials{animation-duration:.18s}
+@media(hover:none){
+  #login .role-3d-card{animation:none}
+  #login .role-3d-card:after{animation:none}
+}
+
 </style>
 
 <style>
