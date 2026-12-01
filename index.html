@@ -1064,14 +1064,14 @@ async function pollPublicTeamNotice(){
   for(const notice of notices.slice().reverse()){
    const created=Date.parse(notice.created_at||'');
    if(!notice.id||publicNoticeSeen.has(notice.id)||!Number.isFinite(created))continue;
-   const remaining=10000-(Date.now()-created);
+   const remaining=5000-(Date.now()-created);
    if(remaining<=0)continue;
    publicNoticeSeen.add(notice.id);
    $('publicTeamNoticeTitle').textContent='🔔 '+String(notice.title||'BRICH team announcement');
    $('publicTeamNoticeMessage').textContent=String(notice.message||'');
    $('publicTeamNotice').style.display='block';
    if(publicNoticeHideTimer)clearTimeout(publicNoticeHideTimer);
-   publicNoticeHideTimer=setTimeout(()=>{$('publicTeamNotice').style.display='none';},Math.min(10000,remaining));
+   publicNoticeHideTimer=setTimeout(()=>{$('publicTeamNotice').style.display='none';},Math.min(5000,remaining));
   }
  }catch(error){console.warn('Public team notification check failed:',error);}
 }
@@ -1679,9 +1679,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
   notice.style.display='block';updateNoticeShown=true;
   if(refresh){refresh.style.display=complete?'none':'inline-block';refresh.disabled=true;refresh.textContent=complete?'Done':'Installing automatically…';}
   if(later)later.style.display='none';
-  // Keep deployment notices visible for the entire installation. Once complete,
-  // show the success message for 10 seconds, then allow later updates to notify.
-  if(complete)hideNoticeTimer=setTimeout(()=>{notice.style.display='none';updateNoticeShown=false;},10000);
+  // Every update notice is visible for at most five seconds; installation continues in the background.
+  hideNoticeTimer=setTimeout(()=>{notice.style.display='none';updateNoticeShown=false;},5000);
  };
  if(sessionStorage.getItem('brichUpdateCompleted')==='1'){
   sessionStorage.removeItem('brichUpdateCompleted');
