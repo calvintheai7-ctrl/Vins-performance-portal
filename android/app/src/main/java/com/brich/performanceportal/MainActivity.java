@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         overlay.addView(content, contentParams);
 
         ImageView mark = new ImageView(this);
-        mark.setImageResource(com.brich.performanceportal.R.drawable.ic_brich);
+        mark.setImageResource(com.brich.performanceportal.R.drawable.ic_brich_premium);
         mark.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout.LayoutParams markParams = new LinearLayout.LayoutParams(dp(142), dp(142));
         markParams.bottomMargin = dp(13);
