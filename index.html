@@ -786,7 +786,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <button class="role-3d-card" type="button" data-role-choice="admin" aria-pressed="false"><span class="role-3d-icon">🛡️</span><strong>ADMIN</strong><small>Management &amp; insights</small></button>
 <button class="role-3d-card" type="button" data-role-choice="activator" aria-pressed="false"><span class="role-3d-icon">⚡</span><strong>ACTIVATOR</strong><small>Customer sign-ups</small></button>
 </div>
-<button class="primary full" id="continueLogin" type="button">Continue</button>
+<button class="primary full hidden" id="continueLogin" type="button">Continue</button>
 </div>
 <div id="loginCredentials" class="hidden">
 <div class="small" id="selectedWorkStatus"></div>
@@ -1473,7 +1473,7 @@ function renderAdmin(){
  };
 }
 function resetLoginFlow(){
- $('role').value='';document.querySelectorAll('[data-role-choice]').forEach(card=>card.setAttribute('aria-pressed','false'));$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
+ $('role').value='';$('continueLogin').classList.add('hidden');document.querySelectorAll('[data-role-choice]').forEach(card=>card.setAttribute('aria-pressed','false'));$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
  $('collectorChoice').classList.add('hidden');$('activatorChoice').classList.add('hidden');
  $('pin').value='';$('loginError').textContent='';
 }
@@ -1481,6 +1481,7 @@ document.querySelectorAll('[data-role-choice]').forEach(button=>button.addEventL
  const value=button.dataset.roleChoice;
  $('role').value=value;
  document.querySelectorAll('[data-role-choice]').forEach(card=>card.setAttribute('aria-pressed',String(card===button)));
+ $('continueLogin').classList.remove('hidden');
 }));
 $('continueLogin').addEventListener('click',()=>{
  const selected=$('role').value;
