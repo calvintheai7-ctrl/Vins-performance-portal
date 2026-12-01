@@ -1913,7 +1913,6 @@ function buildBusinessSuggestions(){
 }
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
- if(name==='collectors'||name==='activators'){const section=$(name+'Portal');section?.scrollIntoView({behavior:'smooth',block:'start'});return;}
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
  $(name+'Portal').hidden=false;
