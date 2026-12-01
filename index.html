@@ -2016,5 +2016,44 @@ initializeCloudSync();
  });
 })();
 </script>
+
+<style>
+/* Preview: subtle floating depth for dashboard information cards only */
+@keyframes brichDashboardFloat {
+  0%,100% { transform: translate3d(0,0,0); }
+  50% { transform: translate3d(0,-4px,0); }
+}
+@keyframes brichPodiumFloat {
+  0%,100% { transform: translate3d(0,-5px,0); }
+  50% { transform: translate3d(0,-9px,0); }
+}
+.stat-card,
+.rank-item,
+.podium-card:not(.first) {
+  animation: brichDashboardFloat 6.5s ease-in-out infinite;
+  will-change: transform;
+  transition: box-shadow .25s ease, border-color .25s ease;
+}
+.stat-card:nth-child(2n),
+.rank-item:nth-child(2n),
+.podium-card:nth-child(2) { animation-delay: -2.2s; }
+.stat-card:nth-child(3n),
+.rank-item:nth-child(3n),
+.podium-card:nth-child(3) { animation-delay: -4.3s; }
+.podium-card.first {
+  animation: brichPodiumFloat 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+.stat-card:hover,
+.rank-item:hover,
+.podium-card:hover {
+  box-shadow: 0 12px 26px rgba(20,55,95,.13);
+  border-color: #b8d1ee;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stat-card,.rank-item,.podium-card { animation: none !important; will-change: auto; }
+}
+</style>
+
 </body>
 </html>
