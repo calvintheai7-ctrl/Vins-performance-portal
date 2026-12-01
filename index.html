@@ -1248,6 +1248,7 @@ async function login(){
  const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';button.classList.add('is-authenticating');$('authLoadingVisual').hidden=false;$('authLoadingVisual').classList.remove('auth-failed','auth-success');$('loginError').textContent='';
  try{
   const result=await apiRequest('login',{role:selectedRole,actorId,pin},false);
+  await new Promise(resolve=>setTimeout(resolve,500));
   portalAuthToken=result.token;role=result.user.role;cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
   active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
