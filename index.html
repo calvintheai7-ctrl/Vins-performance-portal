@@ -287,10 +287,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 #brichLaunch{display:none;position:fixed;inset:0;z-index:99999;align-items:center;justify-content:center;flex-direction:column;gap:18px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#153b70 0%,#0a1d3d 42%,#050d20 100%);color:#f4f8ff}
 body.brich-launching{overflow:hidden}
 body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ease 0s both}
-#brichLaunch .launch-emblem{position:relative;width:min(62vw,236px);aspect-ratio:1;display:grid;place-items:center}
-#brichLaunch .launch-mark{position:relative;z-index:1;width:76%;height:76%;object-fit:contain;filter:drop-shadow(0 12px 30px #0008);animation:brichMarkIn .62s cubic-bezier(.18,.82,.24,1.2) both}
-#brichLaunch .launch-orbit{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 10px #13caff99);transform-origin:50% 50%;animation:brichOrbitSpin 1.25s cubic-bezier(.18,.76,.24,1) both}
-@keyframes brichOrbitSpin{0%{opacity:0;transform:rotate(-65deg) scale(.84)}12%{opacity:1}78%{opacity:1;transform:rotate(570deg) scale(1.04)}100%{opacity:0;transform:rotate(650deg) scale(1.08)}}
+#brichLaunch .launch-mark{width:min(48vw,190px);height:min(48vw,190px);filter:drop-shadow(0 12px 30px #0008);animation:brichMarkIn .62s cubic-bezier(.18,.82,.24,1.2) both}
 #brichLaunch .launch-name{font-size:clamp(27px,8vw,38px);font-weight:950;letter-spacing:5px;color:#f4f8ff;text-shadow:0 4px 22px #4ba8ff55;animation:brichNameIn .48s ease .16s both}
 #brichLaunch .launch-tag{font-size:10px;font-weight:800;letter-spacing:3.2px;color:#ffd56b;margin-top:-12px;animation:brichNameIn .48s ease .24s both}
 #brichLaunch .launch-track{width:78px;height:3px;border-radius:8px;background:#ffffff22;overflow:hidden;margin-top:13px}
@@ -643,6 +640,76 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 .activator-lowest{margin:16px 0;padding:14px;border:1px solid #f1d8d8;border-radius:14px;background:#fffafa;}
 @media(max-width:560px){.admin-inbox-feature{padding:15px;border-radius:16px}.admin-inbox-heading{align-items:flex-start;flex-wrap:wrap}.admin-inbox-private{margin-left:69px}.admin-inbox-toolbar{align-items:flex-start;flex-direction:column}.admin-inbox-toolbar button{width:100%}}
 </style>
+<style>
+/* BRICH holographic work-status and PIN authentication — isolated to sign-in */
+#login{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(150deg,#071426,#0a1c35 55%,#101c31);border:1px solid #385171;border-radius:24px;color:#edf5ff;box-shadow:0 26px 70px rgba(3,12,28,.22),inset 0 1px 0 rgba(255,255,255,.09)}
+#login:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,rgba(42,134,255,.19),transparent 55%),linear-gradient(120deg,transparent 20%,rgba(255,255,255,.025),transparent 70%)}
+#login>.login-welcome{border:1px solid rgba(123,177,255,.24);box-shadow:0 18px 42px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15)}
+#login .login-card-title{color:#f4f8ff;font-size:20px;letter-spacing:-.35px}
+#login .work-status-heading{position:relative;margin:18px 0 13px}
+#login .work-step{display:block;color:#79bfff;font-size:9px;font-weight:900;letter-spacing:2px;margin-bottom:7px}
+#login .work-status-heading label{color:#f4f8ff;font-size:15px;margin:0 0 4px}
+#login .work-status-heading p{margin:0;color:#9fb3cd;font-size:11px}
+.work-status-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;perspective:1100px;padding:5px 2px 15px}
+.work-status-card{--glow:#42a5ff;--edge:#348eff;--tone:#082b59;position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:178px;padding:17px 11px 14px;border-radius:17px;text-align:left;color:#f7fbff;background:linear-gradient(145deg,rgba(24,76,135,.92),rgba(5,19,42,.98) 72%);border:1px solid color-mix(in srgb,var(--edge),white 24%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -18px 30px rgba(0,0,0,.24),0 13px 24px rgba(0,0,0,.27),0 0 18px color-mix(in srgb,var(--glow),transparent 82%);transform:translateZ(0) rotateX(3deg);transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s,border-color .28s}
+.work-status-card:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.72;background:linear-gradient(118deg,transparent 18%,rgba(255,255,255,.18) 33%,transparent 47%),radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--glow),transparent 55%),transparent 60%);background-size:220% 100%,100% 100%;animation:workHoloSweep 6s linear infinite}
+.work-status-card:after{content:"";position:absolute;inset:5px;border:1px solid rgba(255,255,255,.13);border-radius:12px;pointer-events:none;box-shadow:inset 0 0 18px rgba(255,255,255,.035)}
+.work-status-card.collector-card{--glow:#36a8ff;--edge:#258dff;background:linear-gradient(145deg,#0b4384,#071b3d 74%)}
+.work-status-card.admin-card{--glow:#ffd16b;--edge:#d6a94e;background:linear-gradient(145deg,#76501a,#30210f 72%);border-color:#b98b3c;box-shadow:inset 0 1px 0 #fff4d1, inset 0 -18px 30px #1d130c66,0 13px 24px #0005,0 0 20px #e9b94b20}
+.work-status-card.activator-card{--glow:#bd8aff;--edge:#9864ef;background:linear-gradient(145deg,#512b88,#1c103b 74%)}
+.work-status-card:hover{transform:translateY(-5px) rotateX(0) rotateY(-2deg) scale(1.015);box-shadow:inset 0 1px 0 #ffffff55,0 22px 36px #0006,0 0 28px color-mix(in srgb,var(--glow),transparent 55%)}
+.work-status-card:active{transform:translateY(-2px) scale(.985)}
+.work-status-card.selected{transform:translateY(-9px) translateZ(34px) rotateX(0) scale(1.035);border-color:var(--glow);box-shadow:inset 0 1px 0 #ffffff88,inset 0 0 24px color-mix(in srgb,var(--glow),transparent 80%),0 24px 42px #0008,0 0 0 1px var(--glow),0 0 34px color-mix(in srgb,var(--glow),transparent 42%)}
+.work-card-medallion{position:relative;display:grid;place-items:center;width:52px;height:52px;margin:2px auto 17px;border-radius:50%;background:radial-gradient(circle at 32% 22%,#ffffff55,transparent 30%),linear-gradient(145deg,color-mix(in srgb,var(--glow),white 12%),color-mix(in srgb,var(--tone),black 30%));border:1px solid color-mix(in srgb,var(--glow),white 35%);box-shadow:0 0 0 4px color-mix(in srgb,var(--glow),transparent 88%),0 0 22px color-mix(in srgb,var(--glow),transparent 40%),inset 0 2px 5px #fff7,inset 0 -6px 12px #0007;transform:translateZ(25px);animation:medallionFloat 3.4s ease-in-out infinite}
+.work-card-medallion span{font-size:27px;font-weight:900;color:white;text-shadow:0 0 12px var(--glow)}
+.work-card-index{position:absolute;right:13px;top:13px;font-size:9px;letter-spacing:1px;color:#ffffff80;font-weight:850}
+.work-status-card strong{display:block;font-size:14px;letter-spacing:.2px;font-weight:900;text-shadow:0 2px 10px #0008}
+.work-status-card small{display:block;margin-top:4px;font-size:9px;line-height:1.3;color:#d6e6fa;white-space:normal}
+.work-card-arrow{position:absolute;right:13px;bottom:13px;color:var(--glow);font-size:16px;opacity:.8}
+.work-card-orbit{position:absolute;width:100px;height:100px;border:1px solid color-mix(in srgb,var(--glow),transparent 68%);border-radius:50%;right:-52px;top:-54px;box-shadow:0 0 16px color-mix(in srgb,var(--glow),transparent 65%);pointer-events:none}
+.work-status-card.selected .work-card-orbit{width:160px;height:160px;right:-78px;top:-90px;transition:all .4s}
+#continueLogin{position:relative;background:linear-gradient(110deg,#0d5fc2,#248dff 58%,#57caff);border:1px solid #85caff;color:#fff;border-radius:13px;box-shadow:0 9px 22px #1479e955,inset 0 1px 0 #ffffff75;letter-spacing:.3px}
+#continueLogin[hidden]{display:none}
+#loginCredentials{position:relative}
+#loginCredentials .small,#loginCredentials label{color:#b9cce4}
+#loginCredentials input,#loginCredentials select{background:#f7faff;color:#12233d;border:1px solid #8ba9ce}
+#loginBtn{position:relative;overflow:hidden;isolation:isolate;min-height:50px;background:linear-gradient(145deg,#277ee0,#0b3974 72%);border:1px solid #83c8ff;color:#fff;box-shadow:0 9px 20px #168bff38,inset 0 1px 0 #ffffff88,inset 0 -5px 10px #061a3c66;letter-spacing:1px}
+#loginBtn.is-authenticating{background:linear-gradient(145deg,#b4eaff,#1263b8 36%,#061c40 100%);border-color:#9deaff;box-shadow:0 0 0 1px #4bdcff,0 0 18px #25baffaa,0 12px 28px #0008,inset 0 2px 0 #fff9,inset 0 -8px 14px #03142e}
+#loginBtn.is-authenticating:before{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid transparent;border-top-color:#b8f5ff;border-right-color:#36baff;filter:drop-shadow(0 0 7px #36d5ff);animation:authEdgeSpin 1.2s linear infinite}
+#loginBtn.auth-failed{background:linear-gradient(145deg,#ff9b9b,#a91f36 70%);border-color:#ffb4b4;box-shadow:0 0 22px #f0445066,inset 0 1px 0 #fff8}
+.auth-loading-visual{position:relative;display:flex;align-items:center;justify-content:center;gap:18px;min-height:102px;margin-top:12px;padding:13px;border:1px solid #3f8cc7;border-radius:16px;background:radial-gradient(ellipse at 50% 50%,#123c66,#07182d 72%);box-shadow:inset 0 1px 0 #ffffff20,0 12px 25px #0005;overflow:hidden}
+.auth-loading-visual[hidden]{display:none}
+.auth-orbit-core{position:relative;flex:0 0 68px;width:68px;height:68px;border:1px solid #55cfff66;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 18px #16aaff44,inset 0 0 16px #16aaff22;animation:authPulse 1.5s ease-in-out infinite}
+.auth-orbit-core:before,.auth-orbit-core:after{content:"";position:absolute;inset:-7px;border:2px solid transparent;border-top-color:#8cecff;border-bottom-color:#248fff;border-radius:50%;filter:drop-shadow(0 0 6px #31caff);animation:authRingSpin 1.3s linear infinite}
+.auth-orbit-core:after{inset:-13px;border-top-color:#fff;border-left-color:#238cff;opacity:.65;animation-duration:2.2s;animation-direction:reverse}
+.auth-orbit-core i{position:absolute;inset:8px;border:1px dashed #61caff77;border-radius:50%;animation:authRingSpin 5s linear infinite}
+.auth-orbit-core i:nth-child(2){inset:15px;animation-direction:reverse;animation-duration:3.2s}
+.auth-orbit-core i:nth-child(3){inset:22px;border-style:solid;animation-duration:2.4s}
+.auth-orbit-core b{font-size:21px;color:#dffaff;text-shadow:0 0 14px #3ed5ff}
+.auth-loading-copy strong{display:block;font-size:11px;letter-spacing:2px;color:#dffaff;text-shadow:0 0 12px #39caff;animation:authTextPulse 1.3s ease-in-out infinite}
+.auth-loading-copy span{display:block;margin-top:6px;font-size:10px;color:#9bbbd8}
+.auth-loading-visual.auth-failed{border-color:#f87171;background:radial-gradient(ellipse at 50% 50%,#642232,#1b0b1a 75%);animation:authErrorShake .36s ease}
+.auth-loading-visual.auth-failed .auth-orbit-core{border-color:#ff8585;box-shadow:0 0 20px #ef444466}
+.auth-loading-visual.auth-failed .auth-orbit-core:before{border-top-color:#ff8d8d;border-bottom-color:#ef4444}
+.auth-loading-visual.auth-failed .auth-loading-copy strong{color:#ffc2c2;text-shadow:0 0 12px #f04450}
+.auth-loading-visual.auth-success .auth-orbit-core:before,.auth-loading-visual.auth-success .auth-orbit-core:after{border-color:#65f0ba}
+.auth-loading-visual.auth-success .auth-loading-copy strong{color:#a7f3d0}
+.auth-completion-flash{position:fixed;z-index:100000;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);display:flex;align-items:center;gap:11px;padding:15px 21px;border:1px solid #70edc0;border-radius:16px;background:linear-gradient(145deg,#0d473f,#071e2c);color:#d7fff0;box-shadow:0 0 0 100vmax #03101b44,0 0 35px #32d9a377,inset 0 1px 0 #fff5;opacity:0;pointer-events:none}
+.auth-completion-flash[hidden]{display:none}
+.auth-completion-flash.show{animation:authComplete .68s cubic-bezier(.2,.8,.2,1) both}
+.auth-completion-flash span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#16a77a;color:white;font-weight:950;box-shadow:0 0 18px #40edb1}
+.auth-completion-flash strong{font-size:10px;letter-spacing:1.7px;white-space:nowrap}
+@keyframes workHoloSweep{0%{background-position:220% 0,0 0}100%{background-position:-220% 0,0 0}}
+@keyframes medallionFloat{0%,100%{transform:translate3d(0,0,25px) rotateY(-8deg)}50%{transform:translate3d(0,-5px,25px) rotateY(8deg)}}
+@keyframes authRingSpin{to{transform:rotate(360deg)}}
+@keyframes authEdgeSpin{to{transform:rotate(360deg)}}
+@keyframes authPulse{0%,100%{transform:scale(.96);filter:brightness(.9)}50%{transform:scale(1.04);filter:brightness(1.25)}}
+@keyframes authTextPulse{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes authErrorShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes authComplete{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@media(max-width:420px){.work-status-grid{gap:7px}.work-status-card{min-height:158px;padding:14px 8px 12px;border-radius:14px}.work-card-medallion{width:44px;height:44px;margin-bottom:14px}.work-card-medallion span{font-size:23px}.work-status-card strong{font-size:12px}.work-status-card small{font-size:8px}.work-card-index{right:9px;top:10px;font-size:8px}.work-card-arrow{right:10px;bottom:10px}}
+@media(prefers-reduced-motion:reduce){.work-status-card,.work-card-medallion,.work-status-card:before,.auth-orbit-core,.auth-orbit-core:before,.auth-orbit-core:after,.auth-orbit-core i,.auth-loading-copy strong{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div id="publicTeamNotice" role="status" aria-live="polite" style="display:none;position:fixed;z-index:99998;top:max(12px,env(safe-area-inset-top));left:12px;right:12px;max-width:700px;margin:auto;padding:14px 16px;border-radius:16px;background:linear-gradient(135deg,#10294f,#1557a6 65%,#087f8c);color:#fff;box-shadow:0 16px 40px #07152f55;font:14px system-ui,sans-serif"><div id="publicTeamNoticeTitle" style="font-weight:850;font-size:15px;margin-bottom:5px"></div><div id="publicTeamNoticeMessage" style="font-size:13px;line-height:1.45;opacity:.96"></div></div>
@@ -653,14 +720,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </div>
 
 <div id="brichLaunch" aria-label="BRICH is starting" aria-live="polite">
- <div class="launch-emblem" aria-hidden="true">
-  <svg class="launch-orbit" viewBox="0 0 512 512">
-   <circle cx="256" cy="256" r="224" fill="none" stroke="#2bbdff" stroke-width="5" stroke-dasharray="620 790" stroke-linecap="round" opacity=".92"/>
-   <path d="M402 89l47 5-17 45" fill="none" stroke="#e9fbff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-   <circle cx="256" cy="32" r="7" fill="#b9f7ff"/>
-  </svg>
-  <img class="launch-mark" src="./brich-icon.svg" alt="">
- </div>
+ <img class="launch-mark" src="./brich-icon.svg" alt="">
  <div class="launch-name">BRICH</div>
  <div class="launch-tag">PERFORMANCE PORTAL</div>
  <div class="launch-track" aria-hidden="true"></div>
@@ -669,15 +729,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <script>
 (()=>{
  const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
- const inAppWebView=/; wv\)/i.test(navigator.userAgent);
- if(!standalone&&!inAppWebView)return;
+ if(!standalone)return;
  const splash=document.getElementById('brichLaunch');
  if(!splash)return;
  document.body.classList.add('brich-launching');
  let closed=false;
  const close=()=>{if(closed)return;closed=true;splash.classList.add('leaving');document.body.classList.remove('brich-launching');setTimeout(()=>splash.remove(),280);};
- window.addEventListener('load',()=>setTimeout(close,1250),{once:true});
- setTimeout(close,2200);
+ window.addEventListener('load',()=>setTimeout(close,650),{once:true});
+ setTimeout(close,1500);
 })();
 </script>
 
@@ -698,11 +757,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <h2 class="login-card-title">Sign in to continue</h2>
 <div id="offlineLoginNotice" role="status" aria-live="polite"><strong>📡 You’re offline</strong>No internet connection detected. Connect to the internet and try signing in again.</div>
 <div id="roleStep">
-<label for="role">Step 1 · Select your work status</label>
-<select id="role" class="account-select">
-<option value="" selected disabled>Choose Collector, Admin or Activator</option>
-<option value="collector">👥 Collector</option><option value="admin">🛡️ Admin</option><option value="activator">⚡ Activator</option></select>
-<button class="primary full" id="continueLogin" type="button">Continue</button>
+<div class="work-status-heading"><span class="work-step">01 / ACCESS PROFILE</span><label>Choose your work status</label><p>Select the workspace assigned to your account.</p></div>
+<div class="work-status-grid" role="group" aria-label="Choose your work status">
+ <button class="work-status-card collector-card" type="button" data-work-role="collector" aria-pressed="false"><span class="work-card-orbit" aria-hidden="true"></span><span class="work-card-medallion" aria-hidden="true"><span>♙</span></span><span class="work-card-index">01</span><strong>Collector</strong><small>Collection workspace</small><span class="work-card-arrow" aria-hidden="true">↗</span></button>
+ <button class="work-status-card admin-card" type="button" data-work-role="admin" aria-pressed="false"><span class="work-card-orbit" aria-hidden="true"></span><span class="work-card-medallion" aria-hidden="true"><span>✧</span></span><span class="work-card-index">02</span><strong>Admin</strong><small>Management console</small><span class="work-card-arrow" aria-hidden="true">↗</span></button>
+ <button class="work-status-card activator-card" type="button" data-work-role="activator" aria-pressed="false"><span class="work-card-orbit" aria-hidden="true"></span><span class="work-card-medallion" aria-hidden="true"><span>ϟ</span></span><span class="work-card-index">03</span><strong>Activator</strong><small>Growth workspace</small><span class="work-card-arrow" aria-hidden="true">↗</span></button>
+</div>
+<select id="role" class="account-select" hidden aria-hidden="true" tabindex="-1"><option value="" selected disabled>Choose work status</option><option value="collector">Collector</option><option value="admin">Admin</option><option value="activator">Activator</option></select>
+<button class="primary full" id="continueLogin" type="button" hidden>Continue</button>
 </div>
 <div id="loginCredentials" class="hidden">
 <div class="small" id="selectedWorkStatus"></div>
@@ -710,16 +772,13 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <div id="activatorChoice" class="hidden"><label for="activatorSelect">Step 2 · Select your activator account</label><select id="activatorSelect"></select></div>
 <label for="pin">Step 3 · Enter your PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="Enter your account PIN" autocomplete="current-password">
 <button class="primary full" id="loginBtn">Sign in</button>
+<div id="authLoadingVisual" class="auth-loading-visual" hidden role="status" aria-live="polite"><div class="auth-orbit-core"><i></i><i></i><i></i><b>✦</b></div><div class="auth-loading-copy"><strong>AUTHENTICATING</strong><span>Establishing secure session</span></div></div>
 <button class="secondary full" id="backToRole" type="button">← Change work status</button>
 <p id="loginError" class="small danger"></p>
 <p class="small" id="loginHint">Select your profile and enter your PIN.</p>
 </div>
 </section>
-<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
-<section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
-<div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
-<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
-
+<div id="authCompletionFlash" class="auth-completion-flash" hidden aria-hidden="true"><span>✓</span><strong>ACCESS VERIFIED</strong></div>
 <section id="anonymousMessageCard" class="card public-anonymous-message collapsed" aria-labelledby="anonymousMessageTitle">
  <button type="button" class="anonymous-public-toggle" id="anonymousMessageToggle" aria-expanded="false" aria-controls="anonymousMessageForm"><span id="anonymousMessageTitle">✉️ Anonymous message to management</span><span id="anonymousMessageChevron" aria-hidden="true">＋</span></button>
  <div id="anonymousMessageForm" hidden>
@@ -730,6 +789,10 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  </div>
 </section>
 
+<div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
+<section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
+<div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
+<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
@@ -751,7 +814,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <label for="activatorSignups">Total sign-ups</label><input type="number" min="0" step="1" id="activatorSignups" placeholder="Enter total sign-ups">
  <button class="primary full" id="saveActivatorReport">Submit sign-ups</button><p class="small" id="activatorSaveMsg"></p></div>
  <div class="card" id="activatorStandingCard"><div class="section-head"><h2>My current standings</h2><span class="pill">This month</span></div><div class="summary-grid"><div class="summary-tile"><span class="small">Current rank</span><b id="myActivatorRank">—</b></div><div class="summary-tile"><span class="small">Performance</span><b id="myActivatorPercent">—</b></div></div><p class="small" id="myActivatorStandingNote">Your position updates after your entry is saved to the shared database.</p></div>
- <div class="card"><div class="section-head"><h2>📋 Activator team inputs</h2><span class="pill">Individual inputs</span></div><p class="admin-subtitle">View each activator's submitted sign-ups and performance. Other activators' rankings are private.</p><div id="activatorTeamInputRows" class="rank-list"></div><div id="activatorInputDetail" class="detail-card hidden"></div></div>
+ <div class="card"><div class="section-head"><h2>🏆 Activator team rankings</h2><span class="pill">Live · This month</span></div><p class="admin-subtitle">See the top three performers, the person who needs the most improvement, and the complete team order. Rankings update from saved sign-ups.</p><div class="activator-podium" id="myActivatorPodium"></div><div class="lowest-card activator-lowest" id="myActivatorLowest"><p class="small">No activator entries yet.</p></div><div class="rank-list" id="myActivatorTeamRows"></div></div>
  <div class="card"><h2>🗓️ My submitted entries</h2><div id="myActivatorEntries"></div></div>
 </section>
 <section id="adminPanel" class="hidden">
@@ -764,8 +827,9 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
 </div>
 <div id="adminHome">
- <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period to update the figures</div></div>
+ <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period and month to update the figures</div></div>
   <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
+  <label class="month-filter-label" for="reportMonth">Month</label><input type="month" id="reportMonth" aria-label="Performance month">
  </div>
  <button class="ai-launch admin-ai-shortcut" id="adminAiShortcut" type="button"><strong>✦ AI BUSINESS INSIGHTS</strong><small>Get clear recommendations from your team's actual performance. Open insights directly from the admin dashboard.</small></button>
  <div class="portal-grid">
@@ -811,7 +875,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <section class="portal-view" id="aiBusinessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <div class="section-head"><div><h2>✦ AI BUSINESS INSIGHTS</h2><p class="admin-subtitle">Company-wide analysis across collections, sign-ups, deliveries, collectors and activators.</p></div></div>
- <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select></div>
+ <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select><label class="month-filter-label" for="aiReportMonth">Month</label><input type="month" id="aiReportMonth" aria-label="AI analysis month"></div>
  <button class="ai-launch" id="viewAiSuggestions" type="button"><strong>✦ Get Business Ideas &amp; Suggestions</strong><small>Analyse company performance and generate practical recommendations when you choose.</small></button>
  <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Business suggestions</b><button class="secondary" id="closeAiSuggestions" type="button">Turn off insights ✕</button></div><div id="aiSuggestionsContent"></div></div>
 </section>
@@ -819,6 +883,8 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
  <p class="admin-subtitle">A summary of collector results for the selected reporting period.</p>
  <div class="summary-grid" id="collectorPortalMetrics"></div>
+ <div class="card"><div class="section-head"><h2>🏆 Top collector performers</h2><span class="pill">Selected period</span></div><div class="activator-podium" id="collectorPortalPodium"></div></div>
+ <div class="card"><div class="section-head"><h2>📊 Collector rankings & performance details</h2><span class="pill">Full team</span></div><div id="collectorPortalRows" class="rank-list"></div></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>ACTIVATOR RANKINGS</h2>
@@ -852,12 +918,13 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 </div>
 <div id="adminLegacyDashboard">
 <div class="grid">
- <div class="stat-card"><div class="stat-label">Total collectors</div><div class="stat-value" id="staffCount">0</div></div>
+ <div class="stat-card"><div class="stat-label">Total collectors</div><div class="stat-value" id="staffCount">15</div></div>
  <div class="stat-card"><div class="stat-label">Total activators</div><div class="stat-value" id="activatorCount">0</div></div>
+ <div class="stat-card"><div class="stat-label">Reports submitted this period</div><div class="stat-value" id="reportCount">0</div></div>
 </div>
 <div class="grid" style="margin-top:12px">
- <div class="stat-card"><div class="stat-label">Average collectors performance</div><div class="stat-value" id="averageScore">—</div><div class="small">Across collectors with reports</div></div>
- <div class="stat-card"><div class="stat-label">Average activators performance</div><div class="stat-value" id="averageActivatorScore">—</div><div class="small">Across activators with entries</div></div>
+ <div class="stat-card"><div class="stat-label">Average collector performance</div><div class="stat-value" id="averageScore">0%</div><div class="small">Across collectors with reports</div></div>
+ <div class="stat-card"><div class="stat-label">Best performance</div><div class="stat-value" id="bestScore">—</div><div class="small" id="bestName">Awaiting reports</div></div>
 </div>
 <section id="legacyRankingPanels">
 <div class="card">
@@ -1106,7 +1173,7 @@ async function initializeCloudSync(){
   // name/ID records as the full performance database or write them to storage.
   portalDirectory={staff:Array.isArray(result.state?.staff)?result.state.staff:[],activators:Array.isArray(result.state?.activators)?result.state.activators:[]};
   cloudReady=true;refreshSelect();refreshActivatorAdmin();refreshScoringUI();$('date').value=today();$('activatorDate').value=today();thirdLabels();
-  restorePortalSession();if(loginButton)loginButton.disabled=false;toast('Status: Online',4000);
+  restorePortalSession();if(loginButton)loginButton.disabled=false;toast('✓ Secure shared database connected',4000);
  }catch(error){cloudApplying=false;console.error(error);if(loginButton)loginButton.disabled=false;toast('DATABASE ERROR: '+(error&&error.message?error.message:String(error)),12000);}
 }
 async function loadNotifications(){
@@ -1180,14 +1247,17 @@ async function login(){
  const selectedRole=$('role').value,pin=$('pin').value;
  const actorId=selectedRole==='admin'?'admin':selectedRole==='activator'?$ ('activatorSelect').value:$('collector').value;
  if(!selectedRole||!actorId||!pin){$('loginError').textContent='Choose your profile and enter your PIN.';return;}
- const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';$('loginError').textContent='';
+ const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';button.classList.add('is-authenticating');$('authLoadingVisual').hidden=false;$('authLoadingVisual').classList.remove('auth-failed','auth-success');$('loginError').textContent='';
  try{
   const result=await apiRequest('login',{role:selectedRole,actorId,pin},false);
+  await new Promise(resolve=>setTimeout(resolve,500));
   portalAuthToken=result.token;role=result.user.role;cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
   active=role==='admin'?{id:'admin',name:result.user.name}:role==='activator'?db.activators.find(x=>x.id===actorId):db.staff.find(x=>x.id===actorId);
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
+  button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
+  const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},720);}
   localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
- }catch(error){portalAuthToken='';$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');}
+ }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
 }
 function restorePortalSession(){
@@ -1239,10 +1309,7 @@ function backToDashboard(){
 }
 function renderCollectorTeam(){
  const box=$('collectorTeamRows');if(!box)return;
- box.innerHTML=db.staff.filter(s=>s.id!==active.id).map(s=>{
-  const r=latest(s),v=r?score(s,r):0,period=r?(Object.keys(s.reports||{}).sort().pop()):'';
-  return `<div class="team-view-row"><div><b>${esc(s.name)}</b><div class="small">${r?'Latest performance: '+v+'% · '+period:'No weekly input submitted yet'}</div></div><button class="view-btn" data-view-collector="${esc(s.id)}">View Input</button></div>`;
- }).join('')||'<p class="small">No other collectors yet.</p>';
+ box.innerHTML=db.staff.filter(s=>s.id!==active.id).map(s=>{const r=latest(s),v=r?score(s,r):0;return `<div class="team-view-row"><div><button class="name-link" data-view-collector="${esc(s.id)}">${esc(s.name)}</button><div class="small">${r?'Latest score: '+v+'% · '+Object.keys(s.reports).sort().pop():'No weekly entry submitted yet'}</div></div><button class="view-btn" data-view-collector="${esc(s.id)}">View full performance</button></div>`;}).join('')||'<p class="small">No other collectors yet.</p>';
  box.onclick=e=>{const btn=e.target.closest('[data-view-collector]');if(btn)showStaffDetail(btn.getAttribute('data-view-collector'));};
 }
 $('backToDashboard').addEventListener('click',backToDashboard);
@@ -1314,19 +1381,20 @@ function renderAdmin(){
  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();
  renderNewAdminPortal();
- const list=ranking();
+ const rows=periodRows(),reports=rows.length;
+ const byStaff=db.staff.map(s=>{const own=rows.filter(x=>x.staff.id===s.id).sort((a,b)=>b.date.localeCompare(a.date));const entry=own[0];return {s,r:entry?.r||null,v:entry?score(s,entry.r):0,date:entry?.date||''};}).sort((a,b)=>b.v-a.v);
+ const list=byStaff;
  $('staffCount').textContent=db.staff.length;
  $('activatorCount').textContent=db.activators.length;
+ $('reportCount').textContent=reports;
  $('rankingCount').textContent=db.staff.length+' collectors';
  const submitted=list.filter(x=>x.r);
  const avg=submitted.length?submitted.reduce((n,x)=>n+x.v,0)/submitted.length:0;
  $('averageScore').textContent=submitted.length?avg.toFixed(1)+'%':'—';
- const activatorRows=activatorStandings();
- const activatorSubmitted=activatorRows.filter(x=>x.count>0);
- const activatorAvg=activatorSubmitted.length?activatorSubmitted.reduce((n,x)=>n+x.percent,0)/activatorSubmitted.length:0;
- $('averageActivatorScore').textContent=activatorSubmitted.length?activatorAvg.toFixed(1)+'%':'—';
+ $('bestScore').textContent=submitted.length?submitted[0].v+'%':'—';
+ $('bestName').textContent=submitted.length?submitted[0].s.name:'Awaiting reports';
  const lowest=submitted.length?submitted[submitted.length-1]:null;
- $('lowestPerformer').innerHTML=lowest?`<div class="team-view-row"><div><b>${esc(lowest.s.name)}</b><div class="small">${performanceBadge(lowest.v)} · Latest submitted score</div></div><div style="font-size:23px;font-weight:900;color:#b42318">${lowest.v}%</div></div><div class="rank-progress"><span style="width:${lowest.v}%;background:#d94b4b"></span></div>`:'<p class="small">No submitted reports yet.</p>';
+ $('lowestPerformer').innerHTML=lowest?`<div class="team-view-row"><div><b>${esc(lowest.s.name)}</b><div class="small">${performanceBadge(lowest.v)} · Selected-period score</div></div><div style="font-size:23px;font-weight:900;color:#b42318">${lowest.v}%</div></div><div class="rank-progress"><span style="width:${lowest.v}%;background:#d94b4b"></span></div>`:'<p class="small">No submitted reports yet.</p>';
 
  thirdLabels();
  const medals=['🥇','🥈','🥉'];
@@ -1392,8 +1460,20 @@ function renderAdmin(){
 function resetLoginFlow(){
  $('role').value='';$('roleStep').classList.remove('hidden');$('loginCredentials').classList.add('hidden');
  $('collectorChoice').classList.add('hidden');$('activatorChoice').classList.add('hidden');
+ $('continueLogin').hidden=true;
+ document.querySelectorAll('[data-work-role]').forEach(card=>{card.classList.remove('selected');card.setAttribute('aria-pressed','false');});
+ $('authLoadingVisual').hidden=true;$('authLoadingVisual').classList.remove('auth-failed','auth-success');
+ $('loginBtn').classList.remove('is-authenticating','auth-success','auth-failed');
  $('pin').value='';$('loginError').textContent='';
 }
+document.querySelectorAll('[data-work-role]').forEach(card=>card.addEventListener('click',()=>{
+ const selected=card.dataset.workRole;
+ $('role').value=selected;
+ document.querySelectorAll('[data-work-role]').forEach(item=>{
+  const active=item===card;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active));
+ });
+ $('continueLogin').hidden=false;$('loginError').textContent='';
+}));
 $('continueLogin').addEventListener('click',()=>{
  const selected=$('role').value;
  if(!['collector','admin','activator'].includes(selected)){ $('loginError').textContent='Please select your work status first.';return; }
@@ -1443,27 +1523,12 @@ function renderActivator(){
  const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
  $('myActivatorPercent').textContent=mine?mine.percent.toFixed(1)+'%':'—';
- $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your performance is measured against the 70-sign-up company target.':'No activator standings are available yet.';
- const month=today().slice(0,7);
- const teamRows=db.activators.map(a=>{
-  const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);
-  const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);
-  return {a,total,count:entries.length,percent:activatorPerformancePercent(total)};
- }).sort((x,y)=>x.a.name.localeCompare(y.a.name));
- const box=$('activatorTeamInputRows'),detail=$('activatorInputDetail');
- if(box){
-  box.innerHTML=teamRows.length?teamRows.map(x=>`<div class="team-view-row"><div><b>${esc(x.a.name)}</b><div class="small">${x.total.toLocaleString()} sign-ups this month · ${x.percent.toFixed(1)}% performance · ${x.count} entr${x.count===1?'y':'ies'}</div></div><button class="view-btn" data-view-activator-input="${esc(x.a.id)}">View Input</button></div>`).join(''):'<p class="small">No activators are available yet.</p>';
-  box.onclick=e=>{
-   const btn=e.target.closest('[data-view-activator-input]');if(!btn||!detail)return;
-   const person=db.activators.find(a=>a.id===btn.getAttribute('data-view-activator-input'));if(!person)return;
-   const entries=Object.entries(person.entries||{}).sort((a,b)=>b[0].localeCompare(a[0]));
-   const total=entries.reduce((n,[,r])=>n+Number(r.signups||0),0);
-   const monthEntries=entries.filter(([date])=>date.slice(0,7)===month);
-   const monthTotal=monthEntries.reduce((n,[,r])=>n+Number(r.signups||0),0);
-   detail.innerHTML=`<div class="detail-head"><div><b>${esc(person.name)} — Input and performance</b><div class="small">${monthTotal.toLocaleString()} sign-ups this month · ${activatorPerformancePercent(monthTotal).toFixed(1)}% current-month performance · ${total.toLocaleString()} all-time sign-ups</div></div></div><div style="overflow-x:auto"><table class="report-table"><thead><tr><th>Reporting date</th><th>Sign-ups</th></tr></thead><tbody>${entries.length?entries.map(([date,r])=>`<tr><td>${esc(date)}</td><td><b>${Number(r.signups)||0}</b></td></tr>`).join(''):'<tr><td colspan="2">No entries submitted yet.</td></tr>'}</tbody></table></div>`;
-   detail.classList.remove('hidden');
-  };
- }
+ $('myActivatorStandingNote').textContent=mine?'Your monthly sign-ups: '+mine.total.toLocaleString()+' · Your score rises with your sign-ups against the 70-sign-up company target. Scores reflect current market results; 70 or more sign-ups earns 100%.':'No activator standings are available yet.';
+ const medals=['🥇','🥈','🥉'];
+ $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted this month.</p>';
+ const lowest=rows.length?rows[rows.length-1]:null;
+ $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">The lowest position will appear after an activator submits an entry.</p>';
+ $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${activatorOrdinal(x.rank)} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
@@ -1607,8 +1672,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
   notice.style.display='block';updateNoticeShown=true;
   if(refresh){refresh.style.display=complete?'none':'inline-block';refresh.disabled=true;refresh.textContent=complete?'Done':'Installing automatically…';}
   if(later)later.style.display='none';
-  // Every update notice is temporary: hide it after 5 seconds and allow
-  // future updates to display their own notice.
+  // Every update notice automatically disappears after 5 seconds.
   hideNoticeTimer=setTimeout(()=>{notice.style.display='none';updateNoticeShown=false;},5000);
  };
  if(sessionStorage.getItem('brichUpdateCompleted')==='1'){
@@ -1616,7 +1680,6 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
   showNotice('New update successfully installed','BRICH is now running the latest version. Your information is safe.',true);
  }
  const beginInstall=()=>{
-  // Do not show the same pending-update notice again every time the app is opened.
   if(updateNoticeShown||localStorage.getItem('brichUpdateNoticePending')==='1')return;
   localStorage.setItem('brichUpdateNoticePending','1');
   showNotice('Automatic BRICH updates are being deployed','The latest BRICH version is downloading. Your saved information will remain safe.');
@@ -1639,21 +1702,6 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  };
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{
   activeRegistration=reg;checkForUpdate(reg);
-  const checkPublishedVersion=async()=>{
-   try{
-    const response=await fetch('./index.html?brich-release-check='+Date.now(),{cache:'no-store'});
-    if(!response.ok)return;
-    const source=await response.text();
-    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source));
-    const version=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    const previous=localStorage.getItem('brichPublishedVersion');
-    if(previous&&previous!==version&&!updateNoticeShown){
-     showNotice('BRICH has been updated','A new version is now installed. You are using the latest BRICH experience.',true);
-    }
-    localStorage.setItem('brichPublishedVersion',version);
-   }catch(error){console.warn('BRICH release check unavailable:',error);}
-  };
-  checkPublishedVersion();
   reg.addEventListener('updatefound',()=>{
    const installing=reg.installing;if(!installing)return;
    beginInstall();
@@ -1661,8 +1709,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
     if(installing.state==='installed'&&navigator.serviceWorker.controller)activateWaiting();
    });
   });
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkForUpdate(reg);checkPublishedVersion();}});
-  window.addEventListener('online',()=>{checkForUpdate(reg);checkPublishedVersion();});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate(reg);});
+  window.addEventListener('online',()=>checkForUpdate(reg));
   window.setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)checkForUpdate(reg);},60000);
  }).catch(error=>console.warn('BRICH update check unavailable:',error));
 });
@@ -1678,8 +1726,10 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
 // Keep every admin detail page in the independent admin panel, not inside the hidden dashboard.
 ['brichControlCenterCard','addCollectorCard','editCollectorCard','editCollectorTargetsCard','addActivatorCard','editActivatorCard','deleteStaffCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
-// Show the complete collector ranking only inside Overall Collector Performance.
-const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('collectorsPortal'))$('collectorsPortal').appendChild(legacyRankingPanels);
+// Keep detailed performance and ranking pages out of the main admin overview.
+const activatorsPortal=$('activatorsPortal'),collectorsPortal=$('collectorsPortal');
+[activatorsPortal,collectorsPortal].forEach(section=>{if(section)section.hidden=true;});
+// Legacy ranking panels remain off the main overview; rankings are shown inside their dedicated portals.
 function closeAdminMenu(){
  const panel=$('adminMenuPanel');panel?.classList.remove('open');
  $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
@@ -1760,19 +1810,21 @@ $('monthlyAppraisalSummary')?.addEventListener('click',e=>{if(e.target.id!=='mon
 
 // Period-aware portal summaries use only saved collector submissions.
 let selectedPeriod='monthly';
+let selectedMonth=dateKeyLocal(new Date()).slice(0,7);
+function monthDisplayName(key){const [year,month]=key.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+function syncMonthControls(){['reportMonth','aiReportMonth'].forEach(id=>{const el=$(id);if(el)el.value=selectedMonth;});}
 // Collector reports are weekly aggregates keyed by their week-start date.
 // Attribute the entire report to the calendar month in which that week ends.
 function reportBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
  if(selectedPeriod==='monthly'){
-  const monthKey=dateKeyLocal(new Date()).slice(0,7);
-  return weekEndKey(weekStartKey(date)).slice(0,7)===monthKey;
+  return weekEndKey(weekStartKey(date)).slice(0,7)===selectedMonth;
  }
  return date>=start&&date<=end;
 }
 function activatorEntryBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
- if(selectedPeriod==='monthly')return date.slice(0,7)===dateKeyLocal(new Date()).slice(0,7);
+ if(selectedPeriod==='monthly')return date.slice(0,7)===selectedMonth;
  return date>=start&&date<=end;
 }
 function periodRows(){
@@ -1794,7 +1846,7 @@ function periodTotals(){
 function renderNewAdminPortal(){
  const t=periodTotals(),fmt=n=>'GH₵'+Math.round(n).toLocaleString();
  $('homeCash').textContent=fmt(t.cash);$('homeCashTarget').textContent=fmt(t.cashTarget);$('homeSignups').textContent=(t.signups+t.activatorSignups).toLocaleString();$('homeDelivery').textContent=t.expected?Math.round(t.deliveryPct)+'%':'—';
- $('businessPeriodLabel').textContent=(selectedPeriod==='weekly'?'Weekly':'Monthly')+' results · '+t.rows.length+' submitted report(s)';
+ $('businessPeriodLabel').textContent=selectedPeriod==='weekly'?'Weekly results · '+t.rows.length+' submitted report(s)':'Monthly results · '+monthDisplayName(selectedMonth)+' · '+t.rows.length+' submitted report(s)';
  const tiles=[['Collection target',fmt(t.cashTarget)],['Actual collections',fmt(t.cash)],['Collection achievement',Math.round(t.cashPct)+'%'],['Sign-up target',t.signupTarget],['Collector sign-ups',t.signups],['Activator sign-ups',t.activatorSignups],['Collector sign-up achievement',Math.round(t.signupPct)+'%'],['Successful deliveries',t.delivered],['Delivery performance',t.expected?Math.round(t.deliveryPct)+'%':'—']];
  $('businessPortalMetrics').innerHTML=tiles.map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${b}</b></div>`).join('');
  const bars=[['Collections',t.cash,t.cashTarget],['Sign-ups',t.signups,t.signupTarget],['Deliveries',t.delivered,t.expected]];
@@ -1808,6 +1860,10 @@ function renderNewAdminPortal(){
  const reportingPeople=people.filter(x=>x.reports>0);
  const avg=reportingPeople.length?reportingPeople.reduce((n,x)=>n+x.avg,0)/reportingPeople.length:0;
  $('collectorPortalMetrics').innerHTML=[['Total collectors',db.staff.length],['Collectors reporting',reportingPeople.length+' / '+db.staff.length],['Average collector performance',reportingPeople.length?avg.toFixed(1)+'%':'—'],['Best performer',reportingPeople[0]?.staff.name||'—'],['Lowest performer',reportingPeople.length?reportingPeople[reportingPeople.length-1].staff.name:'—']].map(([a,b])=>`<div class="summary-tile"><span class="small">${a}</span><b>${esc(b)}</b></div>`).join('');
+  const collectorMedals=['🥇','🥈','🥉'];
+  people.forEach((x,i)=>{x.rank=i>0&&x.avg===people[i-1].avg?people[i-1].rank:i+1;});
+  if($('collectorPortalPodium'))$('collectorPortalPodium').innerHTML=people.length?people.slice(0,3).map(x=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${collectorMedals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.staff.name)}</div><div class="podium-score">${x.reports?x.avg.toFixed(1)+'%':'—'}</div><div class="small">${x.reports?'GH₵'+Math.round(x.cash).toLocaleString()+' collected':'Awaiting report'}</div></div>`).join(''):'<p class="small">No collectors have been added yet.</p>';
+  if($('collectorPortalRows'))$('collectorPortalRows').innerHTML=people.length?people.map(x=>`<div class="rank-item"><div class="activator-rank-medal">${collectorMedals[x.rank-1]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.staff.name)}</div><div class="rank-meta">${x.reports} report(s) · Collections: GH₵${Math.round(x.cash).toLocaleString()} / GH₵${Math.round(x.target).toLocaleString()} · Sign-ups: ${x.signups.toLocaleString()} · Deliveries: ${x.delivered}/${x.expected}</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%"></span></div></div><div><div class="activator-rank-percent">${x.reports?x.avg.toFixed(1)+'%':'—'}</div><div class="activator-rank-label">average score</div></div></div>`).join(''):'<p class="small">No collectors have been added yet.</p>';
 
 
  const actRows=db.activators.map(a=>{
@@ -1824,7 +1880,7 @@ function renderNewAdminPortal(){
  const medals=['🥇','🥈','🥉'];
  actRows.forEach((x,i)=>{x.rank=i>0&&x.total===actRows[i-1].total?actRows[i-1].rank:i+1;});
  if($('activatorPodium'))$('activatorPodium').innerHTML=actRows.length?actRows.slice(0,3).map((x,i)=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.pct.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'';
- if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[x.rank-1]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct.toFixed(1)}%</div><div class="activator-rank-label">performance</div></div></div>`).join(''):'<p class="small">No activators have been added yet.</p>';
+ if($('activatorPortalRows'))$('activatorPortalRows').innerHTML=actRows.length?actRows.map(x=>{const dates=Object.keys(x.a.entries||{}).filter(d=>activatorEntryBelongsToSelectedPeriod(d)).sort();const average=x.count?Math.round(x.total/x.count):0;return `<div class="rank-item"><div class="activator-rank-medal">${medals[x.rank-1]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.count} dated entr${x.count===1?'y':'ies'} · ${x.total.toLocaleString()} total sign-ups · ${average.toLocaleString()} average per entry · Latest: ${dates.length?dates[dates.length-1]:'No entry'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.pct)}%"></span></div></div><div><div class="activator-rank-percent">${x.pct.toFixed(1)}%</div><div class="activator-rank-label">performance</div></div></div>`}).join(''):'<p class="small">No activators have been added yet.</p>';
  if($('activatorBenchmark'))$('activatorBenchmark').textContent='70 sign-ups = 100%';
  }
 function buildBusinessSuggestions(){
@@ -1878,8 +1934,11 @@ function returnAdminHome(){
 }
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
-$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();});
+syncMonthControls();
+$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderAdmin();});
+$('reportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderAdmin();}});
 $('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
+$('aiReportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
