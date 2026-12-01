@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050914"><title>BRICH — Login Animation Preview</title>
+<style>
+:root{color-scheme:dark;--gold:#e6c47a;--cyan:#75dfff;--white:#f4f7ff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:#050914;color:var(--white)}
+body{min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#122b49 0,#091528 34%,#050914 72%)}
+.scene{position:relative;min-height:100svh;display:grid;place-items:center;isolation:isolate;overflow:hidden;perspective:1200px}
+.scene:before{content:"";position:absolute;inset:-30%;background:conic-gradient(from 0deg at 50% 50%,transparent 0 28%,#6bcfff0c 34%,transparent 42% 65%,#d7b56b0b 72%,transparent 82%);animation:ambient 24s linear infinite;z-index:-3}
+.grid{position:absolute;inset:0;opacity:.13;background-image:linear-gradient(#8bb8d822 1px,transparent 1px),linear-gradient(90deg,#8bb8d822 1px,transparent 1px);background-size:58px 58px;mask-image:radial-gradient(ellipse at center,#000 0,transparent 68%);transform:perspective(600px) rotateX(62deg) scale(1.7) translateY(18%);transform-origin:center bottom}
+.vignette{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 25%,#02050cc9 100%)}
+.stars{position:absolute;inset:0;z-index:-1;background-image:radial-gradient(1px 1px at 12% 22%,#fff9 99%,transparent),radial-gradient(1px 1px at 77% 18%,#8be5ffbb 99%,transparent),radial-gradient(1px 1px at 86% 72%,#fff8 99%,transparent),radial-gradient(1px 1px at 21% 78%,#e7c985aa 99%,transparent),radial-gradient(1px 1px at 60% 9%,#fff7 99%,transparent);background-size:370px 310px;opacity:.45}
+canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.content{position:relative;z-index:3;width:min(92vw,720px);text-align:center;display:flex;flex-direction:column;align-items:center;transform-style:preserve-3d}
+.eyebrow{font-size:10px;letter-spacing:.38em;font-weight:800;color:#b9c9df;text-transform:uppercase;opacity:0;animation:rise .8s .25s forwards}
+.stage{position:relative;width:min(68vw,360px);aspect-ratio:1;display:grid;place-items:center;margin:5px 0 -2px;transform-style:preserve-3d}
+.stage:before{content:"";position:absolute;width:76%;height:76%;border-radius:50%;border:1px solid #6edbff00;box-shadow:0 0 0 0 #5bd8ff00;animation:halo 2.8s 1s ease-out both}
+.stage:after{content:"";position:absolute;width:90%;height:90%;border-radius:50%;border:1px solid #d8b96b00;transform:rotateX(72deg);animation:orbit 8s 1s linear infinite}
+.logo-shell{position:relative;width:58%;aspect-ratio:1;display:grid;place-items:center;transform-style:preserve-3d;opacity:0;transform:translateY(35px) rotateX(34deg) rotateY(-28deg) scale(.58);animation:logoArrive 1.7s .55s cubic-bezier(.16,.86,.24,1) forwards}
+.logo-shell:before{content:"";position:absolute;inset:5%;border-radius:28%;background:linear-gradient(145deg,#193e5c,#06101e 62%);box-shadow:0 30px 65px #000b,inset 0 1px 0 #ffffff32,inset 0 -2px 0 #000;transform:translateZ(-18px) scale(1.04);filter:drop-shadow(0 0 30px #46cfff26)}
+.logo-shell:after{content:"";position:absolute;inset:8%;border-radius:25%;border:1px solid #d8bd7a66;transform:translateZ(-5px);box-shadow:inset 0 0 22px #d5b76b14,0 0 22px #4fcfff24}
+.logo{position:relative;z-index:2;width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 8px 2px #020712) drop-shadow(0 0 12px #60d9ff66) saturate(1.12);transform:translateZ(26px);animation:logoFloat 4.5s 2.2s ease-in-out infinite}
+.reflection{position:absolute;bottom:7%;width:65%;height:12%;border-radius:50%;background:#53cfff;filter:blur(30px);opacity:0;animation:reflect 1.4s 1.6s forwards}
+.ring{position:absolute;width:86%;height:86%;border-radius:50%;border:1px solid transparent;border-top-color:#8be7ff;border-right-color:#d9b76b;transform:rotateX(72deg) rotateZ(-25deg);opacity:0;filter:drop-shadow(0 0 9px #60dfff);animation:ringIn 1.5s 1.35s cubic-bezier(.2,.8,.2,1) forwards,ringSpin 11s 2.8s linear infinite}
+.ring.r2{width:104%;height:104%;border-top-color:#d8b96b;border-right-color:#4bbfff;transform:rotateX(72deg) rotateZ(35deg);animation:ringIn 1.5s 1.65s cubic-bezier(.2,.8,.2,1) forwards,ringSpinReverse 16s 3s linear infinite;opacity:0}
+.brand{font-size:clamp(27px,6vw,43px);font-weight:900;letter-spacing:.34em;padding-left:.34em;line-height:1;background:linear-gradient(180deg,#fff 10%,#dbe8f6 45%,#8ea8c6 100%);color:transparent;background-clip:text;-webkit-background-clip:text;text-shadow:0 10px 32px #0008;opacity:0;transform:translateY(14px);animation:rise .9s 1.65s forwards}
+.tagline{margin-top:13px;font-size:10px;letter-spacing:.34em;color:#c9b47e;font-weight:800;text-transform:uppercase;opacity:0;animation:rise .8s 1.95s forwards}
+.rule{width:min(260px,65vw);height:1px;margin:28px auto 19px;background:linear-gradient(90deg,transparent,#bba56b,#6dcfff,transparent);transform:scaleX(0);animation:ruleIn 1s 2.1s forwards}
+.status{display:flex;align-items:center;gap:10px;color:#dce8f6;font-size:11px;letter-spacing:.2em;font-weight:750;text-transform:uppercase;opacity:0;animation:rise .7s 2.2s forwards}
+.dot{width:6px;height:6px;border-radius:50%;background:#8ce9ff;box-shadow:0 0 12px #6edfff;animation:blink 1s infinite}
+.sub{margin-top:9px;color:#8da4bf;font-size:11px;letter-spacing:.04em;opacity:0;animation:rise .7s 2.35s forwards}
+.actions{position:fixed;z-index:8;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px}
+.actions button{border:1px solid #9db9d444;border-radius:30px;background:#0b192bbd;color:#dbe9f7;padding:11px 19px;font:700 11px inherit;letter-spacing:.1em;cursor:pointer;backdrop-filter:blur(12px)}
+.actions button:hover{border-color:#d8bd7a;color:#fff}
+.credit{position:fixed;top:22px;left:0;right:0;text-align:center;color:#61748c;font-size:9px;letter-spacing:.24em;text-transform:uppercase;z-index:5}
+@keyframes ambient{to{transform:rotate(360deg)}}@keyframes rise{to{opacity:1;transform:translateY(0)}}@keyframes logoArrive{0%{opacity:0;transform:translateY(35px) rotateX(34deg) rotateY(-28deg) scale(.58)}65%{opacity:1;transform:translateY(-4px) rotateX(-5deg) rotateY(7deg) scale(1.05)}100%{opacity:1;transform:translateY(0) rotateX(0) rotateY(0) scale(1)}}@keyframes logoFloat{0%,100%{transform:translateZ(26px) translateY(0) rotateY(-2deg)}50%{transform:translateZ(38px) translateY(-7px) rotateY(2deg)}}@keyframes halo{0%{border-color:#6edbff00;box-shadow:0 0 0 0 #5bd8ff00;transform:scale(.5)}45%{border-color:#6edbffcc;box-shadow:0 0 65px 12px #5bd8ff33;transform:scale(1.08)}100%{border-color:#6edbff28;box-shadow:0 0 35px 4px #5bd8ff12;transform:scale(1)}}@keyframes orbit{to{transform:rotateX(72deg) rotate(360deg)}}@keyframes ringIn{from{opacity:0;scale:.65}to{opacity:.85;scale:1}}@keyframes ringSpin{to{transform:rotateX(72deg) rotateZ(335deg)}}@keyframes ringSpinReverse{to{transform:rotateX(72deg) rotateZ(-325deg)}}@keyframes reflect{to{opacity:.3}}@keyframes ruleIn{to{transform:scaleX(1)}}@keyframes blink{50%{opacity:.3;box-shadow:0 0 2px #6edfff}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+<div class="grid"></div><div class="stars"></div><canvas id="particles"></canvas>
+<div class="credit">BRICH COMPANY LTD. · SECURE ACCESS</div>
+<main class="content">
+<div class="eyebrow">A smarter standard of performance</div>
+<div class="stage">
+<div class="ring"></div><div class="ring r2"></div>
+<div class="logo-shell"><img class="logo" src="brich-icon.svg" alt="BRICH emblem"></div>
+<div class="reflection"></div>
+</div>
+<div class="brand">BRICH</div>
+<div class="tagline">Performance · Precision · Progress</div>
+<div class="rule"></div>
+<div class="status"><span class="dot"></span><span id="statusText">Authenticating secure access</span></div>
+<div class="sub" id="subText">Establishing your protected workspace</div>
+</main>
+<div class="vignette"></div>
+<div class="actions"><button id="replay">↻ REPLAY INTRO</button><button id="finish">SKIP TO VERIFIED</button></div>
+</div>
+<script>
+const canvas=document.getElementById('particles'),ctx=canvas.getContext('2d');let particles=[],raf;
+function size(){const d=Math.min(devicePixelRatio||1,2);canvas.width=innerWidth*d;canvas.height=innerHeight*d;ctx.setTransform(d,0,0,d,0,0)}
+function burst(){particles=[];const cx=innerWidth/2,cy=innerHeight*.43;for(let i=0;i<150;i++){const a=Math.random()*Math.PI*2,v=1.2+Math.random()*5.5;particles.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:55+Math.random()*65,r:.7+Math.random()*2.2,h:Math.random()>.72?42:190+Math.random()*28})}}
+function draw(){ctx.clearRect(0,0,innerWidth,innerHeight);particles=particles.filter(p=>p.life>0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vx*=.985;p.vy*=.985;p.life--;ctx.globalAlpha=Math.min(1,p.life/35)*.85;ctx.fillStyle='hsla('+p.h+',90%,75%,1)';ctx.shadowBlur=12;ctx.shadowColor=ctx.fillStyle;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;ctx.shadowBlur=0;if(particles.length)raf=requestAnimationFrame(draw)}
+function replay(){document.body.classList.remove('run');void document.body.offsetWidth;document.body.classList.add('run');document.querySelectorAll('.eyebrow,.logo-shell,.brand,.tagline,.rule,.status,.sub').forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''});burst();cancelAnimationFrame(raf);draw();document.getElementById('statusText').textContent='Authenticating secure access';document.getElementById('subText').textContent='Establishing your protected workspace'}
+document.getElementById('replay').addEventListener('click',replay);
+document.getElementById('finish').addEventListener('click',()=>{document.getElementById('statusText').textContent='Access verified';document.getElementById('subText').textContent='Your BRICH workspace is ready';document.querySelector('.dot').style.background='#80efbd';document.querySelector('.dot').style.boxShadow='0 0 12px #80efbd'});
+addEventListener('resize',size);size();setTimeout(()=>{burst();draw()},850);
+</script>
+</body></html>
