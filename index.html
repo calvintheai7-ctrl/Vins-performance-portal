@@ -705,6 +705,15 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 #login #loginBtn{position:relative;isolation:isolate;overflow:hidden;transform:translateZ(14px);animation:signInButtonFloat 2.8s ease-in-out infinite;box-shadow:0 5px 0 #0b3476,0 13px 24px rgba(20,78,166,.28),inset 0 1px 0 rgba(255,255,255,.42)}
 #login #loginBtn:before{content:"";position:absolute;inset:0 auto 0 -65%;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-22deg);animation:signInButtonShine 3.8s ease-in-out infinite;pointer-events:none}
 #login #loginBtn:active{animation:none;transform:translateY(4px) translateZ(2px);box-shadow:0 1px 0 #0b3476,0 4px 9px rgba(20,78,166,.18)}
+#login #loginBtn:disabled{opacity:1;cursor:wait;color:#fff;background:linear-gradient(115deg,#071d45,#1557b8 48%,#087f8c);border:1px solid rgba(180,220,255,.65);transform:translateZ(22px);animation:loginProcessingPulse 1.35s ease-in-out infinite;box-shadow:0 7px 0 #061735,0 18px 34px rgba(10,55,130,.38),0 0 24px rgba(64,160,255,.38),inset 0 1px 0 rgba(255,255,255,.5)}
+#login #loginBtn:disabled:before{content:"";position:absolute;inset:4px;border:1px solid rgba(255,255,255,.16);border-radius:10px;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.18) 48%,transparent 72%);animation:loginProcessingSheen 1.8s ease-in-out infinite}
+#login #loginBtn:disabled:after{content:"";display:inline-block;width:15px;height:15px;margin-left:11px;vertical-align:-2px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-right-color:#fff;border-radius:50%;animation:loginProcessingSpin .72s linear infinite}
+#login #loginBtn:disabled{letter-spacing:.7px;text-shadow:0 1px 8px rgba(255,255,255,.38)}
+@keyframes loginProcessingPulse{0%,100%{transform:translateY(0) translateZ(18px) scale(1);box-shadow:0 7px 0 #061735,0 16px 30px rgba(10,55,130,.34),0 0 18px rgba(64,160,255,.28),inset 0 1px 0 rgba(255,255,255,.48)}50%{transform:translateY(-3px) translateZ(26px) scale(1.012);box-shadow:0 10px 0 #061735,0 23px 38px rgba(10,55,130,.42),0 0 30px rgba(64,160,255,.48),inset 0 1px 0 rgba(255,255,255,.58)}}
+@keyframes loginProcessingSpin{to{transform:rotate(360deg)}}
+@keyframes loginProcessingSheen{0%,100%{opacity:.25;transform:translateX(-18%)}50%{opacity:.9;transform:translateX(18%)}}
+@media(prefers-reduced-motion:reduce){#login #loginBtn:disabled,#login #loginBtn:disabled:before,#login #loginBtn:disabled:after{animation:none!important}}
+
 @keyframes signInButtonFloat{0%,100%{transform:translateY(0) translateZ(14px);box-shadow:0 5px 0 #0b3476,0 13px 24px rgba(20,78,166,.28),inset 0 1px 0 rgba(255,255,255,.42)}50%{transform:translateY(-3px) translateZ(18px);box-shadow:0 8px 0 #0b3476,0 19px 30px rgba(20,78,166,.32),inset 0 1px 0 rgba(255,255,255,.48)}}
 @keyframes signInButtonShine{0%,58%,100%{left:-65%;opacity:0}68%{opacity:1}88%{left:130%;opacity:0}}
 
@@ -1256,7 +1265,7 @@ async function login(){
  const selectedRole=$('role').value,pin=$('pin').value;
  const actorId=selectedRole==='admin'?'admin':selectedRole==='activator'?$ ('activatorSelect').value:$('collector').value;
  if(!selectedRole||!actorId||!pin){$('loginError').textContent='Choose your profile and enter your PIN.';return;}
- const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';$('loginError').textContent='';
+ const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';button.setAttribute('aria-busy','true');$('loginError').textContent='';
  try{
   const result=await apiRequest('login',{role:selectedRole,actorId,pin},false);
   portalAuthToken=result.token;role=result.user.role;cloudApplying=true;applyCloudData(result.state||{});cloudApplying=false;
@@ -1264,7 +1273,7 @@ async function login(){
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
   localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
  }catch(error){portalAuthToken='';$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');}
- finally{button.disabled=false;button.innerHTML=old;}
+ finally{button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=old;}
 }
 function restorePortalSession(){
  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
