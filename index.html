@@ -1725,10 +1725,10 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
 // Keep every admin detail page in the independent admin panel, not inside the hidden dashboard.
 ['brichControlCenterCard','addCollectorCard','editCollectorCard','editCollectorTargetsCard','addActivatorCard','editActivatorCard','deleteStaffCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
-// Keep the admin overview in the requested order: activators, collectors, then collector rankings.
-const adminHome=$('adminHome'),activatorsPortal=$('activatorsPortal'),collectorsPortal=$('collectorsPortal'),legacyRankingPanels=$('legacyRankingPanels');
-[activatorsPortal,collectorsPortal].forEach(section=>{if(section){section.hidden=false;section.classList.remove('portal-view');section.querySelector('.portal-back')?.remove();adminHome.appendChild(section);}});
-if(legacyRankingPanels&&adminHome)adminHome.appendChild(legacyRankingPanels);
+// Keep detailed performance and ranking pages out of the main admin overview.
+const activatorsPortal=$('activatorsPortal'),collectorsPortal=$('collectorsPortal');
+[activatorsPortal,collectorsPortal].forEach(section=>{if(section)section.hidden=true;});
+// Legacy ranking panels remain off the main overview; rankings are shown inside their dedicated portals.
 function closeAdminMenu(){
  const panel=$('adminMenuPanel');panel?.classList.remove('open');
  $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
