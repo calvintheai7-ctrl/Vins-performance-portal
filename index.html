@@ -701,6 +701,13 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 #login #loginCredentials input,#login #loginCredentials select{border:1px solid #c8d8ee;border-radius:12px;background:linear-gradient(180deg,#fff,#f7faff);box-shadow:inset 0 2px 4px rgba(20,55,100,.045),0 2px 0 rgba(216,228,245,.8);transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
 #login #loginCredentials input:focus,#login #loginCredentials select:focus{outline:none;border-color:#4388e8;box-shadow:0 0 0 4px rgba(67,136,232,.14),0 4px 12px rgba(25,83,160,.1);transform:translateY(-1px)}
 #login #loginCredentials .primary{border-radius:13px}
+
+#login #loginBtn{position:relative;isolation:isolate;overflow:hidden;transform:translateZ(14px);animation:signInButtonFloat 2.8s ease-in-out infinite;box-shadow:0 5px 0 #0b3476,0 13px 24px rgba(20,78,166,.28),inset 0 1px 0 rgba(255,255,255,.42)}
+#login #loginBtn:before{content:"";position:absolute;inset:0 auto 0 -65%;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);transform:skewX(-22deg);animation:signInButtonShine 3.8s ease-in-out infinite;pointer-events:none}
+#login #loginBtn:active{animation:none;transform:translateY(4px) translateZ(2px);box-shadow:0 1px 0 #0b3476,0 4px 9px rgba(20,78,166,.18)}
+@keyframes signInButtonFloat{0%,100%{transform:translateY(0) translateZ(14px);box-shadow:0 5px 0 #0b3476,0 13px 24px rgba(20,78,166,.28),inset 0 1px 0 rgba(255,255,255,.42)}50%{transform:translateY(-3px) translateZ(18px);box-shadow:0 8px 0 #0b3476,0 19px 30px rgba(20,78,166,.32),inset 0 1px 0 rgba(255,255,255,.48)}}
+@keyframes signInButtonShine{0%,58%,100%{left:-65%;opacity:0}68%{opacity:1}88%{left:130%;opacity:0}}
+
 @keyframes loginAuraDrift{from{transform:translate3d(0,-8px,0) scale(.92)}to{transform:translate3d(-18px,22px,0) scale(1.12)}}
 @keyframes welcomeFloat{0%,100%{transform:translateY(0) translateZ(24px)}50%{transform:translateY(-3px) translateZ(27px)}}
 @keyframes welcomeSheen{0%,65%,100%{left:-55%;opacity:0}75%{opacity:1}90%{left:125%;opacity:0}}
@@ -711,7 +718,7 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 @keyframes selectedRolePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
 @keyframes loginStepEnter{from{opacity:0;transform:translateY(14px) rotateX(-4deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
 @media(max-width:390px){.role-3d-grid{gap:8px}.role-3d-card{min-height:130px;border-radius:16px}.role-3d-card .role-3d-icon{font-size:27px}}
-@media(prefers-reduced-motion:reduce){#login:before,#login:after,#login .login-welcome,.role-3d-card,.role-3d-card:after,.role-3d-card .role-3d-icon,#login .login-welcome:before,#login .login-welcome:after{animation:none!important}#login #roleStep{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#login:before,#login:after,#login .login-welcome,#login #loginBtn,#login #loginBtn:before,.role-3d-card,.role-3d-card:after,.role-3d-card .role-3d-icon,#login .login-welcome:before,#login .login-welcome:after{animation:none!important}#login #roleStep{animation:none!important}}
 
 </style>
 </head>
