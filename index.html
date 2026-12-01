@@ -665,6 +665,54 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 @media(hover:hover) and (pointer:fine){.role-3d-card:hover{transform:rotateX(0) translateY(-5px) translateZ(10px);filter:brightness(1.07);box-shadow:0 4px 0 rgba(0,0,0,.18),0 10px 0 rgba(0,0,0,.07),0 22px 30px rgba(10,25,50,.22),inset 0 1px 0 rgba(255,255,255,.4)}}
 @media(max-width:390px){.role-3d-grid{gap:7px}.role-3d-card{min-height:126px;padding:12px 5px}.role-3d-card .role-3d-icon{font-size:26px}.role-3d-card strong{font-size:11px}.role-3d-card small{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.role-3d-card,#login #loginCredentials{animation:none!important;transition:none!important}}
+
+/* Premium login motion layer — scoped to sign-in only */
+#login{background:radial-gradient(ellipse at 12% 0%,rgba(77,145,255,.16),transparent 42%),radial-gradient(ellipse at 100% 100%,rgba(139,92,246,.10),transparent 38%),linear-gradient(145deg,#fff 0%,#f4f7ff 52%,#edf3ff 100%);border:1px solid rgba(159,185,224,.72);box-shadow:0 2px 0 rgba(205,220,243,.95),0 18px 42px rgba(12,39,83,.15),0 38px 80px rgba(18,53,105,.09);transform-style:preserve-3d}
+#login:before,#login:after{content:"";position:absolute;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(2px)}
+#login:before{width:190px;height:190px;right:-82px;top:155px;background:radial-gradient(circle,rgba(67,139,255,.16),transparent 70%);animation:loginAuraDrift 9s ease-in-out infinite alternate}
+#login:after{width:160px;height:160px;left:-80px;bottom:25px;background:radial-gradient(circle,rgba(154,108,238,.13),transparent 70%);animation:loginAuraDrift 11s ease-in-out infinite alternate-reverse}
+#login .login-welcome{position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(255,255,255,.24);background:linear-gradient(118deg,#071b3d 0%,#123d83 48%,#2469c8 100%);box-shadow:0 5px 0 #071b3d,0 16px 30px rgba(8,32,75,.25),inset 0 1px 0 rgba(255,255,255,.28);transform:translateZ(24px);animation:welcomeFloat 6s ease-in-out infinite}
+#login .login-welcome:before{content:"";position:absolute;inset:-60% auto -60% -45%;width:42%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.17),transparent);transform:rotate(24deg);animation:welcomeSheen 8s ease-in-out infinite;pointer-events:none}
+#login .login-welcome:after{content:"✦";text-shadow:0 0 26px rgba(255,255,255,.3);animation:welcomeSpark 4s ease-in-out infinite}
+#login .welcome-kicker{letter-spacing:2.2px;color:#bcd8ff}
+#login .login-welcome h2{text-shadow:0 3px 16px rgba(0,0,0,.22)}
+#login .login-welcome p{color:#e5efff}
+#login .ai-spark{position:relative;z-index:1;color:#c8ddff}
+#login .ai-spark button{color:#fff;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);border-radius:999px;padding:5px 10px}
+#login .login-card-title{letter-spacing:-.35px;font-weight:850;text-shadow:0 1px 0 #fff}
+#login #roleStep{position:relative;transform-style:preserve-3d;animation:loginStepEnter .65s cubic-bezier(.2,.8,.2,1) both}
+.role-3d-grid{gap:12px;margin:16px 0 19px;perspective:1200px;transform-style:preserve-3d}
+.role-3d-card{min-height:150px;border:1px solid rgba(255,255,255,.34);border-radius:20px;backface-visibility:hidden;animation:roleCardFloat 5.2s ease-in-out infinite;box-shadow:0 4px 0 rgba(3,16,39,.2),0 11px 0 rgba(3,16,39,.07),0 22px 34px rgba(8,27,59,.2),inset 0 1px 0 rgba(255,255,255,.48)}
+.role-3d-card:nth-child(2){animation-delay:-1.7s}
+.role-3d-card:nth-child(3){animation-delay:-3.4s}
+.role-3d-card:after{width:90%;left:-120%;opacity:.8;animation:roleCardSheen 7s ease-in-out infinite}
+.role-3d-card[data-role-choice="collector"]{background:linear-gradient(145deg,#2588f4 0%,#1452ae 54%,#0a2e70 100%)}
+.role-3d-card[data-role-choice="admin"]{background:linear-gradient(145deg,#ffdc78 0%,#d99a24 52%,#87500a 100%);color:#251704}
+.role-3d-card[data-role-choice="activator"]{background:linear-gradient(145deg,#bd91ff 0%,#8050d1 52%,#442078 100%)}
+.role-3d-card .role-3d-icon{font-size:33px;filter:drop-shadow(0 7px 5px rgba(0,0,0,.28));animation:roleIconHover 3.6s ease-in-out infinite}
+.role-3d-card strong{font-size:12px;font-weight:900;letter-spacing:.8px}
+.role-3d-card small{font-size:10px;font-weight:650;letter-spacing:.1px}
+.role-3d-card[aria-pressed="true"]{outline:2px solid #fff;outline-offset:3px;transform:rotateX(0) rotateY(0) translateY(-9px) scale(1.045) translateZ(26px);box-shadow:0 5px 0 rgba(0,0,0,.2),0 14px 0 rgba(0,0,0,.07),0 30px 42px rgba(8,27,59,.3),0 0 0 6px rgba(54,125,236,.17),inset 0 1px 0 rgba(255,255,255,.55);animation:selectedRolePulse 2.8s ease-in-out infinite}
+#login #continueLogin,#login #loginBtn{min-height:48px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:linear-gradient(180deg,#2876dc 0%,#1450a7 100%);box-shadow:0 4px 0 #0b3476,0 12px 22px rgba(20,78,166,.25),inset 0 1px 0 rgba(255,255,255,.35);font-weight:850;letter-spacing:.25px;transition:transform .22s ease,box-shadow .22s ease,filter .22s ease}
+#login #continueLogin:after,#login #loginBtn:after{content:"  →";font-size:17px;vertical-align:-1px}
+#login #continueLogin:hover,#login #loginBtn:hover{filter:brightness(1.08);transform:translateY(-3px) translateZ(12px);box-shadow:0 7px 0 #0b3476,0 17px 26px rgba(20,78,166,.28),inset 0 1px 0 rgba(255,255,255,.4)}
+#login #loginCredentials{position:relative;transform-style:preserve-3d;padding:17px;border:1px solid rgba(169,190,223,.72);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(237,244,255,.98));box-shadow:0 4px 0 #d5e1f3,0 16px 30px rgba(16,42,82,.13),inset 0 1px 0 #fff;animation:loginPanelRise .55s cubic-bezier(.2,.8,.2,1) both}
+#login #loginCredentials label{font-weight:800;color:#19365f}
+#login #loginCredentials input,#login #loginCredentials select{border:1px solid #c8d8ee;border-radius:12px;background:linear-gradient(180deg,#fff,#f7faff);box-shadow:inset 0 2px 4px rgba(20,55,100,.045),0 2px 0 rgba(216,228,245,.8);transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+#login #loginCredentials input:focus,#login #loginCredentials select:focus{outline:none;border-color:#4388e8;box-shadow:0 0 0 4px rgba(67,136,232,.14),0 4px 12px rgba(25,83,160,.1);transform:translateY(-1px)}
+#login #loginCredentials .primary{border-radius:13px}
+@keyframes loginAuraDrift{from{transform:translate3d(0,-8px,0) scale(.92)}to{transform:translate3d(-18px,22px,0) scale(1.12)}}
+@keyframes welcomeFloat{0%,100%{transform:translateY(0) translateZ(24px)}50%{transform:translateY(-3px) translateZ(27px)}}
+@keyframes welcomeSheen{0%,65%,100%{left:-55%;opacity:0}75%{opacity:1}90%{left:125%;opacity:0}}
+@keyframes welcomeSpark{0%,100%{transform:rotate(0) scale(1);opacity:.65}50%{transform:rotate(18deg) scale(1.12);opacity:1}}
+@keyframes roleCardFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 -5px;rotate:-.35deg}}
+@keyframes roleCardSheen{0%,55%,100%{left:-120%;opacity:0}68%{opacity:.8}88%{left:140%;opacity:0}}
+@keyframes roleIconHover{0%,100%{transform:translateY(0) translateZ(24px)}50%{transform:translateY(-5px) translateZ(29px)}}
+@keyframes selectedRolePulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
+@keyframes loginStepEnter{from{opacity:0;transform:translateY(14px) rotateX(-4deg)}to{opacity:1;transform:translateY(0) rotateX(0)}}
+@media(max-width:390px){.role-3d-grid{gap:8px}.role-3d-card{min-height:130px;border-radius:16px}.role-3d-card .role-3d-icon{font-size:27px}}
+@media(prefers-reduced-motion:reduce){#login:before,#login:after,#login .login-welcome,.role-3d-card,.role-3d-card:after,.role-3d-card .role-3d-icon,#login .login-welcome:before,#login .login-welcome:after{animation:none!important}#login #roleStep{animation:none!important}}
+
 </style>
 </head>
 <body>
