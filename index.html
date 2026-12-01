@@ -127,6 +127,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 .admin-menu-label{font-weight:800;color:#18243a}
 .admin-menu-panel{display:none;background:#fff;border:1px solid #dce5f2;border-radius:16px;padding:12px;margin:0 0 16px;box-shadow:0 12px 28px #0f172a12}
 .admin-menu-panel.open{display:grid;grid-template-columns:1fr;gap:8px}
+ .admin-menu-panel[hidden]{display:none!important}
 .admin-menu-panel button{background:#f1f5fb;color:#17345d;border:1px solid #e0e8f3;text-align:left;padding:14px;border-radius:11px;font-weight:750}
 .admin-menu-panel button span{display:block;font-size:12px;font-weight:500;color:#64748b;margin-top:3px}
 .admin-management-card{display:none}
@@ -755,7 +756,15 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
 <section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
 <div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
-<div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
+<div class="admin-toolbar" hidden><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
+ <div class="admin-menu-panel" id="adminMenuPanel" hidden>
+ <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
+ <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
+ <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
+ <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
+ <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
+</div>
+ <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
@@ -781,14 +790,6 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <div class="card"><h2>🗓️ My submitted entries</h2><div id="myActivatorEntries"></div></div>
 </section>
 <section id="adminPanel" class="hidden">
-<div class="admin-toolbar"><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
-<div class="admin-menu-panel" id="adminMenuPanel">
- <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
- <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
- <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
- <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
- <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
-</div>
 <div id="adminHome">
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period and month to update the figures</div></div>
   <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
@@ -1199,6 +1200,8 @@ function showSignedInPortal(){
  $('collectorPanel').classList.toggle('hidden',role!=='collector');
  $('activatorPanel').classList.toggle('hidden',role!=='activator');
  $('adminPanel').classList.toggle('hidden',role!=='admin');
+ $('adminMenuToggle').closest('.admin-toolbar').hidden=role!=='admin';
+ $('adminMenuPanel').hidden=role!=='admin';
  if(role==='collector'){renderCollector();renderCollectorTeam();}
  else if(role==='activator')renderActivator();
  else renderAdmin();
