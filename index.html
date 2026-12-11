@@ -1822,8 +1822,8 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
 // Weekly appraisal archive: Monday-Sunday weeks, with admin-controlled close/reopen.
 function dateKeyLocal(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function parseLocalDate(k){return new Date(k+'T12:00:00')}
-function weekStartKey(date){const d=parseLocalDate(date),day=d.getDate();d.setDate(day>=22?22:day>=15?15:day>=8?8:1);return dateKeyLocal(d)}
-function weekEndKey(start){const d=parseLocalDate(start),monthEnd=new Date(d.getFullYear(),d.getMonth()+1,0);if(d.getDate()>=22)return dateKeyLocal(monthEnd);d.setDate(d.getDate()+6);return dateKeyLocal(d)}
+function weekStartKey(date){const d=parseLocalDate(date),day=d.getDate();d.setDate(day>=29?29:day>=22?22:day>=15?15:day>=8?8:1);return dateKeyLocal(d)}
+function weekEndKey(start){const d=parseLocalDate(start),monthEnd=new Date(d.getFullYear(),d.getMonth()+1,0);if(d.getDate()>=29)return dateKeyLocal(monthEnd);d.setDate(d.getDate()+6);return dateKeyLocal(d)}
 function weekId(start){return start}
 function isPeriodLocked(date){if(!date)return false;const wk=weekStartKey(date),mo=date.slice(0,7);return !!(db.weekClosures[wk]?.closed||db.monthClosures[mo]?.closed)}
 function weekReports(start){const end=weekEndKey(start);return db.staff.flatMap(staff=>Object.entries(staff.reports||{}).filter(([d])=>d>=start&&d<=end).map(([date,r])=>({staff,date,r})));}
