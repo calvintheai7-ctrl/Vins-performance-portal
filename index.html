@@ -621,144 +621,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 
 
 
-/* BRICH PRO EXPERIENCE — cinematic admin workspace, without changing app logic */
-:root{
- --pro-ink:#07101f;--pro-panel:#0d1a2d;--pro-panel-2:#10233b;--pro-line:#263b59;
- --pro-text:#edf5ff;--pro-muted:#9eb2cb;--pro-blue:#56a5ff;--pro-cyan:#5ce1e6;
-}
-@keyframes pro-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pro-glow{0%,100%{opacity:.48;transform:scale(1)}50%{opacity:.8;transform:scale(1.08)}}
-@keyframes pro-shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
-body:has(#adminPanel:not(.hidden)){
- color:var(--pro-text);
- background:
-  radial-gradient(ellipse at 8% 0%,#123a7066 0,transparent 34%),
-  radial-gradient(ellipse at 92% 18%,#075b6b44 0,transparent 30%),
-  linear-gradient(145deg,#050914 0%,#081426 48%,#050b16 100%);
- background-attachment:fixed;
-}
-body:has(#adminPanel:not(.hidden)) .wrap{width:min(1240px,100%);max-width:1240px;padding:clamp(12px,2.6vw,30px)}
-body:has(#adminPanel:not(.hidden)) #app{position:relative}
-body:has(#adminPanel:not(.hidden)) #app:before{
- content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.2;
- background-image:linear-gradient(#8ebdff0b 1px,transparent 1px),linear-gradient(90deg,#8ebdff0b 1px,transparent 1px);
- background-size:42px 42px;mask-image:linear-gradient(to bottom,black,transparent 85%);
-}
-body:has(#adminPanel:not(.hidden)) #adminPanel{animation:pro-rise .45s ease both}
-#adminPanel .admin-period{
- display:grid;grid-template-columns:minmax(180px,1fr) minmax(120px,170px) auto minmax(150px,190px);
- align-items:center;gap:12px;padding:17px 19px;margin:12px 0 16px;
- border:1px solid #355070;border-radius:20px;
- background:linear-gradient(125deg,#122945eF,#0a1729f2);
- box-shadow:0 16px 44px #0005,inset 0 1px #ffffff12;
-}
-#adminPanel .admin-period b{color:#f4f8ff;font-size:14px}
-#adminPanel .admin-period .small{color:var(--pro-muted)}
-#adminPanel input,#adminPanel select{
- color:#edf5ff;background:#0a1728;border:1px solid #344d6c;border-radius:12px;
- box-shadow:inset 0 1px 3px #0005;min-height:44px;
-}
-#adminPanel input:focus,#adminPanel select:focus{outline:2px solid #56a5ff66;border-color:#65b4ff}
-#adminPanel label{color:#c7d7eb}
-#adminPanel .admin-ai-shortcut,#adminPanel .ai-launch{
- position:relative;isolation:isolate;overflow:hidden;width:100%;text-align:left;
- display:flex;flex-direction:column;gap:8px;padding:20px 22px;margin:14px 0 20px;
- color:#fff;border:1px solid #64b9ff80;border-radius:20px;
- background:radial-gradient(circle at 90% 0%,#4edfe455,transparent 34%),linear-gradient(115deg,#123c72,#155b9a 48%,#087b83);
- box-shadow:0 16px 40px #0877bb30,inset 0 1px #ffffff30;
- transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease;
-}
-#adminPanel .admin-ai-shortcut:before,#adminPanel .ai-launch:before{
- content:"✦";position:absolute;z-index:-1;right:22px;top:-22px;font-size:112px;line-height:1;color:#ffffff14;
-}
-#adminPanel .admin-ai-shortcut strong,#adminPanel .ai-launch strong{font-size:14px;letter-spacing:1.5px}
-#adminPanel .admin-ai-shortcut small,#adminPanel .ai-launch small{font-size:13px;line-height:1.55;color:#e0f4ff;max-width:680px}
-#adminPanel .admin-ai-shortcut:hover,#adminPanel .ai-launch:hover{transform:translateY(-3px);box-shadow:0 22px 48px #0877bb4a;border-color:#a6e8ff}
-#adminPanel .portal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-#adminPanel .portal-card{
- position:relative;isolation:isolate;overflow:hidden;min-height:205px;
- display:flex;flex-direction:column;justify-content:space-between;gap:18px;
- text-align:left;padding:22px;border-radius:22px;color:#f1f7ff;
- border:1px solid #314b6d;background:linear-gradient(145deg,#12243b,#0a1628 76%);
- box-shadow:0 14px 34px #0004,inset 0 1px #ffffff0c;
- transition:transform .26s cubic-bezier(.2,.8,.2,1),border-color .26s,box-shadow .26s;
- transform-style:preserve-3d;
-}
-#adminPanel .portal-card:after{
- content:"";position:absolute;z-index:-1;width:210px;height:210px;border-radius:50%;right:-85px;top:-105px;
- background:radial-gradient(circle,#4eaeff55,transparent 68%);filter:blur(5px);transition:transform .35s ease;
-}
-#adminPanel .portal-card:hover{transform:translateY(-5px) perspective(900px) rotateX(1deg);border-color:#68b7ff;box-shadow:0 22px 46px #0006,0 0 30px #3289d51c}
-#adminPanel .portal-card:hover:after{transform:scale(1.35)}
-#adminPanel .portal-card h3{font-size:13px;letter-spacing:1.1px;color:#eaf4ff;margin:12px 0 7px}
-#adminPanel .portal-card p{font-size:13px;line-height:1.55;color:#a9bdd5;margin:0;max-width:440px}
-#adminPanel .portal-icon{width:48px;height:48px;display:grid;place-items:center;border:1px solid #52779b66;border-radius:15px;background:linear-gradient(145deg,#ffffff1b,#ffffff05);font-size:22px;box-shadow:inset 0 1px #ffffff20}
-#adminPanel .portal-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#adminPanel .portal-metric{padding:10px 11px;border:1px solid #314965;border-radius:13px;background:#06142699}
-#adminPanel .portal-metric small{color:#9db4cf;font-size:11px}
-#adminPanel .portal-metric b{display:block;color:#fff;font-size:18px;margin-top:3px}
-#adminPanel .portal-link{color:#8ecaff;font-size:12px;font-weight:800;letter-spacing:.25px;margin-top:12px}
-#adminPanel .portal-view{padding:clamp(15px,2.5vw,26px);margin-top:14px;border:1px solid #2b4260;border-radius:22px;background:linear-gradient(145deg,#0d1b2eF2,#081322F5);box-shadow:0 18px 48px #0005;animation:pro-rise .35s ease both}
-#adminPanel .portal-view>h2,#adminPanel .portal-view .section-head h2{color:#f1f7ff;letter-spacing:.2px}
-#adminPanel .portal-view .admin-subtitle,#adminPanel .portal-view .small{color:#9fb2ca}
-#adminPanel .portal-back{background:#142a45;color:#dcecff;border:1px solid #385575;border-radius:12px;margin-bottom:17px}
-#adminPanel .card,#adminPanel .stat-card,#adminPanel .detail-card,#adminPanel .summary-tile,
-#adminPanel .rank-item,#adminPanel .advice-item,#adminPanel .business-advice{
- color:#e9f3ff;background:linear-gradient(145deg,#12243a,#0b182a);
- border:1px solid #2d4562;box-shadow:0 10px 28px #0003;
-}
-#adminPanel .card h2,#adminPanel .section-head b{color:#eff6ff}
-#adminPanel .stat-card .stat-label,#adminPanel .rank-meta,#adminPanel .rank-rank{color:#9db1c9}
-#adminPanel .stat-card .stat-value,#adminPanel .summary-tile b,#adminPanel .rank-score{color:#8ecaff}
-#adminPanel .rank-number{background:#1a3452;color:#d8eaff}
-#adminPanel .rank-progress,#adminPanel .bar{background:#203650}
-#adminPanel .rank-progress span,#adminPanel .bar span{background:linear-gradient(90deg,#3989ed,#53d8df)}
-#adminPanel .podium-card{background:linear-gradient(145deg,#172d47,#0c1a2d);border-color:#38516f;color:#edf5ff}
-#adminPanel .podium-card.first{background:linear-gradient(145deg,#3b321c,#1d2430);border-color:#a78c4a}
-#adminPanel .podium-score{color:#8ecaff}
-#adminPanel .advice-heading{color:#dff1ff}
-#adminPanel .advice-item{line-height:1.65}
-#adminPanel .advice-item b{color:#e5f4ff}
-#adminPanel .advice-item .advice-tag{color:#6ec9ff}
-#adminPanel .notice{background:#332a18;color:#ffdfa0;border:1px solid #6c542b}
-#adminPanel .secondary{background:#1b304a;color:#dcecff;border:1px solid #395675}
-#adminPanel .primary{background:linear-gradient(100deg,#1769c2,#078c9a);color:#fff}
-#adminPanel button:focus-visible{outline:2px solid #7bc7ff;outline-offset:3px}
-#adminPanel .ai-panel{padding:16px;margin-top:16px;border:1px solid #3a6488;border-radius:18px;background:linear-gradient(145deg,#112b43,#0a1a2d);box-shadow:0 16px 34px #0004}
-#adminPanel .ai-panel .section-head{padding-bottom:12px;border-bottom:1px solid #2c4663}
-#adminPanel .business-advice{background:linear-gradient(145deg,#102a40,#0b1b2d)}
-#adminPanel .expectation-chart{background:#0a1728;border-color:#2d4562}
-#adminPanel .report-table th,#adminPanel .report-table td{border-color:#2c405a;color:#d8e7f7}
-#adminPanel .pill{background:#17395c;color:#9bd2ff}
-#adminPanel .danger{color:#ff9d9d}
-#adminPanel .lowest-card{background:linear-gradient(145deg,#341d28,#1b1726);border-color:#70404a}
-#adminPanel .status-toast{background:#12375b;border:1px solid #4c8fc5}
-#adminPanel .admin-inbox-toolbar{border-color:#2c4563}
-#adminPanel .team-view-row{border-color:#293f59}
-#adminPanel .name-link{color:#8ecaff}
-#adminPanel .hidden[hidden],#adminPanel [hidden]{display:none!important}
-@media(min-width:900px){
- body:has(#adminPanel:not(.hidden)) #adminPanel .portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
- body:has(#adminPanel:not(.hidden)) #adminPanel .portal-card{min-height:220px;padding:25px}
-}
-@media(max-width:700px){
- #adminPanel .admin-period{grid-template-columns:1fr 1fr;gap:9px;padding:14px}
- #adminPanel .admin-period>div{grid-column:1/-1}
- #adminPanel .portal-grid{grid-template-columns:1fr;gap:12px}
- #adminPanel .portal-card{min-height:175px;padding:18px;border-radius:18px}
- #adminPanel .portal-view{border-radius:17px;padding:14px}
-}
-@media(max-width:390px){
- body:has(#adminPanel:not(.hidden)) .wrap{padding:10px}
- #adminPanel .admin-period{grid-template-columns:1fr}
- #adminPanel .admin-period>div{grid-column:auto}
- #adminPanel .portal-metric b{font-size:16px}
-}
-@media(prefers-reduced-motion:reduce){
- body:has(#adminPanel:not(.hidden)) *,body:has(#adminPanel:not(.hidden)) *:before,body:has(#adminPanel:not(.hidden)) *:after{
-  animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important;
- }
-}
+
 
 </style>
 
@@ -938,7 +801,7 @@ body:has(#adminPanel:not(.hidden)) #adminPanel{animation:pro-rise .45s ease both
  <label for="activatorDate">Reporting date</label><input type="date" id="activatorDate">
  <label for="activatorSignups">Total sign-ups</label><input type="number" min="0" step="1" id="activatorSignups" placeholder="Enter total sign-ups">
  <button class="primary full" id="saveActivatorReport">Submit sign-ups</button><p class="small" id="activatorSaveMsg"></p></div>
- <div class="card" id="activatorStandingCard"><div class="section-head"><h2>My current standings</h2><span class="pill">This month</span></div><div class="summary-grid"><div class="summary-tile"><span class="small">Current rank</span><b id="myActivatorRank">—</b></div><div class="summary-tile"><span class="small">Performance</span><b id="myActivatorPercent">—</b></div></div><p class="small" id="myActivatorStandingNote">Your position updates after your entry is saved to the shared database.</p></div>
+ <div class="card" id="activatorStandingCard"><div class="section-head"><h2>My current standings</h2><label class="small" for="activatorViewMonth">Month <input type="month" id="activatorViewMonth" aria-label="Activator performance month" style="display:block;max-width:170px;margin-top:5px"></label></div><div class="summary-grid"><div class="summary-tile"><span class="small">Current rank</span><b id="myActivatorRank">—</b></div><div class="summary-tile"><span class="small">Performance</span><b id="myActivatorPercent">—</b></div></div><p class="small" id="myActivatorStandingNote">Your position updates after your entry is saved to the shared database.</p></div>
  <div class="card"><div class="section-head"><h2>🏆 Activator team rankings</h2><span class="pill">Live · This month</span></div><p class="admin-subtitle">See the top three performers, the person who needs the most improvement, and the complete team order. Rankings update from saved sign-ups.</p><div class="activator-podium" id="myActivatorPodium"></div><div class="lowest-card activator-lowest" id="myActivatorLowest"><p class="small">No activator entries yet.</p></div><div class="rank-list" id="myActivatorTeamRows"></div></div>
  <div class="card"><h2>🗓️ My submitted entries</h2><div id="myActivatorEntries"></div></div>
 </section>
@@ -1646,8 +1509,7 @@ function activatorPerformancePercent(signups,target){
  return total<20?Math.min(49.9,score):Math.min(99.9,score);
 }
 function activatorOrdinal(rank){const lastTwo=rank%100;if(lastTwo>=11&&lastTwo<=13)return rank+'th';return rank+(rank%10===1?'st':rank%10===2?'nd':rank%10===3?'rd':'th');}
-function activatorStandings(){
- const month=today().slice(0,7);
+function activatorStandings(month=selectedMonth){
  const rows=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};}).filter(x=>x.count>0).sort((x,y)=>y.total-x.total);
  const benchmark=activatorBenchmarkTarget(rows.length?rows[0].total:0);
  rows.forEach((x,i)=>{x.rank=i>0&&x.total===rows[i-1].total?rows[i-1].rank:i+1;x.percent=activatorPerformancePercent(x.total,benchmark);x.target=benchmark;});
@@ -1662,18 +1524,23 @@ function activatorWeeklyStandings(start=weekStartKey(today())){
 }
 function renderActivator(){
  active=db.activators.find(a=>a.id===active.id)||active;renderMyBirthdayCard('activator');
+ const monthPicker=$('activatorViewMonth');if(monthPicker){if(!monthPicker.value)monthPicker.value=selectedMonth;selectedMonth=monthPicker.value;}
+ const month=selectedMonth,monthEntries=Object.entries(active.entries||{}).filter(([d])=>d.slice(0,7)===month).sort((a,b)=>b[0].localeCompare(a[0]));
  $('activatorDate').value=today();$('activatorSignups').value=active.entries[today()]?.signups??'';
- $('myActivatorEntries').innerHTML=Object.entries(active.entries||{}).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,r])=>`<div class="row"><span>${esc(d)}</span><b>${Number(r.signups)||0} sign-ups</b></div>`).join('')||'<p class="small">No entries submitted yet.</p>';
- const rows=activatorStandings(),mine=rows.find(x=>x.a.id===active.id);
+ $('myActivatorEntries').innerHTML=monthEntries.map(([d,r])=>`<div class="row"><span>${esc(d)}</span><b>${Number(r.signups)||0} sign-ups</b></div>`).join('')||'<p class="small">No entries submitted for this month.</p>';
+ const rows=activatorStandings(month),mine=rows.find(x=>x.a.id===active.id),monthLabel=monthDisplayName(month);
+ const badge=$('activatorStandingMonthLabel');if(badge)badge.textContent=monthLabel;
  $('myActivatorRank').textContent=mine?'#'+mine.rank+' of '+rows.length:'—';
  $('myActivatorPercent').textContent=mine?mine.percent.toFixed(1)+'%':'—';
- const weeklyMine=activatorWeeklyStandings().find(x=>x.a.id===active.id);$('myActivatorStandingNote').textContent=(mine?'Monthly: '+mine.total.toLocaleString()+'/'+mine.target+' sign-ups · '+mine.percent.toFixed(1)+'%. ':'Monthly: no entries yet. ')+(weeklyMine?'This week: '+weeklyMine.total.toLocaleString()+'/'+weeklyMine.target+' sign-ups · '+weeklyMine.percent.toFixed(1)+'%.':'This week: no entries yet.');
+ $('myActivatorStandingNote').textContent=mine?'Monthly: '+mine.total.toLocaleString()+'/'+mine.target+' sign-ups · '+mine.percent.toFixed(1)+'%.':'Monthly: no entries yet for '+monthLabel+'.';
  const medals=['🥇','🥈','🥉'];
- $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted this month.</p>';
+ $('myActivatorPodium').innerHTML=rows.length?rows.slice(0,3).map((x,i)=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${activatorOrdinal(x.rank)} place</div><div class="podium-name">${esc(x.a.name)}</div><div class="podium-score">${x.percent.toFixed(1)}%</div><div class="small">${x.total.toLocaleString()} sign-ups</div></div>`).join(''):'<p class="small">No activator entries have been submitted for this month.</p>';
  const lowest=rows.length?rows[rows.length-1]:null;
- $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">The lowest position will appear after an activator submits an entry.</p>';
- $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[i]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${activatorOrdinal(x.rank)} place</div></div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
+ $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">No ranking is available for this month yet.</p>';
+ $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[x.rank-1]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${activatorOrdinal(x.rank)} place</div></div></div>`).join(''):'<p class="small">No team rankings available for this month.</p>';
 }
+$('activatorViewMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderActivator();}});
+
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
  if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}if(active.entries?.[date]&&Number(active.entries[date].signups)!==n&&!confirm('An entry already exists for this date. Replace the saved sign-up total?'))return;if(role!=='admin'&&isPeriodLocked(date)){ $('activatorSaveMsg').textContent='🔒 This reporting period has been closed by the manager.';return;}
