@@ -5,8 +5,8 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:label="BRICH"
-        android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher_round"
+        android:icon="@drawable/ic_brich_premium"
+        android:roundIcon="@drawable/ic_brich_premium"
         android:theme="@style/AppTheme"
         android:supportsRtl="true">
         <activity
