@@ -787,7 +787,7 @@ button:active{transform:translateY(1px) scale(.99)}
 <div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
 <div class="admin-toolbar" hidden><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
  <div class="admin-menu-panel" id="adminMenuPanel" hidden>
- <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
+ <button data-portal="entrySettings">⚙️ Entry rate settings<span>Set four weekly date ranges and the active week</span></button><button data-portal="appraisal">🗓️ Appraisal<span>Week 1–4 and end-of-month appraisal</span></button><button data-portal="accumulative">📈 Accumulative performance<span>Month-to-date totals through a selected week</span></button>
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
@@ -859,7 +859,7 @@ button:active{transform:translateY(1px) scale(.99)}
  <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
 </div>
 </section>
-<section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
+<section class="portal-view" id="entrySettingsPortal" hidden><button class="portal-back" data-back-home type="button">← Back to dashboard</button><div class="card"><h2>⚙️ Entry rate settings</h2><p class="admin-subtitle">Set the exact date range for each of the four appraisal weeks. Everyone automatically follows the active week.</p><label for="entrySettingsMonth">Month</label><input type="month" id="entrySettingsMonth"><div id="entryWeekRanges"></div><label for="entryActiveWeek">Active reporting week</label><select id="entryActiveWeek"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select><button class="primary full" id="saveEntrySettings" type="button">Save entry settings</button><p class="small" id="entrySettingsMsg"></p></div></section><section class="portal-view" id="accumulativePortal" hidden><button class="portal-back" data-back-home type="button">← Back to dashboard</button><div class="card"><h2>📈 Accumulative performance</h2><p class="admin-subtitle">Totals from Week 1 through the selected week.</p><label for="accumulativeMonth">Month</label><input type="month" id="accumulativeMonth"><label for="accumulativeWeek">Up to week</label><select id="accumulativeWeek"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select><div id="accumulativeResults"></div></div></section><section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
 <section class="portal-view" id="businessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <h2>OVERALL BUSINESS PERFORMANCE</h2><p class="admin-subtitle" id="businessPeriodLabel"></p>
@@ -1388,7 +1388,7 @@ function renderExpectationChart(){
 function renderAdmin(){
  $('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
  if(role==='admin')loadAnonymousMessages();
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','entrySettingsPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();
  renderNewAdminPortal();
  const rows=periodRows(),reports=rows.length;
@@ -1760,7 +1760,7 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
  const panel=$('adminMenuPanel'),open=!panel.classList.contains('open');
  if(open){
   panel.classList.add('open');$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=true;
-  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','entrySettingsPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  }else closeAdminMenu();
  $('adminMenuToggle').setAttribute('aria-expanded',String(open));$('adminMenuToggle').textContent=open?'×':'☰';
 });
@@ -1797,7 +1797,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
   $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;
-  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','entrySettingsPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
   target.classList.add('active');
   if(!target.querySelector('.admin-detail-back')){
    const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to admin dashboard';
@@ -1973,6 +1973,8 @@ function openPortal(name){
  $(name+'Portal').hidden=false;
  if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
  if(name==='appraisal'){ $('appraisalArchiveCard')?.classList.add('active'); renderAppraisalArchive(); }
+ if(name==='entrySettings')renderEntrySettings();
+ if(name==='accumulative')renderAccumulative();
  if(name==='aiBusiness')$('aiSuggestionsPanel').hidden=true;
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -2065,58 +2067,21 @@ initializeCloudSync();
   alert(isIOS?'To install BRICH: tap Share in Safari, then choose “Add to Home Screen”.':'To install BRICH: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.');
  });
 })();
+
+db.entrySettings=db.entrySettings&&typeof db.entrySettings==='object'?db.entrySettings:{};
+db.reportingControl=db.reportingControl||{view:'monthly',month:new Date().toISOString().slice(0,7),week:1};
+function entryMonthConfig(month){return db.entrySettings?.[month]||null;}
+function configuredWeeks(month){const w=entryMonthConfig(month)?.weeks;return Array.isArray(w)&&w.length===4?w:null;}
+function getRangeForDate(date){const month=date.slice(0,7),weeks=configuredWeeks(month);if(weeks){const i=weeks.findIndex(w=>date>=w.start&&date<=w.end);if(i>=0)return {...weeks[i],index:i+1,month};}return null;}
+function activeEntryRange(month=new Date().toISOString().slice(0,7)){const cfg=entryMonthConfig(month),weeks=configuredWeeks(month);if(weeks){const i=Math.max(1,Math.min(4,Number(cfg.activeWeek||1)))-1;return {...weeks[i],index:i+1,month};}const start=month+'-'+String([1,8,15,22][Math.max(0,Math.min(3,Number(cfg?.activeWeek||1)-1))]).padStart(2,'0');return {start,end:weekEndKey(start),index:Number(cfg?.activeWeek||1),month};}
+function renderEntrySettings(){const month=$('entrySettingsMonth')?.value||selectedMonth;if($('entrySettingsMonth'))$('entrySettingsMonth').value=month;const cfg=entryMonthConfig(month),last=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).toISOString().slice(0,10);const w=configuredWeeks(month)||[1,8,15,22].map((d,i)=>{const start=month+'-'+String(d).padStart(2,'0');return {start,end:i===3?last:new Date(new Date(start+'T12:00:00').getTime()+6*86400000).toISOString().slice(0,10)};});$('entryWeekRanges').innerHTML=w.map((x,i)=>'<div class="card"><b>Week '+(i+1)+'</b><label>From</label><input type="date" data-entry-start="'+i+'" value="'+x.start+'"><label>To</label><input type="date" data-entry-end="'+i+'" value="'+x.end+'"></div>').join('');$('entryActiveWeek').value=String(cfg.activeWeek||1);}
+$('entrySettingsMonth')?.addEventListener('change',renderEntrySettings);
+$('saveEntrySettings')?.addEventListener('click',()=>{const month=$('entrySettingsMonth').value,starts=[...document.querySelectorAll('[data-entry-start]')],ends=[...document.querySelectorAll('[data-entry-end]')];if(starts.length!==4||ends.length!==4)return $('entrySettingsMsg').textContent='Complete all four date ranges.';const weeks=starts.map((x,i)=>({start:x.value,end:ends[i].value})),first=month+'-01',last=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).toISOString().slice(0,10);for(let i=0;i<4;i++){if(!weeks[i].start||!weeks[i].end||weeks[i].start<first||weeks[i].end>last||weeks[i].start>weeks[i].end)return $('entrySettingsMsg').textContent='Dates must be valid and inside the selected month.';if(i&&weeks[i].start<=weeks[i-1].end)return $('entrySettingsMsg').textContent='Date ranges cannot overlap.';}const activeWeek=Number($('entryActiveWeek').value)||1;db.entrySettings[month]={weeks,activeWeek};db.reportingControl={view:'weekly',month,week:activeWeek};selectedMonth=month;selectedWeek=activeWeek;selectedPeriod='weekly';persist();renderEntrySettings();renderAdmin();$('entrySettingsMsg').textContent='✓ Saved. Everyone now sees '+month+' Week '+activeWeek+'.';});
+function renderAccumulative(){const month=$('accumulativeMonth')?.value||selectedMonth,week=Number($('accumulativeWeek')?.value||1),ranges=(configuredWeeks(month)||monthWeeks(month).map(start=>({start,end:weekEndKey(start)}))).slice(0,week);const rows=db.staff.map(st=>{const e=Object.entries(st.reports||{}).filter(([d])=>ranges.some(r=>d>=r.start&&d<=r.end));const sum=k=>e.reduce((n,[,v])=>n+Number(v[k]||0),0);return {s:st,cash:sum('cashActual'),signups:sum('signupActual'),del:sum('thirdActual'),exp:sum('thirdTarget'),score:e.length?e.reduce((n,[,v])=>n+score(st,v),0)/e.length:0};});const acts=db.activators.map(a=>({a,total:Object.entries(a.entries||{}).filter(([d])=>ranges.some(r=>d>=r.start&&d<=r.end)).reduce((n,[,v])=>n+Number(v.signups||0),0)}));const cash=rows.reduce((n,x)=>n+x.cash,0),signups=rows.reduce((n,x)=>n+x.signups,0),del=rows.reduce((n,x)=>n+x.del,0),act=acts.reduce((n,x)=>n+x.total,0);$('accumulativeResults').innerHTML='<p class="notice">'+month+' · Week 1 through Week '+week+'</p><div class="summary-grid">'+[['Collections','GH₵'+cash.toLocaleString()],['Collector sign-ups',signups],['Activator sign-ups',act],['Successful deliveries',del]].map(([a,b])=>'<div class="summary-tile"><span class="small">'+a+'</span><b>'+b+'</b></div>').join('')+'</div><h3>Collectors</h3>'+rows.map(x=>'<div class="monthly-collector-row"><b>'+esc(x.s.name)+'</b><span>GH₵'+x.cash.toLocaleString()+' · '+x.signups+' sign-ups · '+x.del+'/'+x.exp+' deliveries · '+x.score.toFixed(1)+'%</span></div>').join('')+'<h3>Activators</h3>'+acts.map(x=>'<div class="monthly-collector-row"><b>'+esc(x.a.name)+'</b><span>'+x.total+' sign-ups</span></div>').join('');}
+$('accumulativeMonth')?.addEventListener('change',renderAccumulative);$('accumulativeWeek')?.addEventListener('change',renderAccumulative);
 </script>
 
-<style>
-/* Cinematic logo particle entrance on every site launch */
 
-/* BRICH premium admin refresh — scoped to the administrator workspace */
-#adminPanel{color:#17243a}
-#adminHome{padding:4px 0 26px}
-#adminHome .admin-period{background:linear-gradient(120deg,#101827,#1d3558 72%,#254d78);color:#fff;padding:16px;border:1px solid #344d70;border-radius:18px;box-shadow:0 12px 28px #0b19302b}
-#adminHome .admin-period .small{color:#d3e2f5}
-#adminHome .admin-period label{color:#d3e2f5}
-#adminHome .admin-period select,#adminHome .admin-period input{background:#fff;border:1px solid #c8d8ed;border-radius:12px}
-#adminHome .admin-ai-shortcut{position:relative;overflow:hidden;min-height:112px;border-radius:19px;padding:19px 20px;border:1px solid #777ee8;background:radial-gradient(circle at 88% 8%,#ffffff42,transparent 26%),linear-gradient(115deg,#172554 0%,#4338a6 55%,#087f83 120%);box-shadow:0 14px 30px #302a8b2b;transition:transform .22s ease,box-shadow .22s ease}
-#adminHome .admin-ai-shortcut:after{content:'✦';position:absolute;right:19px;top:-12px;font-size:82px;color:#ffffff1c;pointer-events:none}
-#adminHome .admin-ai-shortcut:hover{transform:translateY(-3px);box-shadow:0 19px 36px #302a8b38}
-#adminHome .portal-grid{gap:14px}
-#adminHome .portal-card{position:relative;overflow:hidden;border-radius:20px;min-height:210px;transition:transform .22s ease,box-shadow .22s ease;box-shadow:0 12px 26px #10233b16}
-#adminHome .portal-card:after{content:'';position:absolute;width:150px;height:150px;border:1px solid #ffffff24;border-radius:50%;right:-62px;top:-65px;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff08;pointer-events:none}
-#adminHome .portal-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px #10233b22}
-#adminHome .portal-card.business{background:radial-gradient(circle at 88% 8%,#ffffff2c,transparent 30%),linear-gradient(140deg,#081b36,#17477f 65%,#b58a35)}
-#adminHome .portal-card.collectors{background:radial-gradient(circle at 90% 8%,#f8bbd066,transparent 34%),linear-gradient(145deg,#fff,#f8e5ed);border-color:#efc6d7}
-#adminHome .portal-card.activators{background:radial-gradient(circle at 90% 8%,#d8c5ff88,transparent 34%),linear-gradient(145deg,#fff,#eee7ff);border-color:#d9c9f4}
-#adminHome .portal-card h3{letter-spacing:.35px;line-height:1.3}
-#adminHome .portal-card .portal-icon{font-size:30px;filter:drop-shadow(0 4px 7px #0002)}
-#adminHome .portal-card .portal-link{letter-spacing:.15px}
-#adminHome .portal-metric{backdrop-filter:blur(8px);border-radius:13px}
-#adminHome .admin-inbox-feature{margin-top:17px;border-radius:20px;box-shadow:0 12px 28px #15284410}
-#aiBusinessPortal{padding:4px 0 24px}
-#aiBusinessPortal>.section-head{padding:19px;border-radius:20px;color:#fff;background:radial-gradient(circle at 92% 0%,#ffffff36,transparent 28%),linear-gradient(120deg,#111b3e,#3c3287 62%,#087f83);box-shadow:0 14px 30px #26205d25}
-#aiBusinessPortal>.section-head h2{color:#fff;font-size:21px;letter-spacing:.2px}
-#aiBusinessPortal>.section-head .admin-subtitle{color:#e5e8ff;margin:6px 0 0}
-#aiBusinessPortal .admin-period{background:#f1f5ff;border:1px solid #dce5f5;border-radius:16px;padding:14px}
-#aiBusinessPortal .ai-launch{position:relative;overflow:hidden;border:1px solid #8377ce;border-radius:17px;background:linear-gradient(115deg,#29205d,#5743a2 68%,#0e807c);box-shadow:0 10px 24px #38256e25;transition:transform .2s ease,box-shadow .2s ease}
-#aiBusinessPortal .ai-launch:hover{transform:translateY(-2px);box-shadow:0 15px 30px #38256e35}
-#aiBusinessPortal .ai-panel{background:linear-gradient(145deg,#f7f6ff,#f4fbff);border:1px solid #dcdaf2;border-radius:19px;padding:15px}
-#aiBusinessPortal .ai-result{border-radius:14px;padding:14px 15px;box-shadow:0 4px 12px #1e293b08;border-left:4px solid #8b9bb0}
-#aiBusinessPortal .ai-result-critical{border-left-color:#dc5555;background:linear-gradient(100deg,#fff7f6,#fff)}
-#aiBusinessPortal .ai-result-warning{border-left-color:#d69b32;background:linear-gradient(100deg,#fffbf1,#fff)}
-#aiBusinessPortal .ai-result-good{border-left-color:#219b72;background:linear-gradient(100deg,#f2fbf6,#fff)}
-#aiBusinessPortal .ai-result-info{border-left-color:#6583c8;background:linear-gradient(100deg,#f4f7ff,#fff)}
-.ai-diagnosis-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 14px;margin:4px 0 12px;border-radius:13px;background:#172554;color:#fff}
-.ai-diagnosis-summary span{font-size:11px;color:#dbeafe}
-.ai-result-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
-.ai-priority{flex:none;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:850;letter-spacing:.3px;text-transform:uppercase;background:#edf1f7;color:#516078}
-.ai-result-critical .ai-priority{background:#fee2e2;color:#a32222}
-.ai-result-warning .ai-priority{background:#fff0c2;color:#835400}
-.ai-result-good .ai-priority{background:#dcfce7;color:#17653f}
-.ai-disclaimer{line-height:1.55;margin:14px 2px 2px;padding:11px 12px;border-radius:12px;background:#eef2f8;color:#526176}
-@media(max-width:520px){#adminHome .portal-card{min-height:190px;padding:16px}#adminHome .portal-metrics{gap:7px}#adminHome .portal-metric{padding:8px}#adminHome .portal-metric b{font-size:17px}.ai-diagnosis-summary{align-items:flex-start;flex-direction:column}}
-@media(prefers-reduced-motion:reduce){#adminHome .portal-card,#adminHome .admin-ai-shortcut,#aiBusinessPortal .ai-launch{transition:none}}
-
-</style>
 
 </body>
 </html>
