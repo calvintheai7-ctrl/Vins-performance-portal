@@ -643,14 +643,14 @@ body.brich-launching #brichLaunch{display:flex;animation:brichSplashFade .28s ea
 <style>
 /* BRICH holographic work-status and PIN authentication — isolated to sign-in */
 #login{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(150deg,#071426,#0a1c35 55%,#101c31);border:1px solid #385171;border-radius:24px;color:#edf5ff;box-shadow:0 26px 70px rgba(3,12,28,.22),inset 0 1px 0 rgba(255,255,255,.09)}
-#login:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,rgba(42,134,255,.19),transparent 55%),linear-gradient(120deg,transparent 20%,rgba(255,255,255,.025),transparent 70%)}
+#login:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% -10%,rgba(34,197,94,.18),transparent 55%),linear-gradient(120deg,transparent 20%,rgba(255,255,255,.025),transparent 70%)}
 #login>.login-welcome{border:1px solid rgba(123,177,255,.24);box-shadow:0 18px 42px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.15)}
 #login .login-card-title{color:#f4f8ff;font-size:20px;letter-spacing:-.35px}
 /* Green sign-in states; denied access and sign-out remain red. */
 #loginError{color:#ff7777!important;font-weight:750}
-#loginBtn{background:linear-gradient(145deg,#16a34a,#087443 72%);border-color:#86efac;box-shadow:0 9px 20px #16a34a38,inset 0 1px 0 #ffffff88,inset 0 -5px 10px #064e3b66}
-#loginBtn.is-authenticating{background:linear-gradient(145deg,#bbf7d0,#16a34a 38%,#064e3b 100%);border-color:#86efac;box-shadow:0 0 0 1px #4ade80,0 0 18px #22c55e99,0 12px 28px #0008,inset 0 2px 0 #fff9,inset 0 -8px 14px #052e1a}
-#loginBtn.is-authenticating:before{border-top-color:#bbf7d0;border-right-color:#4ade80;filter:drop-shadow(0 0 7px #4ade80)}
+#login #loginBtn{background:linear-gradient(145deg,#16a34a,#087443 72%);border-color:#86efac;box-shadow:0 9px 20px #16a34a38,inset 0 1px 0 #ffffff88,inset 0 -5px 10px #064e3b66}
+#login #loginBtn.is-authenticating{background:linear-gradient(145deg,#bbf7d0,#16a34a 38%,#064e3b 100%);border-color:#86efac;box-shadow:0 0 0 1px #4ade80,0 0 18px #22c55e99,0 12px 28px #0008,inset 0 2px 0 #fff9,inset 0 -8px 14px #052e1a}
+#login #loginBtn.is-authenticating:before{border-top-color:#bbf7d0;border-right-color:#4ade80;filter:drop-shadow(0 0 7px #4ade80)}
 #authLoadingVisual{border-color:#3e9b68;background:radial-gradient(ellipse at 50% 50%,#14532d,#071f19 72%)}
 #authLoadingVisual .auth-orbit-core{border-color:#4ade8066;box-shadow:0 0 18px #16a34a44,inset 0 0 16px #16a34a22}
 #authLoadingVisual .auth-orbit-core:before{border-top-color:#86efac;border-bottom-color:#22c55e;filter:drop-shadow(0 0 6px #4ade80)}
