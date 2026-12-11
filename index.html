@@ -853,7 +853,7 @@ button:active{transform:translateY(1px) scale(.99)}
  <button class="portal-back" data-back-home type="button">← Back to admin dashboard</button>
  <div class="card admin-management-card" id="appraisalArchiveCard">
  <div class="section-head"><h2>🗓️ Weekly & monthly appraisals</h2><span class="pill">Admin control</span></div>
- <p class="admin-subtitle">Collectors submit one combined entry per week. Each month is split into flexible seven-day blocks starting on the 1st, 8th, 15th, 22nd and (when needed) 29th. Close each block to save everyone’s results. The monthly appraisal adds the saved weekly totals together.</p>
+ <p class="admin-subtitle">Collectors submit one combined entry per week. The administrator sets the exact start and end dates for Week 1–4 in Entry Rate Settings. Close each week to archive its results. The end-of-month appraisal combines all four weeks.</p>
  <div class="appraisal-toolbar"><label for="appraisalMonth">📅 Appraisal month</label><input type="month" id="appraisalMonth"></div>
  <div id="weeklyAppraisalList"></div>
  <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
@@ -1126,7 +1126,7 @@ function applyCloudData(data){
  if(!data||typeof data!=='object')return false;
  db=data;
  db.scoring=db.scoring||{collection:90,signup:7,delivery:3};if(Number(db.scoring.collection)!==90||Math.round((Number(db.scoring.signup)+Number(db.scoring.delivery))*10)/10!==10)db.scoring={collection:90,signup:7,delivery:3};
- db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};
+ db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};db.entrySettings=db.entrySettings&&typeof db.entrySettings==='object'?db.entrySettings:{};db.reportingControl=db.reportingControl||{view:'weekly',month:new Date().toISOString().slice(0,7),week:1};
  db._deletedStaff=db._deletedStaff&&typeof db._deletedStaff==='object'?db._deletedStaff:{};
  db._deletedActivators=db._deletedActivators&&typeof db._deletedActivators==='object'?db._deletedActivators:{};
  db.staff=Array.isArray(db.staff)?db.staff:[];
@@ -1136,7 +1136,7 @@ function applyCloudData(data){
  db.activators.forEach(a=>a.entries=a.entries||{});
  db.activators=db.activators.filter(a=>!db._deletedActivators[a.id]);
  db.auditLog=Array.isArray(db.auditLog)?db.auditLog:[];
- auditBaseline=JSON.stringify({staff:db.staff,activators:db.activators,scoring:db.scoring,weekClosures:db.weekClosures,monthClosures:db.monthClosures});
+ auditBaseline=JSON.stringify({staff:db.staff,activators:db.activators,scoring:db.scoring,weekClosures:db.weekClosures,monthClosures:db.monthClosures,entrySettings:db.entrySettings,reportingControl:db.reportingControl});
  localStorage.setItem(KEY,JSON.stringify(db));
  return true;
 }
@@ -1247,6 +1247,7 @@ function showSignedInPortal(){
  $('adminPanel').classList.toggle('hidden',role!=='admin');
  $('adminMenuToggle').closest('.admin-toolbar').hidden=role!=='admin';
  $('adminMenuPanel').hidden=role!=='admin';
+ if(role==='admin'){selectedPeriod=db.reportingControl?.view||selectedPeriod;selectedMonth=db.reportingControl?.month||selectedMonth;selectedWeek=Number(db.reportingControl?.week||selectedWeek);if($('reportPeriod'))$('reportPeriod').value=selectedPeriod;if($('reportMonth'))$('reportMonth').value=selectedMonth;if($('reportWeek'))$('reportWeek').value=String(selectedWeek);}
  if(role==='collector'){renderCollector();renderCollectorTeam();}
  else if(role==='activator')renderActivator();
  else renderAdmin();
@@ -1280,7 +1281,7 @@ function restorePortalSession(){
   if(companySignature&&brandHeader)brandHeader.insertAdjacentElement('afterend',companySignature);
   $('login').classList.remove('hidden');resetLoginFlow();
 }
-function renderCollector(){refreshScoringUI();renderMyBirthdayCard('collector');if($('staffActivePeriodNotice'))$('staffActivePeriodNotice').textContent='Active entry period: '+reportingPeriodText();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=activeEntryRange().start,r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=weekKey;$('cashTarget').value=Math.round(Number(active.cashTarget||0)/4);$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
+function renderCollector(){refreshScoringUI();renderMyBirthdayCard('collector');if($('staffActivePeriodNotice'))$('staffActivePeriodNotice').textContent='Active entry period: '+reportingPeriodText();const activeRange=activeEntryRange(),weekKey=activeRange.start,periodRows=db.staff.map(s=>({s,r:s.reports?.[weekKey]||null})).sort((a,b)=>score(b.s,b.r||{})-score(a.s,a.r||{})),pos=periodRows.findIndex(x=>x.s.id===active.id)+1,r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=weekKey;$('cashTarget').value=Math.round(Number(active.cashTarget||0)/4);$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
 function thirdLabels(){}
 async function saveReport(){
  const selected=$('date').value,date=activeEntryRange().start;
@@ -1319,7 +1320,7 @@ function backToDashboard(){
 }
 function renderCollectorTeam(){
  const box=$('collectorTeamRows');if(!box)return;
- box.innerHTML=db.staff.filter(s=>s.id!==active.id).map(s=>{const r=latest(s),v=r?score(s,r):0;return `<div class="team-view-row"><div><button class="name-link" data-view-collector="${esc(s.id)}">${esc(s.name)}</button><div class="small">${r?'Latest score: '+v+'% · '+Object.keys(s.reports).sort().pop():'No weekly entry submitted yet'}</div></div><button class="view-btn" data-view-collector="${esc(s.id)}">View full performance</button></div>`;}).join('')||'<p class="small">No other collectors yet.</p>';
+ const activeWeek=activeEntryRange().start;box.innerHTML=db.staff.filter(s=>s.id!==active.id).map(s=>{const r=s.reports?.[activeWeek]||null,v=r?score(s,r):0;return `<div class="team-view-row"><div><button class="name-link" data-view-collector="${esc(s.id)}">${esc(s.name)}</button><div class="small">${r?'Latest score: '+v+'% · '+Object.keys(s.reports).sort().pop():'No weekly entry submitted yet'}</div></div><button class="view-btn" data-view-collector="${esc(s.id)}">View full performance</button></div>`;}).join('')||'<p class="small">No other collectors yet.</p>';
  box.onclick=e=>{const btn=e.target.closest('[data-view-collector]');if(btn)showStaffDetail(btn.getAttribute('data-view-collector'));};
 }
 $('backToDashboard').addEventListener('click',backToDashboard);
