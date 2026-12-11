@@ -34,24 +34,55 @@ jobs:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - name: Generate high-resolution adaptive launcher artwork
+      - name: Create a true adaptive 3D BRICH monogram
         run: |
-          python -m pip install --quiet cairosvg pillow
+          python -m pip install --quiet cairosvg
           mkdir -p android/app/src/main/res/drawable-nodpi
-          python - <<'PY'
-          import cairosvg
-          from PIL import Image
-          from io import BytesIO
-
-          # Keep the approved artwork unchanged. Scale the complete square artwork
-          # into Android's adaptive-icon safe area so launchers cannot crop its edges.
-          rendered = cairosvg.svg2png(url='brich-icon.svg', output_width=1024, output_height=1024)
-          artwork = Image.open(BytesIO(rendered)).convert('RGBA')
-          canvas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
-          artwork = artwork.resize((620, 620), Image.Resampling.LANCZOS)
-          canvas.alpha_composite(artwork, ((1024 - 620) // 2, (1024 - 620) // 2))
-          canvas.save('android/app/src/main/res/drawable-nodpi/ic_brich_premium.png', optimize=True)
-          PY
+          cat > /tmp/brich-adaptive-foreground.svg <<'SVG'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+            <defs>
+              <linearGradient id="face" x1="0" y1="0" x2="0.9" y2="1">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset="0.18" stop-color="#dceaff"/>
+                <stop offset="0.48" stop-color="#8ca9d9"/>
+                <stop offset="0.72" stop-color="#f7fbff"/>
+                <stop offset="1" stop-color="#6685bc"/>
+              </linearGradient>
+              <linearGradient id="side" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#5beaff"/>
+                <stop offset="0.5" stop-color="#1268e8"/>
+                <stop offset="1" stop-color="#062b70"/>
+              </linearGradient>
+              <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+                <stop offset=".42" stop-color="#ffffff" stop-opacity=".12"/>
+                <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/>
+                <feOffset dy="18" dx="4" result="offset"/>
+                <feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer>
+                <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <!-- Extruded blue-metal body, kept entirely inside adaptive safe zone. -->
+            <path d="M116 93 H282 C371 93 414 140 414 211 C414 250 396 278 366 296 C411 317 433 354 433 404 C433 481 378 512 291 512 H116 Z"
+                  transform="translate(0 -18)" fill="#03153b" opacity=".9" filter="url(#shadow)"/>
+            <path d="M116 93 H282 C371 93 414 140 414 211 C414 250 396 278 366 296 C411 317 433 354 433 404 C433 481 378 512 291 512 H116 Z"
+                  transform="translate(0 -18) scale(.96 .96) translate(8 8)" fill="url(#side)" stroke="#65eaff" stroke-width="8" stroke-linejoin="round"/>
+            <path d="M116 93 H282 C371 93 414 140 414 211 C414 250 396 278 366 296 C411 317 433 354 433 404 C433 481 378 512 291 512 H116 Z"
+                  transform="translate(0 -18)" fill="url(#face)" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+            <path d="M193 157 V248 H280 C321 248 340 232 340 202 C340 173 321 157 280 157 Z"
+                  transform="translate(0 -18)" fill="#071d4c"/>
+            <path d="M193 319 V420 H291 C337 420 359 401 359 369 C359 336 337 319 291 319 Z"
+                  transform="translate(0 -18)" fill="#071d4c"/>
+            <path d="M130 110 H278 C351 110 390 144 398 202 C378 166 345 151 293 151 H173 V466 H130 Z"
+                  transform="translate(0 -18)" fill="url(#shine)" opacity=".65"/>
+            <path d="M137 111 H278" transform="translate(0 -18)" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+            <path d="M137 463 H291" transform="translate(0 -18)" stroke="#42e7ff" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+          </svg>
+          SVG
+          cairosvg /tmp/brich-adaptive-foreground.svg -o android/app/src/main/res/drawable-nodpi/ic_brich_premium.png -s 2
       - name: Build debug APK
         working-directory: android
         run: |
