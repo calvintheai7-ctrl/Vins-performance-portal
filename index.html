@@ -770,6 +770,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <div class="admin-toolbar" hidden><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
  <div class="admin-menu-panel" id="adminMenuPanel" hidden>
  <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
+  <button data-portal="accumulative">📈 Cumulative performance<span>Combine results from Week 1 to your selected week</span></button>
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
@@ -841,6 +842,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
 </div>
 </section>
+<section class="portal-view" id="accumulativePortal" hidden><button class="portal-back" data-back-home type="button">← Back to admin dashboard</button><div class="card"><h2>📈 Cumulative performance</h2><p class="admin-subtitle">Combined totals from the first reporting week through the week selected.</p><label for="accumulativeMonth">Month</label><input type="month" id="accumulativeMonth"><label for="accumulativeWeek">Cumulative through</label><select id="accumulativeWeek"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select><div id="accumulativeResults"></div></div></section>
 <section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
 <section class="portal-view" id="businessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
@@ -1370,7 +1372,7 @@ function renderExpectationChart(){
 function renderAdmin(){
  $('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
  if(role==='admin')loadAnonymousMessages();
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();
  renderNewAdminPortal();
  const rows=periodRows(),reports=rows.length;
@@ -1927,10 +1929,11 @@ function buildBusinessSuggestions(){
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
  $(name+'Portal').hidden=false;
  if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
  if(name==='appraisal'){ $('appraisalArchiveCard')?.classList.add('active'); renderAppraisalArchive(); }
+  if(name==='accumulative')renderAccumulative();
  if(name==='aiBusiness')$('aiSuggestionsPanel').hidden=true;
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -1962,6 +1965,20 @@ function showSelectedHistory(){
  else{const rows=Object.entries(person.entries||{}).sort((a,b)=>b[0].localeCompare(a[0]));const total=rows.reduce((n,[,r])=>n+Number(r.signups||0),0);$('historyContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Entries recorded</span><b>'+rows.length+'</b></div><div class="ops-kpi"><span class="small">Total sign-ups</span><b>'+total.toLocaleString()+'</b></div></div><div class="ops-list">'+(rows.map(([d,r])=>'<div class="ops-item"><strong>'+esc(d)+'</strong><div class="small">'+Number(r.signups||0)+' sign-ups</div></div>').join('')||'<div class="ops-item">No history available yet.</div>')+'</div>';}
 }
 $('historyPerson')?.addEventListener('change',showSelectedHistory);
+function renderAccumulative(){
+ const month=$('accumulativeMonth')?.value||selectedMonth;
+ const limit=Number($('accumulativeWeek')?.value||1);
+ const weeks=monthWeeks(month).slice(0,limit);
+ const rows=db.staff.map(st=>{
+  const reports=weeks.flatMap(w=>Object.entries(st.reports||{}).filter(([d])=>d>=w&&d<=weekEndKey(w)).map(([,r])=>r));
+  const sum=k=>reports.reduce((n,r)=>n+Number(r[k]||0),0);
+  return {name:st.name,cash:sum('cashActual'),signups:sum('signupActual'),deliveries:sum('thirdActual')};
+ });
+ const total=k=>rows.reduce((n,r)=>n+r[k],0);
+ $('accumulativeResults').innerHTML='<div class="summary-grid"><div class="summary-tile"><span class="small">Collections</span><b>GH₵'+total('cash').toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Collector sign-ups</span><b>'+total('signups').toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Successful deliveries</span><b>'+total('deliveries').toLocaleString()+'</b></div></div>'+rows.map(r=>'<div class="monthly-collector-row"><b>'+esc(r.name)+'</b><span>GH₵'+r.cash.toLocaleString()+' · '+r.signups+' sign-ups · '+r.deliveries+' deliveries</span></div>').join('');
+}
+$('accumulativeMonth')?.addEventListener('change',renderAccumulative);
+$('accumulativeWeek')?.addEventListener('change',renderAccumulative);
 function brichReportRows(){
  const rows=[['Record type','Employee','Date','Collections (GH₵)','Sign-ups','Successful deliveries','Expected deliveries','Performance score']];
  db.staff.forEach(s=>Object.entries(s.reports||{}).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([date,r])=>rows.push(['Collector',s.name,date,Number(r.cashActual||0),Number(r.signupActual||0),Number(r.thirdActual||0),Number(r.thirdTarget||0),Number(score(s,r).toFixed(1))])));
