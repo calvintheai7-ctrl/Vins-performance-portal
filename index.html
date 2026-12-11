@@ -1540,7 +1540,7 @@ function renderActivator(){
  active=db.activators.find(a=>a.id===active.id)||active;renderMyBirthdayCard('activator');const ar=activeEntryRange();if($('activatorActivePeriodNotice'))$('activatorActivePeriodNotice').textContent='Active entry period: '+reportingPeriodText();if($('activatorDate')){const td=today();$('activatorDate').min=ar.start;$('activatorDate').max=ar.end;$('activatorDate').value=td>=ar.start&&td<=ar.end?td:ar.start;}
  const monthPicker=$('activatorViewMonth');if(monthPicker){monthPicker.disabled=true;monthPicker.value=ar.month;}
  const month=ar.month,monthEntries=Object.entries(active.entries||{}).filter(([d])=>d>=ar.start&&d<=ar.end).sort((a,b)=>b[0].localeCompare(a[0]));
- $('activatorDate').value=today();$('activatorSignups').value=active.entries[today()]?.signups??'';
+ const entryDate=today()>=ar.start&&today()<=ar.end?today():ar.start;$('activatorDate').value=entryDate;$('activatorSignups').value=active.entries[entryDate]?.signups??'';
  $('myActivatorEntries').innerHTML=monthEntries.map(([d,r])=>`<div class="row"><span>${esc(d)}</span><b>${Number(r.signups)||0} sign-ups</b></div>`).join('')||'<p class="small">No entries submitted for this month.</p>';
  const rows=activatorWeeklyStandings(ar.start),mine=rows.find(x=>x.a.id===active.id),monthLabel=monthDisplayName(month);
  const badge=$('activatorStandingMonthLabel');if(badge)badge.textContent=monthLabel;
@@ -1963,7 +1963,7 @@ function buildBusinessSuggestions(){
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','entrySettingsPortal','accumulativePortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
  $(name+'Portal').hidden=false;
  if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
  if(name==='appraisal'){ $('appraisalArchiveCard')?.classList.add('active'); renderAppraisalArchive(); }
@@ -1973,7 +1973,7 @@ function openPortal(name){
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function returnAdminHome(){
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true);
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','entrySettingsPortal','accumulativePortal'].forEach(id=>$(id).hidden=true);
  $('adminHome').hidden=false;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
@@ -2068,7 +2068,7 @@ db.reportingControl=db.reportingControl||{view:'monthly',month:new Date().toISOS
 function entryMonthConfig(month){return db.entrySettings?.[month]||null;}
 function configuredWeeks(month){const w=entryMonthConfig(month)?.weeks;return Array.isArray(w)&&w.length===4?w:null;}
 function getRangeForDate(date){const month=date.slice(0,7),weeks=configuredWeeks(month);if(weeks){const i=weeks.findIndex(w=>date>=w.start&&date<=w.end);if(i>=0)return {...weeks[i],index:i+1,month};}return null;}
-function activeEntryRange(month=db.reportingControl?.month||new Date().toISOString().slice(0,7)){const cfg=entryMonthConfig(month),weeks=configuredWeeks(month),idx=Number(cfg?.activeWeek||db.reportingControl?.week||1);if(weeks){const i=Math.max(1,Math.min(4,idx))-1;return {...weeks[i],index:i+1,month};}const start=weekStartKey(new Date().toISOString().slice(0,10));return {start,end:weekEndKey(start),index:idx,month:start.slice(0,7)};}
+function activeEntryRange(month=db.reportingControl?.month||new Date().toISOString().slice(0,7)){const cfg=entryMonthConfig(month),weeks=configuredWeeks(month),idx=Math.max(1,Math.min(4,Number(cfg?.activeWeek||db.reportingControl?.week||1)));if(weeks)return {...weeks[idx-1],index:idx,month};const start=month+'-'+String([1,8,15,22][idx-1]).padStart(2,'0');return {start,end:weekEndKey(start),index:idx,month};}
 function renderEntrySettings(){const month=$('entrySettingsMonth')?.value||selectedMonth;if($('entrySettingsMonth'))$('entrySettingsMonth').value=month;const cfg=entryMonthConfig(month),last=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).toISOString().slice(0,10);const w=configuredWeeks(month)||[1,8,15,22].map((d,i)=>{const start=month+'-'+String(d).padStart(2,'0');return {start,end:i===3?last:new Date(new Date(start+'T12:00:00').getTime()+6*86400000).toISOString().slice(0,10)};});$('entryWeekRanges').innerHTML=w.map((x,i)=>'<div class="card"><b>Week '+(i+1)+'</b><label>From</label><input type="date" data-entry-start="'+i+'" value="'+x.start+'"><label>To</label><input type="date" data-entry-end="'+i+'" value="'+x.end+'"></div>').join('');$('entryActiveWeek').value=String(cfg.activeWeek||1);}
 $('entrySettingsMonth')?.addEventListener('change',renderEntrySettings);
 $('saveEntrySettings')?.addEventListener('click',()=>{const month=$('entrySettingsMonth').value,starts=[...document.querySelectorAll('[data-entry-start]')],ends=[...document.querySelectorAll('[data-entry-end]')];if(starts.length!==4||ends.length!==4)return $('entrySettingsMsg').textContent='Complete all four date ranges.';const weeks=starts.map((x,i)=>({start:x.value,end:ends[i].value})),first=month+'-01',last=new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0).toISOString().slice(0,10);for(let i=0;i<4;i++){if(!weeks[i].start||!weeks[i].end||weeks[i].start<first||weeks[i].end>last||weeks[i].start>weeks[i].end)return $('entrySettingsMsg').textContent='Dates must be valid and inside the selected month.';if(i&&weeks[i].start<=weeks[i-1].end)return $('entrySettingsMsg').textContent='Date ranges cannot overlap.';}const activeWeek=Number($('entryActiveWeek').value)||1;db.entrySettings[month]={weeks,activeWeek};db.reportingControl={view:'weekly',month,week:activeWeek};selectedMonth=month;selectedWeek=activeWeek;selectedPeriod='weekly';persist();renderEntrySettings();renderAdmin();$('entrySettingsMsg').textContent='✓ Saved. Everyone now sees '+month+' Week '+activeWeek+'.';});
@@ -2077,6 +2077,11 @@ $('accumulativeMonth')?.addEventListener('change',renderAccumulative);$('accumul
 
 let selectedWeek=Number(db.reportingControl?.week||1);
 if($('reportWeek'))$('reportWeek').value=String(selectedWeek);
+
+function rangeForWeek(month,week){const weeks=configuredWeeks(month);if(weeks)return {...weeks[Math.max(1,Math.min(4,Number(week)||1))-1],index:Number(week)||1,month};const start=month+'-'+String([1,8,15,22][Math.max(1,Math.min(4,Number(week)||1))-1]).padStart(2,'0');return {start,end:weekEndKey(start),index:Number(week)||1,month};}
+function reportingPeriodText(){const r=activeEntryRange();return monthDisplayName(r.month)+' · Week '+r.index+' ('+r.start+' to '+r.end+')';}
+selectedPeriod=db.reportingControl?.view||selectedPeriod;selectedMonth=db.reportingControl?.month||selectedMonth;selectedWeek=Number(db.reportingControl?.week||selectedWeek||1);
+if($('reportPeriod'))$('reportPeriod').value=selectedPeriod;if($('reportMonth'))$('reportMonth').value=selectedMonth;if($('reportWeek'))$('reportWeek').value=String(selectedWeek);
 </script>
 
 
