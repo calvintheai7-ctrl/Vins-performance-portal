@@ -619,6 +619,24 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 @media(max-width:560px){#collectorsPortal,#activatorsPortal{padding:13px;border-radius:18px}}
 
 
+
+/* BRICH premium motion treatment: restrained, cinematic and role-colour aware */
+#signedInWelcome{isolation:isolate;border:1px solid #ffffff35;box-shadow:0 18px 38px #071a2b30;transform:translateZ(0)}
+#signedInWelcome:before{content:"";position:absolute;z-index:-1;inset:-80% auto -80% -55%;width:42%;background:linear-gradient(90deg,transparent,#ffffff24,transparent);transform:rotate(23deg);animation:brichHeaderSweep 8s ease-in-out infinite}
+#signedInWelcome:after{content:"✦";text-shadow:0 0 28px #ffffff50;animation:brichHeaderPulse 4.5s ease-in-out infinite}
+#signedInWelcome.role-admin{background:radial-gradient(ellipse at 86% 0%,#f5d78b40,transparent 36%),linear-gradient(118deg,#071a17 0%,#075e49 57%,#8a6a2c 130%)}
+#signedInWelcome.role-collector{background:radial-gradient(ellipse at 86% 0%,#bde9ff38,transparent 36%),linear-gradient(118deg,#082c3b 0%,#087f8c 65%,#164d91 130%)}
+#signedInWelcome.role-activator{background:radial-gradient(ellipse at 86% 0%,#e2c5ff38,transparent 36%),linear-gradient(118deg,#21153d 0%,#6841a4 65%,#087f8c 130%)}
+.login-welcome{position:relative;overflow:hidden;isolation:isolate;border:1px solid #ffffff26;border-radius:20px;padding:25px 22px;background:radial-gradient(ellipse at 82% 0%,#d7b86b36,transparent 35%),linear-gradient(125deg,#071321 0%,#102d48 54%,#123d46 100%);box-shadow:0 18px 38px #071a2b38;color:#fff}
+.login-welcome:before{content:"";position:absolute;z-index:-1;inset:-85% auto -85% -55%;width:45%;background:linear-gradient(90deg,transparent,#ffffff20,transparent);transform:rotate(23deg);animation:brichHeaderSweep 9s ease-in-out infinite}
+.login-welcome:after{content:"B";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:clamp(86px,22vw,132px);font-weight:950;line-height:1;color:#ffffff0c;letter-spacing:-.1em;text-shadow:0 0 34px #d6b66b20;pointer-events:none}
+.login-welcome>*{position:relative;z-index:1}
+.login-welcome h2{color:#fff;letter-spacing:-.035em;font-size:clamp(23px,5vw,30px)}
+.login-welcome p{color:#e2edf7;max-width:88%}
+.login-welcome .welcome-kicker{color:#e7ca87;letter-spacing:.2em;font-size:10px;font-weight:900;text-transform:uppercase}
+@keyframes brichHeaderSweep{0%,42%{left:-65%;opacity:0}58%{opacity:1}100%{left:130%;opacity:0}}
+@keyframes brichHeaderPulse{0%,100%{opacity:.48;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#signedInWelcome:before,#signedInWelcome:after,.login-welcome:before{animation:none}}
 </style>
 
 <style>
@@ -770,6 +788,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <div class="admin-toolbar" hidden><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
  <div class="admin-menu-panel" id="adminMenuPanel" hidden>
  <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
+  <button data-portal="accumulative">📈 Cumulative performance<span>Combine results from Week 1 to your selected week</span></button>
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
@@ -804,7 +823,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <section id="adminPanel" class="hidden">
 <div id="adminHome">
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period and month to update the figures</div></div>
-  <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
+  <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select><select id="reportWeek" aria-label="Select week" hidden><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select>
   <label class="month-filter-label" for="reportMonth">Month</label><input type="month" id="reportMonth" aria-label="Performance month">
  </div>
  <button class="ai-launch admin-ai-shortcut" id="adminAiShortcut" type="button"><strong>✦ AI BUSINESS INSIGHTS</strong><small>Get clear recommendations from your team's actual performance. Open insights directly from the admin dashboard.</small></button>
@@ -841,6 +860,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
 </div>
 </section>
+<section class="portal-view" id="accumulativePortal" hidden><button class="portal-back" data-back-home type="button">← Back to admin dashboard</button><div class="card"><h2>📈 Cumulative performance</h2><p class="admin-subtitle">Combined totals from the first reporting week through the week selected.</p><label for="accumulativeMonth">Month</label><input type="month" id="accumulativeMonth"><label for="accumulativeWeek">Cumulative through</label><select id="accumulativeWeek"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select><div id="accumulativeResults"></div></div></section>
 <section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
 <section class="portal-view" id="businessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
@@ -895,8 +915,8 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
   <h3>📡 System health & monitoring</h3><p class="small">Live connection checks and request failures observed on this device during the current session.</p><div id="brichSystemHealth"></div>
  </div>
  <div class="card">
-  <h3>📁 Export performance report</h3>
-  <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="exportBrichCsv" type="button">Export to file (CSV)</button>
+  <h3>📁 Export performance history</h3><p class="small">Download all saved collector and activator performance entries across every date. Keep this file outside BRICH for spreadsheets, printing and independent records. Export does not restore data into the app.</p>
+  <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="exportBrichCsv" type="button">Export all records (CSV)</button>
   <p class="small" id="brichExportMsg" role="status"></p>
  </div>
 
@@ -968,9 +988,9 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <section class="card admin-management-card" id="brichControlCenterCard">
   <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Administrator tools</span></div>
   <p class="admin-subtitle">System health, team insights and secure backups.</p><div id="brichExecutiveMetrics"></div>
-  <div class="card"><h3>📦 Secure backups</h3><p class="small">Create a snapshot of the current portal data or restore a saved backup.</p>
-   <button class="primary full" id="createBrichBackup" type="button">Create backup now</button>
-   <label for="brichBackupSelect">Available backups</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
+  <div class="card"><h3>📦 Secure cloud backups</h3><p class="small"><b>Automatic:</b> BRICH saves a full cloud snapshot every Sunday at 1:00 a.m. Ghana time, including performance records, staff accounts, targets, settings and appraisal history. You do not need to open the app.</p><p class="small"><b>Restore:</b> Use only if records are accidentally deleted, overwritten or damaged. Choose an earlier snapshot to put that saved version back. BRICH first creates a safety snapshot of the current data. Restoring replaces the live data with the selected snapshot.</p>
+   <button class="primary full" id="createBrichBackup" type="button">Create manual backup now</button>
+   <label for="brichBackupSelect">Saved cloud backups (manual and automatic)</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
    <button class="secondary full" id="restoreBrichBackup" type="button">Restore selected backup</button><p class="small" id="brichBackupMsg" role="status"></p></div>
  </section>
  <div class="card admin-management-card" id="scoringCard">
@@ -1249,7 +1269,7 @@ async function login(){
   button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
   const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},1350);}
   localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
- }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
+ }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');const denied=$('authCompletionFlash');if(denied){denied.innerHTML='<span>×</span><strong>ACCESS DENIED</strong>';denied.classList.add('denied');denied.hidden=false;denied.classList.remove('show');void denied.offsetWidth;denied.classList.add('show');setTimeout(()=>{denied.hidden=true;denied.classList.remove('show','denied');denied.innerHTML='<span>✓</span><strong>ACCESS VERIFIED</strong>';},1600);}$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
 }
 function restorePortalSession(){
@@ -1370,7 +1390,7 @@ function renderExpectationChart(){
 function renderAdmin(){
  $('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
  if(role==='admin')loadAnonymousMessages();
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();
  renderNewAdminPortal();
  const rows=periodRows(),reports=rows.length;
@@ -1802,41 +1822,41 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
 // Weekly appraisal archive: Monday-Sunday weeks, with admin-controlled close/reopen.
 function dateKeyLocal(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function parseLocalDate(k){return new Date(k+'T12:00:00')}
-function weekStartKey(date){const d=parseLocalDate(date),day=d.getDate();d.setDate(day>=22?22:day>=15?15:day>=8?8:1);return dateKeyLocal(d)}
-function weekEndKey(start){const d=parseLocalDate(start),monthEnd=new Date(d.getFullYear(),d.getMonth()+1,0);if(d.getDate()===22)return dateKeyLocal(monthEnd);d.setDate(d.getDate()+6);return dateKeyLocal(d)}
+function weekStartKey(date){const d=parseLocalDate(date),day=d.getDate();d.setDate(day>=29?29:day>=22?22:day>=15?15:day>=8?8:1);return dateKeyLocal(d)}
+function weekEndKey(start){const d=parseLocalDate(start),monthEnd=new Date(d.getFullYear(),d.getMonth()+1,0);if(d.getDate()>=29)return dateKeyLocal(monthEnd);d.setDate(d.getDate()+6);return dateKeyLocal(d)}
 function weekId(start){return start}
 function isPeriodLocked(date){if(!date)return false;const wk=weekStartKey(date),mo=date.slice(0,7);return !!(db.weekClosures[wk]?.closed||db.monthClosures[mo]?.closed)}
 function weekReports(start){const end=weekEndKey(start);return db.staff.flatMap(staff=>Object.entries(staff.reports||{}).filter(([d])=>d>=start&&d<=end).map(([date,r])=>({staff,date,r})));}
 function sumRows(rows,k){return rows.reduce((n,x)=>n+Number(x.r[k]||0),0)}
 function weekSummary(start){const rows=weekReports(start),end=weekEndKey(start),activators=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d>=start&&d<=end);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};});return {rows,activators,activatorSignups:activators.reduce((n,x)=>n+x.total,0),cash:sumRows(rows,'cashActual'),cashTarget:rows.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0),signups:sumRows(rows,'signupActual'),signupTarget:rows.reduce((n,x)=>n+Number(x.r.signupTarget||x.staff.signupTarget||0),0),delivered:sumRows(rows,'thirdActual'),expected:sumRows(rows,'thirdTarget')};}
-function monthWeeks(month){return [1,8,15,22].map(day=>month+'-'+String(day).padStart(2,'0'));}
+function monthWeeks(month){const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate(),starts=[1,8,15,22];if(days>28)starts.push(29);return starts.map(day=>month+'-'+String(day).padStart(2,'0'));}
 function renderAppraisalArchive(){const month=$('appraisalMonth')?.value||new Date().toISOString().slice(0,7);if($('appraisalMonth')&&!$('appraisalMonth').value)$('appraisalMonth').value=month;const weeks=monthWeeks(month);const list=$('weeklyAppraisalList');if(!list)return;
  list.innerHTML=weeks.length?weeks.map((w,i)=>{const t=weekSummary(w),closed=db.weekClosures[w]?.closed;const label=`Week ${i+1} · ${w} to ${weekEndKey(w)}`;return `<div class="appraisal-week ${closed?'closed':''}"><div class="appraisal-week-head"><div><h3>${closed?'🔒':'📋'} ${label}</h3><div class="small">${t.rows.length} collector report(s) · ${t.activators.filter(x=>x.count>0).length}/${db.activators.length} activators reporting · ${closed?'Closed and archived':'Open for submissions'}</div></div><button type="button" class="appraisal-action ${closed?'reopen':''}" data-week-action="${w}">${closed?'Reopen week':'Close & save week'}</button></div><div class="appraisal-stats"><div class="appraisal-stat"><small>💰 Collections</small><b>GH₵${t.cash.toLocaleString()}</b></div><div class="appraisal-stat"><small>⚡ Sign-ups</small><b>${t.signups.toLocaleString()}</b></div><div class="appraisal-stat"><small>📦 Deliveries</small><b>${t.delivered}/${t.expected}</b></div><div class="appraisal-stat"><small>⚡ Activator sign-ups</small><b>${t.activatorSignups.toLocaleString()}</b></div></div><div class="small"><b>Activator breakdown</b>${t.activators.map(x=>`<div class="monthly-collector-row"><span>${esc(x.a.name)}</span><span>${x.total.toLocaleString()} sign-ups</span></div>`).join("")||" · No activators added yet"}</div>${closed?`<div class="small">Archived as <b>${esc(db.weekClosures[w].label||label)}</b> · ${esc(db.weekClosures[w].closedAt||'')}</div>`:''}</div>`}).join(''):'<p class="notice">No weekly entries are recorded for this month yet. Weeks appear here when collectors submit their first report.</p>';
  const closedWeeks=weeks.filter(w=>db.weekClosures[w]?.closed);const monthKey=month;const totals=closedWeeks.map(w=>({w,t:db.weekClosures[w].totals||weekSummary(w)}));const m={cash:0,signups:0,delivered:0,expected:0,activatorSignups:0};totals.forEach(({t,w})=>{m.cash+=Number(t.cash||0);m.signups+=Number(t.signups||0);m.delivered+=Number(t.delivered||0);m.expected+=Number(t.expected||0);m.activatorSignups+=Number(t.activatorSignups??weekSummary(w).activatorSignups??0)});const isClosed=!!db.monthClosures[monthKey]?.closed;
- $('monthlyAppraisalSummary').innerHTML=`<h3>📈 ${new Date(month+'-15T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})} · Monthly overall</h3><p class="small">Automatically totals ${closedWeeks.length} closed week(s). The monthly appraisal is ready to close after the weekly reviews are complete.</p><div class="appraisal-stats"><div class="appraisal-stat"><small>💰 Monthly collections</small><b>GH₵${m.cash.toLocaleString()}</b></div><div class="appraisal-stat"><small>⚡ Monthly sign-ups</small><b>${m.signups.toLocaleString()}</b></div><div class="appraisal-stat"><small>📦 Monthly deliveries</small><b>${m.delivered}/${m.expected}</b></div><div class="appraisal-stat"><small>⚡ Activator sign-ups</small><b>${m.activatorSignups.toLocaleString()}</b></div></div><div><h4>Monthly activator totals</h4>${db.activators.map(a=>{const total=weeks.reduce((n,w)=>n+(weekSummary(w).activators.find(x=>x.a.id===a.id)?.total||0),0);return `<div class="monthly-collector-row"><b>${esc(a.name)}</b><span>${total.toLocaleString()} sign-ups</span></div>`}).join("")||"<p class=\"small\">No activators added yet.</p>"}</div><div>${db.staff.map(st=>{const v=totals.reduce((a,{w})=>{const snap=db.weekClosures[w]?.collectors?.[st.id]||{};return {cash:a.cash+Number(snap.cash||0),signups:a.signups+Number(snap.signups||0),delivered:a.delivered+Number(snap.delivered||0)}},{cash:0,signups:0,delivered:0});return `<div class="monthly-collector-row"><b>👤 ${esc(st.name)}</b><span>GH₵${v.cash.toLocaleString()} · ${v.signups} sign-ups · ${v.delivered} deliveries</span></div>`}).join('')}</div><p class="small">${isClosed?'🔒 Month closed · '+esc(db.monthClosures[monthKey].closedAt||''):'Only the administrator can close or reopen this month.'}</p><button type="button" class="appraisal-action ${isClosed?'reopen':''}" id="monthCloseAction" ${closedWeeks.length<4&&!isClosed?'disabled title="Close at least four weekly appraisals first"':''}>${isClosed?'Reopen month':'🔐 Close & save monthly appraisal'}</button>`;
+ $('monthlyAppraisalSummary').innerHTML=`<h3>📈 ${new Date(month+'-15T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})} · Monthly overall</h3><p class="small">Automatically totals ${closedWeeks.length} closed week(s). The monthly appraisal is ready to close after the weekly reviews are complete.</p><div class="appraisal-stats"><div class="appraisal-stat"><small>💰 Monthly collections</small><b>GH₵${m.cash.toLocaleString()}</b></div><div class="appraisal-stat"><small>⚡ Monthly sign-ups</small><b>${m.signups.toLocaleString()}</b></div><div class="appraisal-stat"><small>📦 Monthly deliveries</small><b>${m.delivered}/${m.expected}</b></div><div class="appraisal-stat"><small>⚡ Activator sign-ups</small><b>${m.activatorSignups.toLocaleString()}</b></div></div><div><h4>Monthly activator totals</h4>${db.activators.map(a=>{const total=weeks.reduce((n,w)=>n+(weekSummary(w).activators.find(x=>x.a.id===a.id)?.total||0),0);return `<div class="monthly-collector-row"><b>${esc(a.name)}</b><span>${total.toLocaleString()} sign-ups</span></div>`}).join("")||"<p class=\"small\">No activators added yet.</p>"}</div><div>${db.staff.map(st=>{const v=totals.reduce((a,{w})=>{const snap=db.weekClosures[w]?.collectors?.[st.id]||{};return {cash:a.cash+Number(snap.cash||0),signups:a.signups+Number(snap.signups||0),delivered:a.delivered+Number(snap.delivered||0)}},{cash:0,signups:0,delivered:0});return `<div class="monthly-collector-row"><b>👤 ${esc(st.name)}</b><span>GH₵${v.cash.toLocaleString()} · ${v.signups} sign-ups · ${v.delivered} deliveries</span></div>`}).join('')}</div><p class="small">${isClosed?'🔒 Month closed · '+esc(db.monthClosures[monthKey].closedAt||''):'Only the administrator can close or reopen this month.'}</p><button type="button" class="appraisal-action ${isClosed?'reopen':''}" id="monthCloseAction" ${closedWeeks.length<weeks.length&&!isClosed?'disabled title="Close every weekly appraisal first"':''}>${isClosed?'Reopen month':'🔐 Close & save monthly appraisal'}</button>`;
 }
 $('appraisalMonth')?.addEventListener('change',renderAppraisalArchive);
 $('weeklyAppraisalList')?.addEventListener('click',e=>{const b=e.target.closest('[data-week-action]');if(!b)return;const w=b.getAttribute('data-week-action');if(db.weekClosures[w]?.closed){if(!confirm('Reopen this week? Collectors will be able to edit entries again.'))return;delete db.weekClosures[w];}else{if(!confirm('Close and archive this week? Collector changes will be locked until an administrator reopens it.'))return;const t=weekSummary(w),collectors={};db.staff.forEach(st=>{const rows=t.rows.filter(x=>x.staff.id===st.id);collectors[st.id]={cash:sumRows(rows,'cashActual'),signups:sumRows(rows,'signupActual'),delivered:sumRows(rows,'thirdActual'),expected:sumRows(rows,'thirdTarget')}});const label=`Week ${monthWeeks(w.slice(0,7)).indexOf(w)+1} · ${new Date(w+'T12:00:00').toLocaleDateString(undefined,{month:'long',year:'numeric'})}`;const activators={};t.activators.forEach(x=>{activators[x.a.id]={signups:x.total,entries:x.count};});db.weekClosures[w]={closed:true,label,closedAt:new Date().toLocaleString(),totals:{cash:t.cash,signups:t.signups,delivered:t.delivered,expected:t.expected,activatorSignups:t.activatorSignups},collectors,activators};}persist();renderAppraisalArchive();toast('✓ Appraisal archive updated');});
-$('monthlyAppraisalSummary')?.addEventListener('click',e=>{if(e.target.id!=='monthCloseAction')return;const m=$('appraisalMonth').value;if(db.monthClosures[m]?.closed){if(!confirm('Reopen this month?'))return;delete db.monthClosures[m];}else{const weeks=monthWeeks(m).filter(w=>db.weekClosures[w]?.closed);if(weeks.length<4)return alert('Close at least four weekly appraisals before closing the month.');if(!confirm('Close and archive this month? Only the administrator will be able to reopen it.'))return;db.monthClosures[m]={closed:true,closedAt:new Date().toLocaleString(),weeks};}persist();renderAppraisalArchive();toast('✓ Monthly appraisal updated');});
+$('monthlyAppraisalSummary')?.addEventListener('click',e=>{if(e.target.id!=='monthCloseAction')return;const m=$('appraisalMonth').value;if(db.monthClosures[m]?.closed){if(!confirm('Reopen this month?'))return;delete db.monthClosures[m];}else{const weeks=monthWeeks(m).filter(w=>db.weekClosures[w]?.closed);if(weeks.length<monthWeeks(m).length)return alert('Close every weekly appraisal shown for this month before closing the month.');if(!confirm('Close and archive this month? Only the administrator will be able to reopen it.'))return;db.monthClosures[m]={closed:true,closedAt:new Date().toLocaleString(),weeks};}persist();renderAppraisalArchive();toast('✓ Monthly appraisal updated');});
 
 // Period-aware portal summaries use only saved collector submissions.
 let selectedPeriod='monthly';
 let selectedMonth=dateKeyLocal(new Date()).slice(0,7);
 function monthDisplayName(key){const [year,month]=key.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});}
-function syncMonthControls(){['reportMonth','aiReportMonth'].forEach(id=>{const el=$(id);if(el)el.value=selectedMonth;});}
+function syncMonthControls(){['reportMonth','aiReportMonth','accumulativeMonth'].forEach(id=>{const el=$(id);if(el)el.value=selectedMonth;});}
 // Collector reports are weekly aggregates keyed by their week-start date.
 // Attribute the entire report to the calendar month in which that week ends.
 function reportBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
- if(selectedPeriod==='monthly'){
-  return weekEndKey(weekStartKey(date)).slice(0,7)===selectedMonth;
- }
- return date>=start&&date<=end;
+ if(selectedPeriod==='monthly')return weekEndKey(weekStartKey(date)).slice(0,7)===selectedMonth;
+ const chosen=monthWeeks(selectedMonth)[Math.min(monthWeeks(selectedMonth).length-1,Math.max(0,Number($('reportWeek')?.value||1)-1))];
+ return date>=chosen&&date<=weekEndKey(chosen);
 }
 function activatorEntryBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
  if(selectedPeriod==='monthly')return date.slice(0,7)===selectedMonth;
- return date>=start&&date<=end;
+ const weeks=monthWeeks(selectedMonth),chosen=weeks[Math.min(weeks.length-1,Math.max(0,Number($('reportWeek')?.value||1)-1))];
+  return date>=chosen&&date<=weekEndKey(chosen);
 }
 function periodRows(){
  return db.staff.flatMap(staff=>Object.entries(staff.reports||{}).filter(([date])=>reportBelongsToSelectedPeriod(date))
@@ -1928,21 +1948,22 @@ function buildBusinessSuggestions(){
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
  $(name+'Portal').hidden=false;
  if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
  if(name==='appraisal'){ $('appraisalArchiveCard')?.classList.add('active'); renderAppraisalArchive(); }
+  if(name==='accumulative')renderAccumulative();
  if(name==='aiBusiness')$('aiSuggestionsPanel').hidden=true;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function returnAdminHome(){
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal'].forEach(id=>$(id).hidden=true);
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'].forEach(id=>$(id).hidden=true);
  $('adminHome').hidden=false;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
 syncMonthControls();
-$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderAdmin();});
+$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;$('reportWeek').hidden=selectedPeriod!=='weekly';renderAdmin();});$('reportWeek')?.addEventListener('change',renderAdmin);
 $('reportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderAdmin();}});
 $('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
 $('aiReportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
@@ -1950,7 +1971,7 @@ $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hi
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
 
-function openOpsView(id){$('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';$('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','historyOps'].forEach(x=>{if($(x))$(x).hidden=true;});$(id).hidden=false;renderEmployeeHistory();window.scrollTo({top:0,behavior:'smooth'});}
+function openOpsView(id){$('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';$('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','accumulativePortal','historyOps'].forEach(x=>{if($(x))$(x).hidden=true;});$(id).hidden=false;renderEmployeeHistory();window.scrollTo({top:0,behavior:'smooth'});}
 function closeOpsView(){$('historyOps').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});}
 document.querySelectorAll('[data-open-ops="history"]').forEach(b=>b.addEventListener('click',()=>openOpsView('historyOps')));document.querySelectorAll('[data-ops-back]').forEach(b=>b.addEventListener('click',closeOpsView));
 function renderEmployeeHistory(){
@@ -1963,6 +1984,20 @@ function showSelectedHistory(){
  else{const rows=Object.entries(person.entries||{}).sort((a,b)=>b[0].localeCompare(a[0]));const total=rows.reduce((n,[,r])=>n+Number(r.signups||0),0);$('historyContent').innerHTML='<div class="ops-kpis"><div class="ops-kpi"><span class="small">Entries recorded</span><b>'+rows.length+'</b></div><div class="ops-kpi"><span class="small">Total sign-ups</span><b>'+total.toLocaleString()+'</b></div></div><div class="ops-list">'+(rows.map(([d,r])=>'<div class="ops-item"><strong>'+esc(d)+'</strong><div class="small">'+Number(r.signups||0)+' sign-ups</div></div>').join('')||'<div class="ops-item">No history available yet.</div>')+'</div>';}
 }
 $('historyPerson')?.addEventListener('change',showSelectedHistory);
+function renderAccumulative(){
+ const month=$('accumulativeMonth')?.value||selectedMonth;
+ const limit=Number($('accumulativeWeek')?.value||1);
+ const weeks=monthWeeks(month).slice(0,limit);
+ const rows=db.staff.map(st=>{
+  const reports=weeks.flatMap(w=>Object.entries(st.reports||{}).filter(([d])=>d>=w&&d<=weekEndKey(w)).map(([,r])=>r));
+  const sum=k=>reports.reduce((n,r)=>n+Number(r[k]||0),0);
+  return {name:st.name,cash:sum('cashActual'),signups:sum('signupActual'),deliveries:sum('thirdActual')};
+ });
+ const total=k=>rows.reduce((n,r)=>n+r[k],0);
+ $('accumulativeResults').innerHTML='<div class="summary-grid"><div class="summary-tile"><span class="small">Collections</span><b>GH₵'+total('cash').toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Collector sign-ups</span><b>'+total('signups').toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Successful deliveries</span><b>'+total('deliveries').toLocaleString()+'</b></div></div>'+rows.map(r=>'<div class="monthly-collector-row"><b>'+esc(r.name)+'</b><span>GH₵'+r.cash.toLocaleString()+' · '+r.signups+' sign-ups · '+r.deliveries+' deliveries</span></div>').join('');
+}
+$('accumulativeMonth')?.addEventListener('change',renderAccumulative);
+$('accumulativeWeek')?.addEventListener('change',renderAccumulative);
 function brichReportRows(){
  const rows=[['Record type','Employee','Date','Collections (GH₵)','Sign-ups','Successful deliveries','Expected deliveries','Performance score']];
  db.staff.forEach(s=>Object.entries(s.reports||{}).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([date,r])=>rows.push(['Collector',s.name,date,Number(r.cashActual||0),Number(r.signupActual||0),Number(r.thirdActual||0),Number(r.thirdTarget||0),Number(score(s,r).toFixed(1))])));
