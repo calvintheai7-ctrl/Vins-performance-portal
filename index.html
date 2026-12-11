@@ -804,7 +804,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <section id="adminPanel" class="hidden">
 <div id="adminHome">
  <div class="admin-period"><div><b>Business performance at a glance</b><div class="small">Choose a reporting period and month to update the figures</div></div>
-  <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select>
+  <select id="reportPeriod" aria-label="Reporting period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select><select id="reportWeek" aria-label="Select week" hidden><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select>
   <label class="month-filter-label" for="reportMonth">Month</label><input type="month" id="reportMonth" aria-label="Performance month">
  </div>
  <button class="ai-launch admin-ai-shortcut" id="adminAiShortcut" type="button"><strong>✦ AI BUSINESS INSIGHTS</strong><small>Get clear recommendations from your team's actual performance. Open insights directly from the admin dashboard.</small></button>
@@ -896,7 +896,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  </div>
  <div class="card">
   <h3>📁 Export performance report</h3>
-  <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="exportBrichCsv" type="button">Export to file (CSV)</button>
+  <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="exportBrichCsv" type="button">Export all records (CSV)</button>
   <p class="small" id="brichExportMsg" role="status"></p>
  </div>
 
@@ -968,9 +968,9 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <section class="card admin-management-card" id="brichControlCenterCard">
   <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Administrator tools</span></div>
   <p class="admin-subtitle">System health, team insights and secure backups.</p><div id="brichExecutiveMetrics"></div>
-  <div class="card"><h3>📦 Secure backups</h3><p class="small">Create a snapshot of the current portal data or restore a saved backup.</p>
-   <button class="primary full" id="createBrichBackup" type="button">Create backup now</button>
-   <label for="brichBackupSelect">Available backups</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
+  <div class="card"><h3>📦 Secure cloud backups</h3><p class="small">Automatic backup every Sunday at 1:00 a.m. Ghana time, plus manual backups. Restoring replaces the current portal state; BRICH creates a safety snapshot first.</p>
+   <button class="primary full" id="createBrichBackup" type="button">Create manual backup now</button>
+   <label for="brichBackupSelect">Saved cloud backups (manual and automatic)</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
    <button class="secondary full" id="restoreBrichBackup" type="button">Restore selected backup</button><p class="small" id="brichBackupMsg" role="status"></p></div>
  </section>
  <div class="card admin-management-card" id="scoringCard">
@@ -1249,7 +1249,7 @@ async function login(){
   button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
   const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},1350);}
   localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
- }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
+ }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');const denied=$('authCompletionFlash');if(denied){denied.innerHTML='<span>×</span><strong>ACCESS DENIED</strong>';denied.classList.add('denied');denied.hidden=false;denied.classList.remove('show');void denied.offsetWidth;denied.classList.add('show');setTimeout(()=>{denied.hidden=true;denied.classList.remove('show','denied');denied.innerHTML='<span>✓</span><strong>ACCESS VERIFIED</strong>';},1600);}$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
 }
 function restorePortalSession(){
@@ -1828,10 +1828,9 @@ function syncMonthControls(){['reportMonth','aiReportMonth'].forEach(id=>{const 
 // Attribute the entire report to the calendar month in which that week ends.
 function reportBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
- if(selectedPeriod==='monthly'){
-  return weekEndKey(weekStartKey(date)).slice(0,7)===selectedMonth;
- }
- return date>=start&&date<=end;
+ if(selectedPeriod==='monthly')return weekEndKey(weekStartKey(date)).slice(0,7)===selectedMonth;
+ const chosen=monthWeeks(selectedMonth)[Math.max(0,Number($('reportWeek')?.value||1)-1)];
+ return date>=chosen&&date<=weekEndKey(chosen);
 }
 function activatorEntryBelongsToSelectedPeriod(date){
  const start=weekStartKey(today()),end=weekEndKey(start);
@@ -1942,7 +1941,7 @@ function returnAdminHome(){
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
 syncMonthControls();
-$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderAdmin();});
+$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;$('reportWeek').hidden=selectedPeriod!=='weekly';renderAdmin();});$('reportWeek')?.addEventListener('change',renderAdmin);
 $('reportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderAdmin();}});
 $('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
 $('aiReportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
