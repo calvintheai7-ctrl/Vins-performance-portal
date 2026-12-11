@@ -869,7 +869,7 @@ button:active{transform:translateY(1px) scale(.99)}
 <section class="portal-view" id="aiBusinessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <div class="section-head"><div><h2>✦ AI BUSINESS INSIGHTS</h2><p class="admin-subtitle">A simple company diagnosis: target gaps, weak areas, reporting issues and actions worth taking.</p></div></div>
- <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select><label class="month-filter-label" for="aiReportMonth">Month</label><input type="month" id="aiReportMonth" aria-label="AI analysis month"></div>
+ <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select><select id="aiReportWeek" aria-label="AI analysis week"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select><label class="month-filter-label" for="aiReportMonth">Month</label><input type="month" id="aiReportMonth" aria-label="AI analysis month"></div>
  <button class="ai-launch" id="viewAiSuggestions" type="button"><strong>✦ Get Business Ideas &amp; Suggestions</strong><small>Analyse company performance and generate practical recommendations when you choose.</small></button>
  <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Company diagnosis &amp; action plan</b><button class="secondary" id="closeAiSuggestions" type="button">Turn off insights ✕</button></div><div id="aiSuggestionsContent"></div></div>
 </section>
@@ -1247,7 +1247,7 @@ function showSignedInPortal(){
  $('adminPanel').classList.toggle('hidden',role!=='admin');
  $('adminMenuToggle').closest('.admin-toolbar').hidden=role!=='admin';
  $('adminMenuPanel').hidden=role!=='admin';
- if(role==='admin'){selectedPeriod=db.reportingControl?.view||selectedPeriod;selectedMonth=db.reportingControl?.month||selectedMonth;selectedWeek=Number(db.reportingControl?.week||selectedWeek);if($('reportPeriod'))$('reportPeriod').value=selectedPeriod;if($('reportMonth'))$('reportMonth').value=selectedMonth;if($('reportWeek'))$('reportWeek').value=String(selectedWeek);}
+ if(role==='admin'){selectedPeriod=db.reportingControl?.view||selectedPeriod;selectedMonth=db.reportingControl?.month||selectedMonth;selectedWeek=Number(db.reportingControl?.week||selectedWeek);if($('reportPeriod'))$('reportPeriod').value=selectedPeriod;if($('reportMonth'))$('reportMonth').value=selectedMonth;if($('reportWeek'))$('reportWeek').value=String(selectedWeek);if($('aiReportWeek'))$('aiReportWeek').value=String(selectedWeek);}
  if(role==='collector'){renderCollector();renderCollectorTeam();}
  else if(role==='activator')renderActivator();
  else renderAdmin();
@@ -1916,50 +1916,34 @@ function renderNewAdminPortal(){
  if($('activatorBenchmark'))$('activatorBenchmark').textContent='Current target: '+activatorTarget+' sign-ups';
  }
 function buildBusinessSuggestions(){
- const t=periodTotals(),items=[],pct=n=>Math.round(n)+'%';
- const add=(level,title,body)=>items.push({level,title,body});
- const activatorRows=db.activators.map(a=>{
-  const entries=Object.entries(a.entries||{}).filter(([d])=>activatorEntryBelongsToSelectedPeriod(d));
-  return {name:a.name,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};
- });
- const activeReporters=activatorRows.filter(a=>a.count>0);
- const activatorTotal=activatorRows.reduce((n,a)=>n+a.total,0);
- const collectorRows=db.staff.map(staff=>{
-  const reports=t.rows.filter(x=>x.staff.id===staff.id);
-  return {name:staff.name,count:reports.length,score:reports.length?reports.reduce((n,x)=>n+x.v,0)/reports.length:0};
- });
+ const t=periodTotals(),items=[];
+ const add=(level,title,issue,action)=>items.push({level,title,issue,action});
+ const pct=n=>Math.round(n)+'%';
+ const activatorRows=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>activatorEntryBelongsToSelectedPeriod(d));return {name:a.name,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};});
+ const reportingActs=activatorRows.filter(a=>a.count>0);
+ const collectorRows=db.staff.map(staff=>{const rows=t.rows.filter(x=>x.staff.id===staff.id);return {name:staff.name,count:rows.length,score:rows.length?rows.reduce((n,x)=>n+x.v,0)/rows.length:0};});
  const reportingCollectors=collectorRows.filter(x=>x.count>0);
- const weakCollector=[...reportingCollectors].sort((a,b)=>a.score-b.score)[0];
- const bestCollector=[...reportingCollectors].sort((a,b)=>b.score-a.score)[0];
- if(!t.rows.length) add('warning','Insufficient collector data','No collector reports were submitted in this period. The portal cannot reliably assess collections, collector sign-ups or delivery performance until reports are saved.');
+ if(!t.rows.length)add('warning','No collector reports','There are no saved collector reports for this period.','Ask collectors to submit their reports before reviewing performance.');
  else{
-  if(!t.cashTarget)add('warning','Collection targets are missing','No collection targets were recorded for this period. Assign targets before judging collection performance.');
-  else if(t.cashPct<80)add('critical','Collections are significantly below target',`The team collected GH₵${Math.round(t.cash).toLocaleString()} against GH₵${Math.round(t.cashTarget).toLocaleString()} — ${pct(t.cashPct)} achieved, leaving GH₵${Math.round(Math.max(0,t.cashTarget-t.cash)).toLocaleString()} outstanding. Review collector-level gaps and agree short recovery actions.`);
-  else if(t.cashPct<100)add('warning','Collections have a remaining gap',`Collections are at ${pct(t.cashPct)} of target. GH₵${Math.round(Math.max(0,t.cashTarget-t.cash)).toLocaleString()} remains to reach the target. Identify which routes and days are contributing most to the gap.`);
-  else add('good','Collection target achieved',`Collections reached ${pct(t.cashPct)} of target. Preserve the practices that produced this result and check that performance is consistent across the team.`);
-  if(!t.signupTarget)add('warning','Collector sign-up targets are missing','No collector sign-up targets were recorded. Set clear targets so the team’s acquisition performance can be measured fairly.');
-  else if(t.signupPct<70)add('critical','Collector sign-ups need attention',`The team achieved ${pct(t.signupPct)} of its sign-up target, with ${Math.max(0,t.signupTarget-t.signups).toLocaleString()} sign-ups still needed. Review individual gaps, daily activity and conversion quality.`);
-  else if(t.signupPct<100)add('warning','Collector sign-ups are below target',`Sign-ups reached ${pct(t.signupPct)} of target. There are ${Math.max(0,t.signupTarget-t.signups).toLocaleString()} sign-ups remaining. Identify the strongest conversion practices and apply them consistently.`);
-  else add('good','Collector sign-up target achieved',`Collectors reached ${pct(t.signupPct)} of target. Review onboarding quality and document the approaches that can be repeated.`);
-  if(!t.expected)add('warning','Delivery tracking is incomplete','Expected delivery totals were not submitted. Record both assigned and successful deliveries; otherwise delivery success cannot be calculated.');
-  else if(t.deliveryPct<90)add('critical','Delivery success is a weak point',`Only ${pct(t.deliveryPct)} of expected deliveries succeeded (${t.delivered} of ${t.expected}). That leaves ${Math.max(0,t.expected-t.delivered)} unsuccessful deliveries to investigate. Check failed-delivery reasons and assign follow-up ownership.`);
-  else add('good','Delivery performance is holding up',`Delivery success is ${pct(t.deliveryPct)}. Keep monitoring unsuccessful deliveries so service quality does not slip.`);
+  if(!t.cashTarget)add('warning','Collection target missing','A collection target is not available for this period.','Set the team collection targets in staff management.');
+  else if(t.cashPct<100)add(t.cashPct<80?'critical':'warning','Collections below target','The team reached '+pct(t.cashPct)+' of its collection target. GH₵'+Math.round(Math.max(0,t.cashTarget-t.cash)).toLocaleString()+' remains.','Identify the collectors with the largest gaps and agree on daily recovery goals.');
+  if(!t.signupTarget)add('warning','Sign-up target missing','Collector sign-up targets are not available.','Set clear sign-up targets before the next reporting period.');
+  else if(t.signupPct<100)add(t.signupPct<70?'critical':'warning','Sign-ups below target','Collectors reached '+pct(t.signupPct)+' of target; '+Math.max(0,t.signupTarget-t.signups)+' more sign-ups are needed.','Review daily sign-up activity and share the strongest conversion approach.');
+  if(!t.expected)add('warning','Delivery data missing','Expected delivery figures were not submitted.','Record assigned and successful deliveries for each report.');
+  else if(t.deliveryPct<90)add('critical','Delivery success is low',pct(t.deliveryPct)+' of expected deliveries succeeded.','List failed deliveries, assign someone to follow up, and record the reason for each failure.');
   const missing=collectorRows.length-reportingCollectors.length;
-  if(missing>0)add('warning','Collector reporting coverage is incomplete',`${reportingCollectors.length} of ${collectorRows.length} collectors submitted reports. Follow up with the remaining ${missing}; missing reports can make the company picture look stronger or weaker than reality.`);
-  if(weakCollector&&weakCollector.score<65)add('critical','A collector may need direct support',`${weakCollector.name} has the lowest average submitted performance at ${weakCollector.score.toFixed(1)}%. Review their target-by-target results and agree specific support before the next appraisal.`);
-  if(bestCollector&&bestCollector.name!==weakCollector?.name)add('good','A practice worth sharing',`${bestCollector.name} has the strongest average submitted performance at ${bestCollector.score.toFixed(1)}%. Review what is working and share useful methods with the wider team.`);
+  if(missing)add('warning','Reports still missing',missing+' of '+collectorRows.length+' collectors have not submitted a report.','Contact the missing collectors before finalising the appraisal.');
+  const weakest=[...reportingCollectors].sort((a,b)=>a.score-b.score)[0];
+  if(weakest&&weakest.score<65)add('warning','Collector support needed',weakest.name+' has the lowest average score at '+weakest.score.toFixed(1)+'%.','Review the targets they missed and agree one specific improvement for the next period.');
  }
- if(activeReporters.length){
-  const bestActivator=[...activeReporters].sort((a,b)=>b.total-a.total)[0];
-  const leader=Math.max(...activeReporters.map(a=>a.total));
-  const target=activatorBenchmarkTarget(leader);
-  const below=activeReporters.filter(a=>a.total<target);
-  add('info','Activator performance',`${activeReporters.length} of ${db.activators.length} activators submitted entries, recording ${activatorTotal.toLocaleString()} sign-ups. ${bestActivator.name} leads with ${bestActivator.total.toLocaleString()}.`);
-  if(below.length)add('warning','Activators below the market benchmark',`The current period target is ${target} sign-ups (10 above the leader). ${below.map(a=>a.name+' ('+a.total+')').join(', ')} are below it. Review consistency and daily activity; the benchmark adjusts with the market results.`);
-  if(activeReporters.length<db.activators.length)add('warning','Activator reporting coverage is incomplete',`Only ${activeReporters.length} of ${db.activators.length} activators submitted entries. Follow up with the others before drawing a final company-wide conclusion.`);
- }else add('warning','No activator entries recorded','No activator sign-ups were submitted for this period. Ask the team to save their entries so the analysis includes activator performance.');
- const periodLabel=selectedPeriod==='weekly'?'weekly':'monthly';
- $('aiSuggestionsContent').innerHTML='<div class="ai-diagnosis-summary"><b>Company diagnosis</b><span>'+items.length+' findings · '+periodLabel+' view · based on saved portal records</span></div>'+items.map(x=>`<div class="ai-result ai-result-${x.level}"><div class="ai-result-top"><b>${esc(x.title)}</b><span class="ai-priority">${x.level==='critical'?'Priority':x.level==='warning'?'Review':x.level==='good'?'Strength':'Insight'}</span></div><div>${esc(x.body)}</div></div>`).join('')+'<p class="small ai-disclaimer">These are automated, data-driven deductions from BRICH’s saved figures and targets. They identify patterns and areas to investigate; they do not prove the cause of a problem. No external generative-AI service is connected.</p>';
+ if(!reportingActs.length)add('warning','No activator entries','No activator sign-ups were saved for this period.','Ask activators to submit their sign-up totals.');
+ else{
+  const leader=[...reportingActs].sort((a,b)=>b.total-a.total)[0],target=activatorBenchmarkTarget(leader.total),below=reportingActs.filter(a=>a.total<target);
+  if(below.length)add('info','Activator performance',leader.name+' leads with '+leader.total+' sign-ups. '+below.length+' activator(s) are below the current '+target+'-signup benchmark.','Check in with those below the benchmark and set a simple daily sign-up goal.');
+ }
+ if(!items.length)add('good','Performance on track','No major gaps were found in the saved figures.','Keep the current routine and review the next reporting period.');
+ const chosen=items.slice(0,4),periodLabel=selectedPeriod==='weekly'?'Week '+selectedWeek+' · '+monthDisplayName(selectedMonth):monthDisplayName(selectedMonth);
+ $('aiSuggestionsContent').innerHTML='<div class="ai-diagnosis-summary"><b>Key findings</b><span>'+periodLabel+' · '+chosen.length+' points</span></div>'+chosen.map(x=>'<div class="ai-result ai-result-'+x.level+'"><div class="ai-result-top"><b>'+esc(x.title)+'</b><span class="ai-priority">'+(x.level==='critical'?'Priority':x.level==='warning'?'Review':'Note')+'</span></div><div>'+esc(x.issue)+'</div><div class="small" style="margin-top:6px"><b>Suggested action:</b> '+esc(x.action)+'</div></div>').join('');
 }
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
@@ -1980,11 +1964,21 @@ function returnAdminHome(){
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
 syncMonthControls();
-$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();renderAdmin();});
-$('reportWeek')?.addEventListener('change',e=>{selectedWeek=Number(e.target.value)||1;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();renderAdmin();});
+function syncReportingPeriodControls(){
+ const weekly=selectedPeriod==='weekly';
+ if($('reportWeek'))$('reportWeek').hidden=!weekly;
+ if($('aiReportWeek')){$('aiReportWeek').hidden=!weekly;$('aiReportWeek').value=String(selectedWeek);}
+ if($('reportPeriod'))$('reportPeriod').value=selectedPeriod;
+ if($('aiReportPeriod'))$('aiReportPeriod').value=selectedPeriod;
+ if($('reportMonth'))$('reportMonth').value=selectedMonth;
+ if($('aiReportMonth'))$('aiReportMonth').value=selectedMonth;
+}
+$('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();syncReportingPeriodControls();renderAdmin();});
+$('reportWeek')?.addEventListener('change',e=>{selectedWeek=Number(e.target.value)||1;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();syncReportingPeriodControls();renderAdmin();});
 $('reportMonth')?.addEventListener('change',e=>{if(/^\d{4}-\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();syncMonthControls();renderAdmin();}});
-$('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
-$('aiReportMonth')?.addEventListener('change',e=>{if(/^\d{4}-\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
+$('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();syncReportingPeriodControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
+$('aiReportWeek')?.addEventListener('change',e=>{selectedWeek=Number(e.target.value)||1;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();syncReportingPeriodControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
+$('aiReportMonth')?.addEventListener('change',e=>{if(/^\d{4}-\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;db.reportingControl={view:selectedPeriod,month:selectedMonth,week:selectedWeek};persist();syncMonthControls();syncReportingPeriodControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
@@ -2083,6 +2077,7 @@ function rangeForWeek(month,week){const weeks=configuredWeeks(month);if(weeks)re
 function reportingPeriodText(){const r=activeEntryRange();return monthDisplayName(r.month)+' · Week '+r.index+' ('+r.start+' to '+r.end+')';}
 selectedPeriod=db.reportingControl?.view||selectedPeriod;selectedMonth=db.reportingControl?.month||selectedMonth;selectedWeek=Number(db.reportingControl?.week||selectedWeek||1);
 if($('reportPeriod'))$('reportPeriod').value=selectedPeriod;if($('reportMonth'))$('reportMonth').value=selectedMonth;if($('reportWeek'))$('reportWeek').value=String(selectedWeek);
+syncReportingPeriodControls();
 </script>
 
 
