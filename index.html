@@ -103,7 +103,6 @@ body.portal-signed-in>.wrap>.brand-header{display:none}
 
 button{transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
 button:active{transform:scale(.975);filter:brightness(.94)}
-#newWelcome{border:0;text-decoration:underline;text-underline-offset:3px}
 #welcomeMessage{transition:opacity .18s ease,transform .18s ease}
 #signedInWelcome{position:relative;overflow:hidden;margin:14px 0 16px;padding:20px 18px;border-radius:18px;color:#fff;background:radial-gradient(circle at 90% 5%,#ffffff38,transparent 34%),linear-gradient(120deg,#102b59 0%,#1769c2 58%,#0c9388 125%);box-shadow:0 12px 28px #174ea626}
 #signedInWelcome:after{content:'✦';position:absolute;right:16px;top:3px;font-size:72px;line-height:1;color:#ffffff20}
@@ -727,7 +726,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <div class="login-welcome">
  <div class="welcome-kicker">A warm welcome</div>
  <h2>Hi, Tuatuagye Team! 👋</h2>
- <p id="welcomeMessage">Welcome to your team performance hub. We’re glad to have you here — let’s make today count, together.</p><div class="ai-spark">✦ Smart welcome <span aria-hidden="true">·</span> <button type="button" id="newWelcome">Surprise me</button></div>
+ <p id="welcomeMessage" aria-live="polite">Welcome to your team performance hub. We’re glad to have you here — let’s make today count, together.</p><div class="ai-spark">✦ Business motivation <span aria-hidden="true">·</span> <span>Fresh inspiration every few seconds</span></div>
 </div>
 <h2 class="login-card-title">Sign in to continue</h2>
 <div id="offlineLoginNotice" role="status" aria-live="polite"><strong>📡 You’re offline</strong>No internet connection detected. Connect to the internet and try signing in again.</div>
@@ -1642,13 +1641,18 @@ const businessInspirations=[
  "Think beyond this quarter: build capabilities today that will make the company stronger next year."
 ];
 let lastInspiration=-1;
-$('newWelcome')?.addEventListener('click',()=>{
+function rotateBusinessMotivation(){
  let next=Math.floor(Math.random()*businessInspirations.length);
  if(businessInspirations.length>1)while(next===lastInspiration)next=Math.floor(Math.random()*businessInspirations.length);
  lastInspiration=next;
- const el=$('welcomeMessage');el.style.opacity='0';el.style.transform='translateY(4px)';
- setTimeout(()=>{el.textContent=businessInspirations[next];el.style.opacity='1';el.style.transform='translateY(0)';},160);
-});
+ const el=$('welcomeMessage');if(!el)return;
+ el.style.opacity='0';el.style.transform='translateY(4px)';
+ setTimeout(()=>{el.textContent=businessInspirations[next];el.style.opacity='1';el.style.transform='translateY(0)';},180);
+}
+setTimeout(()=>{
+ rotateBusinessMotivation();
+ setInterval(rotateBusinessMotivation,5000);
+},2500);
 
 refreshSelect();refreshActivatorAdmin();$('date').value=today();$('activatorDate').value=today();thirdLabels();
 if('serviceWorker'in navigator)window.addEventListener('load',()=>{
