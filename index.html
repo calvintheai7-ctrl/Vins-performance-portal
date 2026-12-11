@@ -1736,6 +1736,43 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate(reg);});
   window.addEventListener('online',()=>checkForUpdate(reg));
   window.setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine)checkForUpdate(reg);},60000);
+  // Pull down from the top of the installed app to check for and apply updates.
+  const pullStyle=document.createElement('style');
+  pullStyle.textContent='html,body{overscroll-behavior-y:contain}#brichPullRefresh{position:fixed;z-index:99999;top:env(safe-area-inset-top,0px);left:50%;transform:translate(-50%,-150%);padding:10px 16px;border-radius:0 0 14px 14px;background:#082b58;color:#fff;font:600 13px system-ui;box-shadow:0 5px 18px #07152f33;transition:transform .18s ease;pointer-events:none}#brichPullRefresh.show{transform:translate(-50%,0)}';
+  document.head.appendChild(pullStyle);
+  const pullHint=document.createElement('div');pullHint.id='brichPullRefresh';pullHint.textContent='↓ Release to refresh BRICH';document.body.appendChild(pullHint);
+  let pullStart=null,pullBusy=false;
+  const topOfPage=()=>Math.max(window.scrollY||0,document.scrollingElement?.scrollTop||0)<=2;
+  document.addEventListener('touchstart',e=>{
+   if(e.touches.length!==1||!topOfPage()||pullBusy){pullStart=null;return;}
+   pullStart={y:e.touches[0].clientY,x:e.touches[0].clientX};
+  },{passive:true});
+  document.addEventListener('touchend',async e=>{
+   if(!pullStart||pullBusy||!e.changedTouches.length)return;
+   const dy=e.changedTouches[0].clientY-pullStart.y,dx=e.changedTouches[0].clientX-pullStart.x;pullStart=null;
+   if(dy<105||Math.abs(dx)>Math.abs(dy)*.8||!topOfPage())return;
+   if(!navigator.onLine){showNotice('You are offline','Connect to the internet, then pull down again.');return;}
+   pullBusy=true;pullHint.textContent='Checking for updates…';pullHint.classList.add('show');
+   try{
+    await reg.update();
+    if(reg.waiting&&navigator.serviceWorker.controller){activateWaiting();return;}
+    if(reg.installing){
+     const installing=reg.installing;
+     await new Promise(resolve=>{
+      if(installing.state==='installed'||installing.state==='activated'){resolve();return;}
+      const done=()=>{if(installing.state==='installed'||installing.state==='activated'){installing.removeEventListener('statechange',done);resolve();}};
+      installing.addEventListener('statechange',done);
+      setTimeout(resolve,12000);
+     });
+     if(reg.waiting&&navigator.serviceWorker.controller){activateWaiting();return;}
+    }
+    pullHint.textContent='Refreshing BRICH…';
+    window.location.reload();
+   }catch(error){
+    pullHint.textContent='Refresh failed — try again';
+    setTimeout(()=>{pullHint.classList.remove('show');pullHint.textContent='↓ Release to refresh BRICH';pullBusy=false;},1800);
+   }
+  },{passive:true});
  }).catch(error=>console.warn('BRICH update check unavailable:',error));
 });
 
