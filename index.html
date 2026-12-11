@@ -1023,7 +1023,7 @@ const KEY='spt-prototype-v1';
 const seed=()=>({thirdName:'Deliveries',staff:Array.from({length:15},(_,i)=>({id:'u'+(i+1),name:'Collector '+String(i+1).padStart(2,'0'),pin:'1111',cashTarget:40000,signupTarget:10,reports:{}})),activators:[]});
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||seed()}catch{db=seed()}
 db.scoring=db.scoring||{collection:90,signup:7,delivery:3};if([db.scoring.collection,db.scoring.signup,db.scoring.delivery].some(v=>!Number.isFinite(Number(v))||Number(v)<0)||Math.round((Number(db.scoring.collection)+Number(db.scoring.signup)+Number(db.scoring.delivery))*10)/10!==100)db.scoring={collection:90,signup:7,delivery:3};
-db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};db.birthdays=Array.isArray(db.birthdays)?db.birthdays:[];
+db.weekClosures=db.weekClosures||{};db.monthClosures=db.monthClosures||{};db.entrySettings=db.entrySettings&&typeof db.entrySettings==='object'?db.entrySettings:{};db.reportingControl=db.reportingControl||{view:'weekly',month:new Date().toISOString().slice(0,7),week:1};db.birthdays=Array.isArray(db.birthdays)?db.birthdays:[];
 db._deletedStaff=db._deletedStaff&&typeof db._deletedStaff==='object'?db._deletedStaff:{};
 db._deletedActivators=db._deletedActivators&&typeof db._deletedActivators==='object'?db._deletedActivators:{};
 db.staff=Array.isArray(db.staff)?db.staff:[];
