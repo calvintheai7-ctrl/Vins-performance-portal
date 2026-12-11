@@ -851,10 +851,10 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 </section>
 <section class="portal-view" id="aiBusinessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
- <div class="section-head"><div><h2>✦ AI BUSINESS INSIGHTS</h2><p class="admin-subtitle">Company-wide analysis across collections, sign-ups, deliveries, collectors and activators.</p></div></div>
+ <div class="section-head"><div><h2>✦ AI BUSINESS INSIGHTS</h2><p class="admin-subtitle">A simple company diagnosis: target gaps, weak areas, reporting issues and actions worth taking.</p></div></div>
  <div class="admin-period"><b>Analysis period</b><select id="aiReportPeriod" aria-label="AI analysis period"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option></select><label class="month-filter-label" for="aiReportMonth">Month</label><input type="month" id="aiReportMonth" aria-label="AI analysis month"></div>
  <button class="ai-launch" id="viewAiSuggestions" type="button"><strong>✦ Get Business Ideas &amp; Suggestions</strong><small>Analyse company performance and generate practical recommendations when you choose.</small></button>
- <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Business suggestions</b><button class="secondary" id="closeAiSuggestions" type="button">Turn off insights ✕</button></div><div id="aiSuggestionsContent"></div></div>
+ <div class="ai-panel" id="aiSuggestionsPanel" hidden><div class="section-head"><b>Company diagnosis &amp; action plan</b><button class="secondary" id="closeAiSuggestions" type="button">Turn off insights ✕</button></div><div id="aiSuggestionsContent"></div></div>
 </section>
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
@@ -1901,38 +1901,49 @@ function renderNewAdminPortal(){
  }
 function buildBusinessSuggestions(){
  const t=periodTotals(),items=[],pct=n=>Math.round(n)+'%';
+ const add=(level,title,body)=>items.push({level,title,body});
  const activatorRows=db.activators.map(a=>{
   const entries=Object.entries(a.entries||{}).filter(([d])=>activatorEntryBelongsToSelectedPeriod(d));
   return {name:a.name,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};
  });
  const activeReporters=activatorRows.filter(a=>a.count>0);
  const activatorTotal=activatorRows.reduce((n,a)=>n+a.total,0);
- if(!t.rows.length)items.push(['Collector reporting','No collector reports were submitted in this period. Ask collectors to submit reports before assessing collections, collector sign-ups or delivery performance.']);
+ const collectorRows=db.staff.map(staff=>{
+  const reports=t.rows.filter(x=>x.staff.id===staff.id);
+  return {name:staff.name,count:reports.length,score:reports.length?reports.reduce((n,x)=>n+x.v,0)/reports.length:0};
+ });
+ const reportingCollectors=collectorRows.filter(x=>x.count>0);
+ const weakCollector=[...reportingCollectors].sort((a,b)=>a.score-b.score)[0];
+ const bestCollector=[...reportingCollectors].sort((a,b)=>b.score-a.score)[0];
+ if(!t.rows.length) add('warning','Insufficient collector data','No collector reports were submitted in this period. The portal cannot reliably assess collections, collector sign-ups or delivery performance until reports are saved.');
  else{
-  if(!t.cashTarget)items.push(['Collection target data','No collection targets were recorded. Confirm that targets are assigned before assessing collection achievement.']);
-  else if(t.cashPct<80)items.push(['Collections · weak area',`Collections reached ${pct(t.cashPct)} of target. Review overdue customer follow-ups, route coverage and payment barriers, then set recovery milestones.`]);
-  else if(t.cashPct<100)items.push(['Collections · opportunity',`Collections reached ${pct(t.cashPct)} of target. Identify the collectors and days contributing most, then repeat those practices to close the remaining gap.`]);
-  else items.push(['Collections · positive result',`Collections met or exceeded target at ${pct(t.cashPct)}. Document the practices that worked and confirm the result is repeatable before adjusting targets.`]);
-  if(!t.signupTarget)items.push(['Collector sign-up targets','No collector sign-up targets were recorded. Set clear expectations so actual sign-ups can be assessed fairly.']);
-  else if(t.signupPct<70)items.push(['Collector sign-ups · weak area',`Collector sign-ups reached ${pct(t.signupPct)} of target. Coach the customer pitch, track prospect conversations and identify locations with stronger conversion.`]);
-  else if(t.signupPct<100)items.push(['Collector sign-ups · opportunity',`Collector sign-ups reached ${pct(t.signupPct)} of target. Compare conversion by collector and share the best-performing outreach approach.`]);
-  else items.push(['Collector sign-ups · positive result',`Collectors achieved ${pct(t.signupPct)} of their sign-up target. Capture successful acquisition methods and check onboarding quality.`]);
-  if(!t.expected)items.push(['Deliveries · missing data','Expected delivery totals were not submitted. Record assigned deliveries as well as successful deliveries to calculate delivery performance.']);
-  else if(t.deliveryPct<90)items.push(['Deliveries · improvement needed',`Delivery success is ${pct(t.deliveryPct)} (${t.delivered} of ${t.expected}). Categorise failed deliveries, confirm customer availability and addresses, and assign follow-up ownership.`]);
-  else items.push(['Deliveries · positive result',`Delivery success is ${pct(t.deliveryPct)}. Maintain the current process and monitor unsuccessful deliveries to protect service quality.`]);
-  const reporters=new Set(t.rows.map(x=>x.staff.id));
-  if(reporters.size<db.staff.length)items.push(['Collector reporting coverage','Only '+reporters.size+' of '+db.staff.length+' collectors reported. Follow up with the remaining '+(db.staff.length-reporters.size)+' to improve coverage.']);
-  const best=[...t.rows].sort((a,b)=>b.v-a.v)[0];
-  if(best)items.push(['Collector team opportunity',best.staff.name+' recorded the strongest submitted score ('+best.v+'%). Review their working practices and share relevant techniques with colleagues.']);
+  if(!t.cashTarget)add('warning','Collection targets are missing','No collection targets were recorded for this period. Assign targets before judging collection performance.');
+  else if(t.cashPct<80)add('critical','Collections are significantly below target',`The team collected GH₵${Math.round(t.cash).toLocaleString()} against GH₵${Math.round(t.cashTarget).toLocaleString()} — ${pct(t.cashPct)} achieved, leaving GH₵${Math.round(Math.max(0,t.cashTarget-t.cash)).toLocaleString()} outstanding. Review collector-level gaps and agree short recovery actions.`);
+  else if(t.cashPct<100)add('warning','Collections have a remaining gap',`Collections are at ${pct(t.cashPct)} of target. GH₵${Math.round(Math.max(0,t.cashTarget-t.cash)).toLocaleString()} remains to reach the target. Identify which routes and days are contributing most to the gap.`);
+  else add('good','Collection target achieved',`Collections reached ${pct(t.cashPct)} of target. Preserve the practices that produced this result and check that performance is consistent across the team.`);
+  if(!t.signupTarget)add('warning','Collector sign-up targets are missing','No collector sign-up targets were recorded. Set clear targets so the team’s acquisition performance can be measured fairly.');
+  else if(t.signupPct<70)add('critical','Collector sign-ups need attention',`The team achieved ${pct(t.signupPct)} of its sign-up target, with ${Math.max(0,t.signupTarget-t.signups).toLocaleString()} sign-ups still needed. Review individual gaps, daily activity and conversion quality.`);
+  else if(t.signupPct<100)add('warning','Collector sign-ups are below target',`Sign-ups reached ${pct(t.signupPct)} of target. There are ${Math.max(0,t.signupTarget-t.signups).toLocaleString()} sign-ups remaining. Identify the strongest conversion practices and apply them consistently.`);
+  else add('good','Collector sign-up target achieved',`Collectors reached ${pct(t.signupPct)} of target. Review onboarding quality and document the approaches that can be repeated.`);
+  if(!t.expected)add('warning','Delivery tracking is incomplete','Expected delivery totals were not submitted. Record both assigned and successful deliveries; otherwise delivery success cannot be calculated.');
+  else if(t.deliveryPct<90)add('critical','Delivery success is a weak point',`Only ${pct(t.deliveryPct)} of expected deliveries succeeded (${t.delivered} of ${t.expected}). That leaves ${Math.max(0,t.expected-t.delivered)} unsuccessful deliveries to investigate. Check failed-delivery reasons and assign follow-up ownership.`);
+  else add('good','Delivery performance is holding up',`Delivery success is ${pct(t.deliveryPct)}. Keep monitoring unsuccessful deliveries so service quality does not slip.`);
+  const missing=collectorRows.length-reportingCollectors.length;
+  if(missing>0)add('warning','Collector reporting coverage is incomplete',`${reportingCollectors.length} of ${collectorRows.length} collectors submitted reports. Follow up with the remaining ${missing}; missing reports can make the company picture look stronger or weaker than reality.`);
+  if(weakCollector&&weakCollector.score<65)add('critical','A collector may need direct support',`${weakCollector.name} has the lowest average submitted performance at ${weakCollector.score.toFixed(1)}%. Review their target-by-target results and agree specific support before the next appraisal.`);
+  if(bestCollector&&bestCollector.name!==weakCollector?.name)add('good','A practice worth sharing',`${bestCollector.name} has the strongest average submitted performance at ${bestCollector.score.toFixed(1)}%. Review what is working and share useful methods with the wider team.`);
  }
  if(activeReporters.length){
   const bestActivator=[...activeReporters].sort((a,b)=>b.total-a.total)[0];
-  items.push(['Activator performance',activeReporters.length+' of '+db.activators.length+' activators submitted entries, recording '+activatorTotal.toLocaleString()+' sign-ups in total. The leading activator is '+bestActivator.name+' with '+bestActivator.total.toLocaleString()+' sign-ups.']);
-  if(activeReporters.length<db.activators.length)items.push(['Activator reporting coverage','Only '+activeReporters.length+' of '+db.activators.length+' activators submitted entries in this period. Follow up with the others so company-wide performance is complete.']);
-  if(activatorTotal<activeReporters.length*activatorBenchmarkTarget(Math.max(...activeReporters.map(a=>a.total))))items.push(['Activator growth opportunity','The reporting activators averaged '+Math.round(activatorTotal/activeReporters.length)+' sign-ups each. Review prospecting locations, daily activity and follow-up consistency against the current market-based target.']);
-  else items.push(['Activator team strength','The reporting activators averaged '+Math.round(activatorTotal/activeReporters.length)+' sign-ups each, meeting or exceeding the current market-based target. Identify the methods behind the result and share them across the team.']);
- }else items.push(['Activator reporting','No activator entries were recorded for this period. Ask activators to submit their sign-up totals so the business review includes the full company.']);
- $('aiSuggestionsContent').innerHTML=items.map(([h,b])=>`<div class="ai-result"><b>${esc(h)}</b><div>${esc(b)}</div></div>`).join('')+'<p class="small">These recommendations are calculated from saved company performance data using built-in analysis rules. No external generative-AI service is connected, so this is data-driven automated analysis rather than a live chatbot.</p>';
+  const leader=Math.max(...activeReporters.map(a=>a.total));
+  const target=activatorBenchmarkTarget(leader);
+  const below=activeReporters.filter(a=>a.total<target);
+  add('info','Activator performance',`${activeReporters.length} of ${db.activators.length} activators submitted entries, recording ${activatorTotal.toLocaleString()} sign-ups. ${bestActivator.name} leads with ${bestActivator.total.toLocaleString()}.`);
+  if(below.length)add('warning','Activators below the market benchmark',`The current period target is ${target} sign-ups (10 above the leader). ${below.map(a=>a.name+' ('+a.total+')').join(', ')} are below it. Review consistency and daily activity; the benchmark adjusts with the market results.`);
+  if(activeReporters.length<db.activators.length)add('warning','Activator reporting coverage is incomplete',`Only ${activeReporters.length} of ${db.activators.length} activators submitted entries. Follow up with the others before drawing a final company-wide conclusion.`);
+ }else add('warning','No activator entries recorded','No activator sign-ups were submitted for this period. Ask the team to save their entries so the analysis includes activator performance.');
+ const periodLabel=selectedPeriod==='weekly'?'weekly':'monthly';
+ $('aiSuggestionsContent').innerHTML='<div class="ai-diagnosis-summary"><b>Company diagnosis</b><span>'+items.length+' findings · '+periodLabel+' view · based on saved portal records</span></div>'+items.map(x=>`<div class="ai-result ai-result-${x.level}"><div class="ai-result-top"><b>${esc(x.title)}</b><span class="ai-priority">${x.level==='critical'?'Priority':x.level==='warning'?'Review':x.level==='good'?'Strength':'Insight'}</span></div><div>${esc(x.body)}</div></div>`).join('')+'<p class="small ai-disclaimer">These are automated, data-driven deductions from BRICH’s saved figures and targets. They identify patterns and areas to investigate; they do not prove the cause of a problem. No external generative-AI service is connected.</p>';
 }
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
@@ -2037,6 +2048,53 @@ initializeCloudSync();
 
 <style>
 /* Cinematic logo particle entrance on every site launch */
+
+/* BRICH premium admin refresh — scoped to the administrator workspace */
+#adminPanel{color:#17243a}
+#adminHome{padding:4px 0 26px}
+#adminHome .admin-period{background:linear-gradient(120deg,#101827,#1d3558 72%,#254d78);color:#fff;padding:16px;border:1px solid #344d70;border-radius:18px;box-shadow:0 12px 28px #0b19302b}
+#adminHome .admin-period .small{color:#d3e2f5}
+#adminHome .admin-period label{color:#d3e2f5}
+#adminHome .admin-period select,#adminHome .admin-period input{background:#fff;border:1px solid #c8d8ed;border-radius:12px}
+#adminHome .admin-ai-shortcut{position:relative;overflow:hidden;min-height:112px;border-radius:19px;padding:19px 20px;border:1px solid #777ee8;background:radial-gradient(circle at 88% 8%,#ffffff42,transparent 26%),linear-gradient(115deg,#172554 0%,#4338a6 55%,#087f83 120%);box-shadow:0 14px 30px #302a8b2b;transition:transform .22s ease,box-shadow .22s ease}
+#adminHome .admin-ai-shortcut:after{content:'✦';position:absolute;right:19px;top:-12px;font-size:82px;color:#ffffff1c;pointer-events:none}
+#adminHome .admin-ai-shortcut:hover{transform:translateY(-3px);box-shadow:0 19px 36px #302a8b38}
+#adminHome .portal-grid{gap:14px}
+#adminHome .portal-card{position:relative;overflow:hidden;border-radius:20px;min-height:210px;transition:transform .22s ease,box-shadow .22s ease;box-shadow:0 12px 26px #10233b16}
+#adminHome .portal-card:after{content:'';position:absolute;width:150px;height:150px;border:1px solid #ffffff24;border-radius:50%;right:-62px;top:-65px;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff08;pointer-events:none}
+#adminHome .portal-card:hover{transform:translateY(-4px);box-shadow:0 18px 34px #10233b22}
+#adminHome .portal-card.business{background:radial-gradient(circle at 88% 8%,#ffffff2c,transparent 30%),linear-gradient(140deg,#081b36,#17477f 65%,#b58a35)}
+#adminHome .portal-card.collectors{background:radial-gradient(circle at 90% 8%,#f8bbd066,transparent 34%),linear-gradient(145deg,#fff,#f8e5ed);border-color:#efc6d7}
+#adminHome .portal-card.activators{background:radial-gradient(circle at 90% 8%,#d8c5ff88,transparent 34%),linear-gradient(145deg,#fff,#eee7ff);border-color:#d9c9f4}
+#adminHome .portal-card h3{letter-spacing:.35px;line-height:1.3}
+#adminHome .portal-card .portal-icon{font-size:30px;filter:drop-shadow(0 4px 7px #0002)}
+#adminHome .portal-card .portal-link{letter-spacing:.15px}
+#adminHome .portal-metric{backdrop-filter:blur(8px);border-radius:13px}
+#adminHome .admin-inbox-feature{margin-top:17px;border-radius:20px;box-shadow:0 12px 28px #15284410}
+#aiBusinessPortal{padding:4px 0 24px}
+#aiBusinessPortal>.section-head{padding:19px;border-radius:20px;color:#fff;background:radial-gradient(circle at 92% 0%,#ffffff36,transparent 28%),linear-gradient(120deg,#111b3e,#3c3287 62%,#087f83);box-shadow:0 14px 30px #26205d25}
+#aiBusinessPortal>.section-head h2{color:#fff;font-size:21px;letter-spacing:.2px}
+#aiBusinessPortal>.section-head .admin-subtitle{color:#e5e8ff;margin:6px 0 0}
+#aiBusinessPortal .admin-period{background:#f1f5ff;border:1px solid #dce5f5;border-radius:16px;padding:14px}
+#aiBusinessPortal .ai-launch{position:relative;overflow:hidden;border:1px solid #8377ce;border-radius:17px;background:linear-gradient(115deg,#29205d,#5743a2 68%,#0e807c);box-shadow:0 10px 24px #38256e25;transition:transform .2s ease,box-shadow .2s ease}
+#aiBusinessPortal .ai-launch:hover{transform:translateY(-2px);box-shadow:0 15px 30px #38256e35}
+#aiBusinessPortal .ai-panel{background:linear-gradient(145deg,#f7f6ff,#f4fbff);border:1px solid #dcdaf2;border-radius:19px;padding:15px}
+#aiBusinessPortal .ai-result{border-radius:14px;padding:14px 15px;box-shadow:0 4px 12px #1e293b08;border-left:4px solid #8b9bb0}
+#aiBusinessPortal .ai-result-critical{border-left-color:#dc5555;background:linear-gradient(100deg,#fff7f6,#fff)}
+#aiBusinessPortal .ai-result-warning{border-left-color:#d69b32;background:linear-gradient(100deg,#fffbf1,#fff)}
+#aiBusinessPortal .ai-result-good{border-left-color:#219b72;background:linear-gradient(100deg,#f2fbf6,#fff)}
+#aiBusinessPortal .ai-result-info{border-left-color:#6583c8;background:linear-gradient(100deg,#f4f7ff,#fff)}
+.ai-diagnosis-summary{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:13px 14px;margin:4px 0 12px;border-radius:13px;background:#172554;color:#fff}
+.ai-diagnosis-summary span{font-size:11px;color:#dbeafe}
+.ai-result-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ai-priority{flex:none;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:850;letter-spacing:.3px;text-transform:uppercase;background:#edf1f7;color:#516078}
+.ai-result-critical .ai-priority{background:#fee2e2;color:#a32222}
+.ai-result-warning .ai-priority{background:#fff0c2;color:#835400}
+.ai-result-good .ai-priority{background:#dcfce7;color:#17653f}
+.ai-disclaimer{line-height:1.55;margin:14px 2px 2px;padding:11px 12px;border-radius:12px;background:#eef2f8;color:#526176}
+@media(max-width:520px){#adminHome .portal-card{min-height:190px;padding:16px}#adminHome .portal-metrics{gap:7px}#adminHome .portal-metric{padding:8px}#adminHome .portal-metric b{font-size:17px}.ai-diagnosis-summary{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){#adminHome .portal-card,#adminHome .admin-ai-shortcut,#aiBusinessPortal .ai-launch{transition:none}}
+
 </style>
 
 </body>
