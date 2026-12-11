@@ -915,7 +915,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
   <h3>📡 System health & monitoring</h3><p class="small">Live connection checks and request failures observed on this device during the current session.</p><div id="brichSystemHealth"></div>
  </div>
  <div class="card">
-  <h3>📁 Export performance report</h3>
+  <h3>📁 Export performance history</h3><p class="small">Download all saved collector and activator performance entries across every date. Keep this file outside BRICH for spreadsheets, printing and independent records. Export does not restore data into the app.</p>
   <button class="secondary" style="width:auto;padding:8px 12px;font-size:13px" id="exportBrichCsv" type="button">Export all records (CSV)</button>
   <p class="small" id="brichExportMsg" role="status"></p>
  </div>
@@ -988,7 +988,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <section class="card admin-management-card" id="brichControlCenterCard">
   <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Administrator tools</span></div>
   <p class="admin-subtitle">System health, team insights and secure backups.</p><div id="brichExecutiveMetrics"></div>
-  <div class="card"><h3>📦 Secure cloud backups</h3><p class="small">Automatic backup every Sunday at 1:00 a.m. Ghana time, plus manual backups. Restoring replaces the current portal state; BRICH creates a safety snapshot first.</p>
+  <div class="card"><h3>📦 Secure cloud backups</h3><p class="small"><b>Automatic:</b> BRICH saves a full cloud snapshot every Sunday at 1:00 a.m. Ghana time, including performance records, staff accounts, targets, settings and appraisal history. You do not need to open the app.</p><p class="small"><b>Restore:</b> Use only if records are accidentally deleted, overwritten or damaged. Choose an earlier snapshot to put that saved version back. BRICH first creates a safety snapshot of the current data. Restoring replaces the live data with the selected snapshot.</p>
    <button class="primary full" id="createBrichBackup" type="button">Create manual backup now</button>
    <label for="brichBackupSelect">Saved cloud backups (manual and automatic)</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
    <button class="secondary full" id="restoreBrichBackup" type="button">Restore selected backup</button><p class="small" id="brichBackupMsg" role="status"></p></div>
