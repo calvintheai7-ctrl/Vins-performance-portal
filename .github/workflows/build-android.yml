@@ -34,11 +34,24 @@ jobs:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
-      - name: Generate premium launcher artwork
+      - name: Generate high-resolution adaptive launcher artwork
         run: |
-          python -m pip install --quiet cairosvg
+          python -m pip install --quiet cairosvg pillow
           mkdir -p android/app/src/main/res/drawable-nodpi
-          python -c "import cairosvg; cairosvg.svg2png(url='brich-icon.svg', write_to='android/app/src/main/res/drawable-nodpi/ic_brich_premium.png', output_width=512, output_height=512)"
+          python - <<'PY'
+          import cairosvg
+          from PIL import Image
+          from io import BytesIO
+
+          # Keep the approved artwork unchanged. Scale the complete square artwork
+          # into Android's adaptive-icon safe area so launchers cannot crop its edges.
+          rendered = cairosvg.svg2png(url='brich-icon.svg', output_width=1024, output_height=1024)
+          artwork = Image.open(BytesIO(rendered)).convert('RGBA')
+          canvas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+          artwork = artwork.resize((620, 620), Image.Resampling.LANCZOS)
+          canvas.alpha_composite(artwork, ((1024 - 620) // 2, (1024 - 620) // 2))
+          canvas.save('android/app/src/main/res/drawable-nodpi/ic_brich_premium.png', optimize=True)
+          PY
       - name: Build debug APK
         working-directory: android
         run: |
