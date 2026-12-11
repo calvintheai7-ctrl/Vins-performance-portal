@@ -1553,7 +1553,7 @@ function renderActivator(){
  $('myActivatorLowest').innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.a.name)}</b><div class="small">${lowest.total.toLocaleString()} sign-ups · ${lowest.percent.toFixed(1)}% performance</div></div><b class="activator-rank-percent">${lowest.percent.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.percent)}%"></span></div>`:'<p class="small">No ranking is available for this month yet.</p>';
  $('myActivatorTeamRows').innerHTML=rows.length?rows.map((x,i)=>`<div class="rank-item"><div class="activator-rank-medal">${medals[x.rank-1]||'🏅'}<small style="display:block;font-size:10px">${activatorOrdinal(x.rank)} place</small></div><div><div class="rank-name">${esc(x.a.name)}</div><div class="rank-meta">${x.total.toLocaleString()} sign-ups · ${x.count} dated entr${x.count===1?'y':'ies'}</div><div class="rank-progress"><span style="width:${Math.min(100,x.percent)}%"></span></div></div><div><div class="activator-rank-percent">${x.percent.toFixed(1)}%</div><div class="activator-rank-label">${activatorOrdinal(x.rank)} place</div></div></div>`).join(''):'<p class="small">No team rankings available for this month.</p>';
 }
-$('activatorViewMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderActivator();}});
+$('activatorViewMonth')?.addEventListener('change',e=>{if(/^\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderActivator();}});
 
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
@@ -1984,9 +1984,9 @@ document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click'
 document.querySelectorAll('[data-back-home]').forEach(b=>b.addEventListener('click',returnAdminHome));
 syncMonthControls();
 $('reportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderAdmin();});
-$('reportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderAdmin();}});
+$('reportMonth')?.addEventListener('change',e=>{if(/^\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderAdmin();}});
 $('aiReportPeriod')?.addEventListener('change',e=>{selectedPeriod=e.target.value;renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;});
-$('aiReportMonth')?.addEventListener('change',e=>{if(/^\\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
+$('aiReportMonth')?.addEventListener('change',e=>{if(/^\d{4}-\\d{2}$/.test(e.target.value)){selectedMonth=e.target.value;syncMonthControls();renderNewAdminPortal();$('aiSuggestionsPanel').hidden=true;}});
 $('viewAiSuggestions')?.addEventListener('click',()=>{$('aiSuggestionsPanel').hidden=false;buildBusinessSuggestions();});
 $('adminAiShortcut')?.addEventListener('click',()=>openPortal('aiBusiness'));
 $('closeAiSuggestions')?.addEventListener('click',()=>$('aiSuggestionsPanel').hidden=true);
