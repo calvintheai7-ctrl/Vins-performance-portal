@@ -1,34 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#020817"/><stop offset=".48" stop-color="#082d83"/><stop offset="1" stop-color="#01040f"/></linearGradient>
- <linearGradient id="chrome" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".2" stop-color="#a9c9ff"/><stop offset=".43" stop-color="#fff"/><stop offset=".68" stop-color="#7896ca"/><stop offset="1" stop-color="#f8fbff"/></linearGradient>
- <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8fffff"/><stop offset=".42" stop-color="#00c8ff"/><stop offset="1" stop-color="#075bff"/></linearGradient>
- <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8cffff"/><stop offset=".35" stop-color="#078dff"/><stop offset="1" stop-color="#071d68"/></linearGradient>
- <radialGradient id="aura"><stop stop-color="#087dff" stop-opacity=".72"/><stop offset="1" stop-color="#00133f" stop-opacity="0"/></radialGradient>
- <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
- <filter id="shadow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
- <clipPath id="round"><rect width="512" height="512" rx="112"/></clipPath>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06102e"/><stop offset=".48" stop-color="#073fbe"/><stop offset="1" stop-color="#02091f"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9ffff"/><stop offset=".35" stop-color="#00cfff"/><stop offset=".7" stop-color="#1467ff"/><stop offset="1" stop-color="#a8faff"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#dce8ff"/><stop offset="1" stop-color="#8da9df"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5ffaff"/><stop offset="1" stop-color="#0871ff"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ffdf55"/><stop offset=".5" stop-color="#fff4a2"/><stop offset="1" stop-color="#ff9e00"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter>
+ <clipPath id="clip"><rect width="512" height="512" rx="72"/></clipPath>
 </defs>
-<g clip-path="url(#round)">
+<g clip-path="url(#clip)">
  <rect width="512" height="512" fill="url(#bg)"/>
- <circle cx="260" cy="255" r="235" fill="url(#aura)"/>
- <path d="M-20 126Q130 -18 330 20T550 150" fill="none" stroke="#6beaff" stroke-width="22" opacity=".12"/>
- <path d="M-20 400Q160 540 350 478T550 370" fill="none" stroke="#2b8dff" stroke-width="15" opacity=".18"/>
- <rect x="13" y="13" width="486" height="486" rx="101" fill="none" stroke="url(#neon)" stroke-width="7"/>
- <rect x="24" y="24" width="464" height="464" rx="91" fill="none" stroke="#b8faff" stroke-opacity=".24" stroke-width="2"/>
- <ellipse cx="255" cy="430" rx="175" ry="22" fill="#00bfff" opacity=".4" filter="url(#shadow)"/>
- <g opacity=".96">
-  <path d="M110 375V305h48v70zm65 0V263h48v112zm65 0V220h48v155zm65 0V177h48v198z" fill="url(#bar)" stroke="#5beaff" stroke-opacity=".7" stroke-width="3"/>
-  <path d="M100 244L165 183L218 207L270 130L325 170L394 91" fill="none" stroke="#00bfff" stroke-width="25" opacity=".35" filter="url(#glow)"/>
-  <path d="M100 244L165 183L218 207L270 130L325 170L394 91" fill="none" stroke="url(#neon)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
-  <path d="M353 91L399 82L390 128" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
- </g>
- <path d="M130 105Q130 67 170 67H297Q361 67 361 125Q361 163 326 181Q378 195 378 251Q378 321 294 321H130Z" fill="#00123e" opacity=".7" transform="translate(8 10)" filter="url(#shadow)"/>
- <path d="M130 105Q130 67 170 67H297Q361 67 361 125Q361 163 326 181Q378 195 378 251Q378 321 294 321H130Z" fill="url(#chrome)" stroke="#fff" stroke-width="5"/>
- <path d="M190 119V158H286Q310 158 310 138Q310 119 286 119Z" fill="#061943"/>
- <path d="M190 207V264H291Q321 264 321 235Q321 207 291 207Z" fill="#061943"/>
- <path d="M139 80H299Q344 80 350 116" fill="none" stroke="#fff" stroke-width="5" opacity=".65"/>
- <path d="M35 32L82 32M430 480L477 480" stroke="#d9ffff" stroke-width="3" opacity=".55"/>
- <circle cx="88" cy="88" r="4" fill="#fff"/><circle cx="422" cy="420" r="5" fill="#7fffff"/>
-</g>
-</svg>
+ <circle cx="260" cy="235" r="260" fill="#087cff" opacity=".18"/>
+ <path d="M-40 165Q155 -35 360 38T560 175M-30 415Q160 570 360 478T560 375" fill="none" stroke="#4ceaff" stroke-width="20" opacity=".12"/>
+ <rect x="12" y="12" width="488" height="488" rx="66" fill="none" stroke="url(#edge)" stroke-width="6" filter="url(#glow)"/>
+ <rect x="23" y="23" width="466" height="466" rx="57" fill="none" stroke="#d6fbff" stroke-opacity=".25" stroke-width="2"/>
+ <path d="M126 94H282Q365 94 365 166Q365 207 331 229Q389 248 389 316Q389 390 294 390H126Z" fill="#001039" opacity=".6" transform="translate(7 9)" filter="url(#shadow)"/>
+ <path d="M126 94H282Q365 94 365 166Q365 207 331 229Q389 248 389 316Q389 390 294 390H126Z" fill="url(#silver)" stroke="#fff" stroke-width="4"/>
+ <path d="M196 145V194H282Q310 194 310 169Q310 145 282 145Z" fill="#061b52"/>
+ <path d="M196 257V335H291Q326 335 326 296Q326 257 291 257Z" fill="#061b52"/>
+ <path d="M214 324V297Q214 287 225 287H244V324M257 324V269Q257 259 268 259H287V324M300 324V240Q300 230 311 230H330V324" fill="url(#blue)" stroke="#72faff" stroke-width="2"/>
+ <path d="M91 267L151 212L204 230L270 156L325 182L404 99" fill="none" stroke="#00caff" stroke-width="25" opacity=".35" filter="url(#glow)"/>
+ <path d="M91 267L151 212L204 230L270 156L325 182L404 99" fill="none" stroke="url(#edge)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M365 96L411 91L406 137" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M427 54L437 82L465 92L437 102L427 130L417 102L389 92L417 82Z" fill="url(#gold)" filter="url(#glow)"/>
+ <text x="256" y="443" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="53" font-weight="900" letter-spacing="5" fill="url(#silver)">BRICH</text>
+ <path d="M72 462H150M362 462H440" stroke="#eafaff" stroke-width="2.5"/>
+ <text x="256" y="468" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="700" letter-spacing="2.1" fill="#fff">PERFORMANCE PORTAL</text>
+ <path d="M126 489Q256 457 386 489" fill="none" stroke="url(#gold)" stroke-width="4"/>
+</g></svg>
