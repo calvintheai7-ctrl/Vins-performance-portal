@@ -1420,7 +1420,7 @@ function refreshSelect(){ const collectors=cloudReady&&portalDirectory.staff.len
 function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,latest(s)):0})).sort((a,b)=>b.v-a.v)}
 const SESSION_KEY='brich-portal-session-v1';
 // Authentication must never survive closing the browser/tab. Remove legacy persistent sessions.
-try{sessionStorage.removeItem(SESSION_KEY);}catch{}
+try{localStorage.removeItem(SESSION_KEY);}catch{}
 function showSignedInPortal(){
  restoreWorkspaceState();
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
