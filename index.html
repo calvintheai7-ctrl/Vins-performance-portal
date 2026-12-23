@@ -780,7 +780,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
 <button id="installAppBtn" type="button" aria-label="Download BRICH app"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download App</button>
 <main class="wrap">
 <header class="brand-header">
- <div class="header-kicker">TUATUAGYE BUSINESS INTELLIGENCE</div>
+ <div class="header-kicker">BRICH BUSINESS INTELLIGENCE</div>
  <h1>BRICH Intelligence 📈</h1>
  <div class="muted">Staff Appraisal · Team Analysis · Business Performance</div>
 </header>
@@ -788,7 +788,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
 <section id="login" class="card">
 <div class="login-welcome">
  <div class="welcome-kicker">A warm welcome</div>
- <h2>Hi, Tuatuagye Team! 👋</h2>
+ <h2>Hi, BRICH Team! 👋</h2>
  <p id="welcomeMessage" aria-live="polite">Welcome to your team performance hub. We’re glad to have you here — let’s make today count, together.</p><div class="ai-spark">✦ Business motivation</div>
 </div>
 <h2 class="login-card-title">Sign in to continue</h2>
@@ -1062,7 +1062,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
  </div>
 </section>
 </section>
-<p class="small" style="text-align:center;margin:20px 0">Tuatuagye · Staff Performance Portal</p>
+<p class="small" style="text-align:center;margin:20px 0">BRICH · BRICH Intelligence</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -2086,7 +2086,7 @@ async function runSmartNotifications(){
  db.smartAlertState=db.smartAlertState||{};
  const wk=currentWeekKey(),month=today().slice(0,7),alerts=[]; db.staff.forEach(s=>{
   const r=s.reports?.[wk];if(!r)return;
-  const cashTarget=Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4)),signupTarget=Number(r.signupTarget||s.signupTarget||10);
+  const cashTarget=Number(r.cashTarget||weeklyCashTarget(s,wk)),signupTarget=Number(r.signupTarget||s.signupTarget||10);
   if(cashTarget>0&&Number(r.cashActual||0)>=cashTarget)alerts.push({key:'cash:'+wk+':'+s.id,title:'Collection target achieved',message:s.name+' has met or exceeded the weekly collection target.',audience:['admin']});
   if(signupTarget>0&&Number(r.signupActual||0)>=signupTarget)alerts.push({key:'signup:'+wk+':'+s.id,title:'Sign-up target achieved',message:s.name+' has met or exceeded the weekly sign-up target.',audience:['admin']});
  });
