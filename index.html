@@ -867,7 +867,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
  <button data-admin-view="anonymousInboxCard" class="admin-inbox-menu-item inbox-menu-minimal"><span class="admin-menu-symbol" aria-hidden="true">✉</span><span class="admin-menu-main">Inbox</span><span class="admin-inbox-menu-count" id="adminInboxMenuCount">0 NEW</span></button>
- <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Clear all recorded activity, saved histories and backups while keeping staff accounts and settings</span></button>
+ <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Reset the live site and archive previous activity privately while keeping staff accounts and settings</span></button>
   <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
 </div>
  <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
@@ -1224,7 +1224,7 @@ async function resetRecordedSystemData(){
  if(button.disabled)return;
  const adminPin=prompt('Enter the administrator PIN to reset recorded data.');
  if(adminPin===null)return;
- if(!/^\\d{4,12}$/.test(adminPin)){toast('Enter a valid administrator PIN.');return;}
+ if(!/^\d{4,12}$/.test(adminPin)){toast('Enter a valid administrator PIN.');return;}
  if(!confirm('Are you sure you want to reset the live BRICH site? Previous records will be moved to the private Recycle Bin. Select Yes to continue or No to cancel.'))return;
 
  button.disabled=true;button.textContent='Resetting…';
