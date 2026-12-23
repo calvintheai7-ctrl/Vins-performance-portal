@@ -632,6 +632,11 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 
 /* Premium private inbox: compact navigation, SMS-style message stream. */
 .admin-inbox-menu-item{display:flex!important;align-items:center;gap:12px!important;text-align:left!important}.admin-inbox-menu-item .admin-menu-symbol{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:linear-gradient(145deg,#e8f2ff,#e4f8f4);color:#174c78;font-size:19px}.admin-inbox-menu-item .admin-menu-main{flex:1}.admin-inbox-menu-item .admin-menu-main small{display:block;margin-top:3px;color:#8794a6;font-size:11px;font-weight:500}.admin-inbox-menu-count{font-size:9px;letter-spacing:.7px;font-weight:900;color:#177c75;background:#e5f6f2;padding:6px 8px;border-radius:20px}
+/* Minimal executive inbox navigation: one clear Inbox row, no childish extras. */
+.admin-inbox-menu-item.inbox-menu-minimal{min-height:58px!important;padding:10px 14px!important;display:flex!important;align-items:center!important;gap:12px!important;border:1px solid #dce4ed!important;border-radius:13px!important;background:#fff!important;color:#1a2b40!important;box-shadow:none!important}
+.inbox-menu-minimal .admin-menu-symbol{width:34px!important;height:34px!important;border-radius:9px!important;background:#edf2f7!important;color:#263e57!important;font-size:16px!important}
+.inbox-menu-minimal .admin-menu-main{font-size:14px!important;font-weight:750!important;letter-spacing:.1px}
+.inbox-menu-minimal .admin-inbox-menu-count{margin-left:auto!important;padding:5px 8px!important;border-radius:7px!important;background:#edf2f7!important;color:#52677e!important;font-size:9px!important;letter-spacing:.5px!important}
 #anonymousInboxCard{min-height:0!important;max-height:none;display:flex;flex-direction:column;gap:15px;padding:clamp(16px,3vw,26px);border:1px solid #e2e9f2;border-radius:24px;background:radial-gradient(circle at 100% 0,#e8f3ff 0,transparent 34%),linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 20px 55px rgba(20,43,75,.09)}
 #anonymousInboxCard .admin-inbox-heading{display:flex;align-items:center;gap:13px;margin:0}.admin-inbox-icon{width:48px;height:48px;display:grid;place-items:center;flex:none;border-radius:16px;background:linear-gradient(145deg,#18385c,#247f82);color:white;font-size:22px;box-shadow:0 8px 18px #1c59652b}.admin-inbox-copy{flex:1}.admin-inbox-copy h2{margin:2px 0 0;color:#142b46;font-size:clamp(21px,4vw,27px);letter-spacing:-.6px}.admin-inbox-eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#66829d}.inbox-refresh{width:40px;height:40px;border:1px solid #dce6f1;border-radius:13px;background:#fff;color:#1d5875;font-size:21px}.admin-inbox-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid #e4ebf3;border-radius:14px;background:#fff}.admin-inbox-toolbar>b{font-size:13px;color:#213a57}.inbox-live-label{font-size:10px;color:#718197}.inbox-live-label i{display:inline-block;width:7px;height:7px;margin-right:5px;border-radius:50%;background:#19a47b;box-shadow:0 0 0 3px #e4f7f0}
 #anonymousMessageInbox{display:flex;flex-direction:column;gap:12px;max-height:min(68vh,760px);overflow-y:auto;overscroll-behavior:contain;padding:2px 4px 8px 0;border:0;border-radius:0;background:transparent;scrollbar-gutter:stable}#anonymousMessageInbox::-webkit-scrollbar{width:7px}#anonymousMessageInbox::-webkit-scrollbar-thumb{background:#c5d1df;border-radius:20px}.anonymous-sms-item{padding:15px;border:1px solid #e4ebf3;border-radius:18px;background:#fff;box-shadow:0 7px 22px rgba(23,48,78,.045)}.anonymous-sms-top{display:flex;align-items:center;gap:10px}.anonymous-sms-avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#dceaff,#dff5ee);color:#245477;font-size:15px;font-weight:900}.anonymous-sms-meta{min-width:0;flex:1}.anonymous-sms-meta b,.anonymous-sms-meta span{display:block}.anonymous-sms-meta b{font-size:12px;color:#203752}.anonymous-sms-meta span{font-size:10px;color:#8996a8;margin-top:3px}.anonymous-sms-category{padding:5px 8px;border-radius:20px;background:#f0f4f9;color:#62758d;font-size:9px;font-weight:800;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.anonymous-sms-bubble{margin:13px 0 11px 43px;padding:13px 15px;border-radius:4px 16px 16px 16px;background:linear-gradient(145deg,#edf4ff,#f0f8f7);border:1px solid #e4edf5;color:#253a53;font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-wrap:anywhere}.anonymous-sms-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-left:43px}.anonymous-sms-status{font-size:9px;letter-spacing:1px;font-weight:900;color:#8794a6}.anonymous-sms-status.is-new{color:#16816e}.anonymous-sms-delete{border:0;background:transparent;color:#a34e59;font-size:11px;font-weight:750;padding:6px 0}.inbox-empty,.inbox-loading,.inbox-error{padding:24px;text-align:center;color:#718197;font-size:13px}.inbox-error{color:#a33b49}.inbox-empty-state{display:grid;justify-items:center;gap:8px;padding:48px 18px;border:1px dashed #d9e4ef;border-radius:18px;background:#fff;text-align:center}.inbox-empty-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:17px;background:#eaf3fb;color:#28617a;font-size:25px}.inbox-empty-state b{font-size:15px;color:#263e59}.inbox-empty-state span{max-width:260px;color:#8996a8;font-size:12px;line-height:1.6}
@@ -861,7 +866,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
- <button data-admin-view="anonymousInboxCard" class="admin-inbox-menu-item"><span class="admin-menu-symbol">✉</span><span class="admin-menu-main">View anonymous messages <small>Open the private management inbox</small></span><span class="admin-inbox-menu-count" id="adminInboxMenuCount">INBOX</span></button>
+ <button data-admin-view="anonymousInboxCard" class="admin-inbox-menu-item inbox-menu-minimal"><span class="admin-menu-symbol" aria-hidden="true">✉</span><span class="admin-menu-main">Inbox</span><span class="admin-inbox-menu-count" id="adminInboxMenuCount">0 NEW</span></button>
  <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Clear all recorded activity, saved histories and backups while keeping staff accounts and settings</span></button>
   <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
 </div>
@@ -1215,23 +1220,32 @@ async function resetRecordedSystemData(){
  if(confirmation!=='RESET'){if(confirmation!==null)toast('Reset cancelled.');return;}
  if(!confirm('FINAL CONFIRMATION: permanently erase all recorded business data and every saved backup?'))return;
  button.disabled=true;button.textContent='Resetting database…';status.textContent='Verifying administrator PIN and clearing the live database, backups and history…';
+ let resetPollingWasActive=!!cloudPollTimer;
  try{
   clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
+  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
+  // Finish any already-queued save before starting the reset, then block new saves
+  // and background refreshes until the server confirms the clean state.
   await cloudSaveChain;
+  cloudApplying=true;
   const result=await apiRequest('admin_reset_recorded_data',{adminPin});
   if(!result.reset||!result.state)throw new Error('The server did not confirm a complete reset.');
-  cloudApplying=true;applyCloudData(result.state);cloudApplying=false;
+  if(!applyCloudData(result.state))throw new Error('The cleared database state could not be applied locally.');
   lastCloudUpdatedAt=result.updated_at||lastCloudUpdatedAt;
   localStorage.setItem(KEY,JSON.stringify(db));
   localStorage.removeItem('brich_portal_backup');
+  localStorage.removeItem('brich-workspace-location-v1');
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();renderAdmin();
-  status.textContent='✓ Database reset verified. Reports, histories, messages, notifications and backups are cleared. Staff accounts, PINs and admin settings remain.';
+  status.textContent='✓ Reset verified. All recorded activity, histories, messages, notifications and backups are cleared. Staff accounts, PINs and administrator settings remain.';
   toast('✓ All recorded data cleared from the database');
  }catch(error){
-  cloudApplying=false;
-  status.textContent='Reset failed: '+error.message+' No success has been reported. Check the database before retrying.';
+  status.textContent='Reset failed: '+error.message+' The database has not been reported as cleared. Check the connection and retry.';
   toast('Reset failed — '+error.message,7000);console.error('BRICH database reset failed:',error);
- }finally{button.disabled=false;button.textContent='Reset all recorded data';}
+ }finally{
+  cloudApplying=false;
+  button.disabled=false;button.textContent='Reset all recorded data';
+  if(resetPollingWasActive&&portalAuthToken)startCloudPolling();
+ }
 }
 $('resetRecordedData')?.addEventListener('click',resetRecordedSystemData);
 
@@ -2541,7 +2555,10 @@ function saveWorkspaceLocation(){
  try{localStorage.setItem(BRICH_WORKSPACE_KEY,JSON.stringify(getWorkspaceLocation()));}catch{}
 }
 function addWorkspaceBackButton(target,kind){
- if(!target||target.querySelector(':scope > .workspace-back'))return;
+ if(!target||kind==='menu')return;
+ // The original portal already contains its own back-to-dashboard control.
+ // Never add a second navigation message/button to the same page.
+ if(target.querySelector(':scope > .portal-back,:scope > .workspace-back,:scope > [data-back-home],:scope > [data-ops-back]'))return;
  const button=document.createElement('button');
  button.type='button';button.className='workspace-back';
  button.textContent=kind==='staff'?'← Back to staff menu':kind==='menu'?'← Back to dashboard':'← Back';
