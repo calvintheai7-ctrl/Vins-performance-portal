@@ -854,6 +854,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
  <button data-admin-view="anonymousInboxCard">📥 Anonymous messages<span>Open the private administrator inbox</span></button>
+ <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Clear reports, appraisals and anonymous messages while keeping accounts and settings</span></button>
   <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
 </div>
  <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
@@ -904,7 +905,13 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
   <button class="portal-card collectors" data-portal="collectors" type="button"><div><div class="portal-icon">👥</div><h3>OVERALL COLLECTOR PERFORMANCE</h3><p>Overall collector results, targets, collections, sign-ups and deliveries.</p></div><div class="portal-link">Open collector portal →</div></button>
   <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>OVERALL ACTIVATOR PERFORMANCE</h3><p>Activator sign-ups, benchmark and individual performance.</p></div><div class="portal-link">Open activator portal →</div></button>
  </div>
-  <section class="admin-inbox-feature" id="anonymousInboxCard" aria-labelledby="anonymousInboxTitle">
+  <section class="card admin-management-card system-reset-card" id="systemResetCard" aria-labelledby="systemResetTitle">
+  <div class="system-reset-hero"><span class="system-reset-kicker">ADMINISTRATOR CONTROL</span><h2 id="systemResetTitle">Reset recorded system data</h2><p>Start a fresh reporting cycle without deleting staff accounts, PINs, activator accounts or administrator settings.</p></div>
+  <div class="system-reset-keeps"><div><b>Kept safe</b><span>Staff and activator accounts · PINs · targets · scoring setup · company settings</span></div><div><b>Cleared</b><span>Collector reports · activator entries · weekly/monthly appraisal archives · audit history · anonymous messages</span></div></div>
+  <button type="button" class="system-reset-button" id="resetRecordedData">Reset all recorded data</button>
+  <p class="small" id="systemResetStatus" role="status" aria-live="polite">This action cannot be undone. Admin confirmation is required.</p>
+ </section>
+ <section class="admin-inbox-feature" id="anonymousInboxCard" aria-labelledby="anonymousInboxTitle">
    <div class="admin-inbox-heading">
     <div class="admin-inbox-icon">📨</div>
     <div class="admin-inbox-copy"><span class="admin-inbox-eyebrow">ADMIN MESSAGE INBOX</span><h2 id="anonymousInboxTitle">Anonymous messages</h2><p>Open each message to read it, then delete only the messages you choose.</p></div>
@@ -1178,6 +1185,37 @@ $('anonymousMessageInbox')?.addEventListener('click',async e=>{
  }catch(error){button.disabled=false;button.textContent=label;toast('Delete failed: '+error.message);console.error(error);}
 });
 
+async function resetRecordedSystemData(){
+ if(role!=='admin'||!portalAuthToken){toast('Administrator access is required.');return;}
+ const button=$('resetRecordedData'),status=$('systemResetStatus');
+ if(button.disabled)return;
+ const confirmation=prompt('This will permanently erase all recorded performance entries, appraisal archives, audit history and anonymous messages. Staff accounts, PINs and admin settings will remain. Type RESET to continue.');
+ if(confirmation!=='RESET'){if(confirmation!==null)toast('Reset cancelled.');return;}
+ if(!confirm('FINAL CONFIRMATION: permanently clear all recorded data now?'))return;
+ button.disabled=true;button.textContent='Resetting securely…';status.textContent='Removing anonymous messages and clearing reporting history…';
+ try{
+  const inbox=await apiRequest('list_anonymous_messages');
+  for(const message of (inbox.messages||[])){
+   const deleted=await apiRequest('delete_anonymous_message',{messageId:message.id});
+   if(!deleted.deleted)throw new Error('Could not confirm deletion of every anonymous message. No reporting data was cleared.');
+  }
+  clearTimeout(cloudSaveTimer);cloudSaveTimer=null;await cloudSaveChain;
+  db.staff.forEach(staff=>{staff.reports={};});
+  db.activators.forEach(activator=>{activator.entries={};});
+  db.weekClosures={};db.monthClosures={};db.auditLog=[];db.smartAlertState={};
+  localStorage.setItem(KEY,JSON.stringify(db));
+  const saved=await apiRequest('save',{state:JSON.parse(JSON.stringify(db))});
+  if(saved.updated_at)lastCloudUpdatedAt=saved.updated_at;
+  refreshSelect();refreshActivatorAdmin();refreshScoringUI();renderAdmin();
+  status.textContent='✓ Recorded data cleared. Staff accounts, PINs and administrator settings are preserved.';
+  toast('✓ BRICH reporting data has been reset');
+ }catch(error){
+  status.textContent='Reset could not be fully completed: '+error.message+' Please check the inbox and reporting data before retrying.';
+  toast('Reset failed — '+error.message,7000);console.error('BRICH reset failed:',error);
+ }finally{button.disabled=false;button.textContent='Reset all recorded data';}
+}
+$('resetRecordedData')?.addEventListener('click',resetRecordedSystemData);
+
 const persist=()=>{
  if(role==='admin'){portalDirectory={staff:db.staff.map(({id,name})=>({id,name})),activators:db.activators.map(({id,name})=>({id,name}))};}
  localStorage.setItem(KEY,JSON.stringify(db));
@@ -1302,7 +1340,7 @@ function showSignedInPortal(){
   document.body.classList.add('portal-signed-in');
   const companySignature=document.querySelector('.company-signature');
   if(companySignature)$('app').insertBefore(companySignature,$('teamNotificationArea'));
-  $('anonymousMessageCard').classList.toggle('hidden',role==='admin');
+  $('anonymousMessageCard').classList.add('hidden');
  $('signedInGreeting').textContent='Welcome, '+active.name+'! 👋';
   $('signedInMessage').textContent=role==='admin'?'Manage company performance and your team from one place.':role==='collector'?'Your collection and performance workspace is ready. Let’s make today count.':'Your activator workspace is ready. Track your sign-ups and progress here.';
  $('signedInWelcome').classList.remove('role-admin','role-collector','role-activator');
@@ -1341,7 +1379,7 @@ function restorePortalSession(){
  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
  if(notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
  portalAuthToken='';localStorage.removeItem(SESSION_KEY);active=null;role=null;
- $('app').classList.add('hidden');document.body.classList.remove('portal-signed-in');
+ $('app').classList.add('hidden');$('anonymousMessageCard').classList.remove('hidden');document.body.classList.remove('portal-signed-in');
   const companySignature=document.querySelector('.company-signature');
   const brandHeader=document.querySelector('.brand-header');
   if(companySignature&&brandHeader)brandHeader.insertAdjacentElement('afterend',companySignature);
@@ -1814,7 +1852,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 // Keep scoring controls accessible from the admin menu, outside the hidden legacy dashboard.
 const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
 // Keep every admin detail page in the independent admin panel, not inside the hidden dashboard.
-['brichControlCenterCard','addCollectorCard','editCollectorCard','editCollectorTargetsCard','addActivatorCard','editActivatorCard','deleteStaffCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
+['brichControlCenterCard','addCollectorCard','editCollectorCard','editCollectorTargetsCard','addActivatorCard','editActivatorCard','deleteStaffCard','systemResetCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
 // Show the complete collector ranking only inside Overall Collector Performance.
 const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('collectorsPortal'))$('collectorsPortal').appendChild(legacyRankingPanels);
 function closeAdminMenu(){
@@ -2230,6 +2268,32 @@ input:focus,select:focus,textarea:focus{border-color:#6e9acb;box-shadow:0 0 0 4p
 @media(min-width:850px){.portal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{gap:14px}.summary-grid{gap:13px}}
 @media(max-width:620px){.portal-grid{grid-template-columns:1fr}.portal-card{min-height:165px}.brand-header{border-radius:20px}.wrap{padding:12px}.admin-hero{border-radius:19px}.card{border-radius:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.brich-reveal{opacity:1;transform:none;transition:none}button,.portal-card,.stat-card,.rank-item{transition:none!important}}
+
+/* BRICH anonymous channel and executive admin inbox refinement */
+#anonymousMessageCard{margin:18px 0 22px;border-radius:22px;border:1px solid #e8d9e9;background:radial-gradient(circle at 92% 8%,#f6dff0 0,transparent 32%),linear-gradient(135deg,#fff,#fbf7ff 55%,#f2f7ff);box-shadow:0 18px 42px rgba(31,37,68,.1);animation:brichAnonymousEntrance .7s cubic-bezier(.2,.75,.25,1) both}
+#anonymousMessageCard.hidden{display:none!important}
+@keyframes brichAnonymousEntrance{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.anonymous-public-toggle{font-size:clamp(17px,3vw,22px);letter-spacing:-.35px;color:#182b48;padding:21px 22px}
+#anonymousMessageForm{padding:0 22px 23px;color:#334155}
+#anonymousMessageForm>p{font-size:13px;line-height:1.7;color:#64748b}
+#anonymousMessageForm label{font-size:12px;letter-spacing:.2px;color:#263a55;margin:15px 0 7px}
+#anonymousMessageForm select,#anonymousMessageForm textarea{width:100%;border:1px solid #d8ddea;border-radius:14px;background:rgba(255,255,255,.94);padding:13px 14px;font:500 14px/1.65 Inter,ui-sans-serif,system-ui,sans-serif;color:#1e293b;box-shadow:0 4px 14px rgba(35,45,75,.035)}
+#anonymousMessageForm textarea{min-height:145px;resize:vertical;letter-spacing:.01em}
+#anonymousMessageForm textarea::placeholder{color:#9aa5b5}
+#anonymousMessageForm .primary{border-radius:14px;background:linear-gradient(115deg,#253d72,#6653a4 65%,#087f83);padding:14px 18px;box-shadow:0 10px 24px rgba(69,76,140,.2)}
+#anonymousInboxCard{max-height:none;min-height:72vh;display:flex;flex-direction:column;overflow:visible}
+#anonymousMessageInbox{max-height:min(68vh,760px);overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;border:1px solid #e3e8f1;border-radius:17px;background:linear-gradient(145deg,#fff,#f7f9fc);scrollbar-gutter:stable}
+#anonymousMessageInbox::-webkit-scrollbar{width:9px}#anonymousMessageInbox::-webkit-scrollbar-thumb{background:#b8c4d4;border:2px solid #f7f9fc;border-radius:99px}
+.anonymous-message-item{background:#fff;border:1px solid #e4e9f1;border-radius:15px;padding:15px!important;margin:10px 0;box-shadow:0 7px 20px rgba(20,35,60,.045)}
+.anonymous-message-item .anonymous-message-body{background:linear-gradient(145deg,#f4f7fb,#f8f4fb);border:1px solid #e7eaf2;padding:14px;border-radius:13px;font:500 14px/1.8 Inter,ui-sans-serif,system-ui,sans-serif;color:#26364d;letter-spacing:.01em}
+.anonymous-message-item .anonymous-message-body p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.system-reset-card{border:1px solid #ead7d4;background:linear-gradient(145deg,#fff,#fff8f5);border-radius:22px;padding:20px}
+.system-reset-hero{padding:20px;border-radius:17px;color:#fff;background:radial-gradient(circle at 90% 0,#ffffff30,transparent 32%),linear-gradient(120deg,#17263d,#4b3442 70%,#9a4c36)}
+.system-reset-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:#f2c78e}.system-reset-hero h2{color:#fff;margin:7px 0}.system-reset-hero p{color:#f6e8e2;font-size:13px;line-height:1.6;margin:0}
+.system-reset-keeps{display:grid;gap:10px;margin:16px 0}.system-reset-keeps>div{padding:13px;border:1px solid #e9e4e1;background:#fff;border-radius:13px}.system-reset-keeps b,.system-reset-keeps span{display:block}.system-reset-keeps b{font-size:12px;color:#29394d;margin-bottom:4px}.system-reset-keeps span{font-size:12px;color:#657184;line-height:1.6}
+.system-reset-button{width:100%;padding:15px 18px;border-radius:13px;color:#fff;background:linear-gradient(120deg,#9b352d,#c34d3c);box-shadow:0 9px 20px rgba(155,53,45,.18)}.system-reset-button:disabled{opacity:.65;cursor:wait}
+.system-reset-menu-item{border-color:#f0d6d1!important;background:linear-gradient(110deg,#fff5f2,#fff)!important;color:#963c32!important}.system-reset-menu-item span{color:#8c6b68!important}
+@media(max-width:620px){#anonymousMessageInbox{max-height:65vh;padding:9px}.anonymous-public-toggle{padding:18px}.system-reset-card{padding:13px}}
 </style>
 <script id="brich-executive-motion">
 (()=>{const init=()=>{const nodes=document.querySelectorAll('.card,.stat-card,.portal-card,.portal-view,.ops-launch,.summary-tile,.expectation-metric');if(!('IntersectionObserver'in window)){nodes.forEach(n=>n.classList.add('brich-visible'));return;}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('brich-visible');io.unobserve(e.target);}}),{threshold:.08,rootMargin:'0px 0px -24px 0px'});nodes.forEach((n,i)=>{n.classList.add('brich-reveal');n.style.transitionDelay=(Math.min(i%5,4)*45)+'ms';io.observe(n);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
