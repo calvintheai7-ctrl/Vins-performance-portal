@@ -2759,14 +2759,14 @@ function restoreWorkspaceState(){
   else if(state.view==='portal'&&$(state.id)){const name=state.id.replace(/Portal$/,'');openPortal(name);}
   else if(state.view==='ops'&&$(state.id)){openOpsView(state.id);}
   else if(state.view==='card'&&$(state.id)){
-   const target=$(state.id);$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;
+   const target=$(state.id);$('adminMenuToggle')?.closest('.admin-toolbar')?.setAttribute('hidden','');$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;
    ['dashboardPortal','businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
    document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
    target.classList.add('active');
    if(target.id==='anonymousInboxCard')loadAnonymousMessages();
    if(target.id==='birthdayManagerCard')renderBirthdayManager();
    if(target.id==='brichControlCenterCard')renderBrichControlCenter();
-   if(!target.querySelector(':scope > .admin-detail-back')){const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Dashboard';back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();saveWorkspaceLocation();window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
+   if(!target.querySelector(':scope > .admin-detail-back')){const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Menu';back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;openAdminMenuFromDetail();saveWorkspaceLocation();window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
   }
  }catch(error){console.warn('Could not restore previous BRICH page:',error);}
 }
@@ -2782,7 +2782,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('.portal-view').forEach(el=>addWorkspaceBackButton(el,'portal'));
  addWorkspaceBackButton($('historyOps'),'portal');
- // Admin detail pages receive one dedicated Back to Dashboard control when opened.
+ // Admin detail pages receive one dedicated Back to Menu control when opened.
  // The menu is a navigation drawer, not a detail page; never inject a back button inside it.
 });
 </script>
