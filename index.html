@@ -121,7 +121,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 #signedInWelcome.role-activator{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#392064 0%,#6841a4 65%,#087f8c 130%);box-shadow:0 12px 28px #39206428}
 
 /* Compact administrator navigation */
-.admin-toolbar{display:flex;align-items:center;gap:12px;margin:12px 0 16px}
+.admin-toolbar{display:flex;align-items:center;gap:12px;margin:12px 0 16px}.admin-toolbar[hidden]{display:none!important}.admin-menu-panel[hidden]{display:none!important}
 .admin-menu-btn{width:48px;height:46px;border:0;border-radius:13px;background:#101827;color:#fff;font-size:25px;box-shadow:0 5px 14px #0f172a25}
 .admin-menu-label{font-weight:800;color:#18243a}
 .admin-menu-panel{display:none;background:#fff;border:1px solid #dce5f2;border-radius:16px;padding:12px;margin:0 0 16px;box-shadow:0 12px 28px #0f172a12}
@@ -1200,15 +1200,26 @@ async function resetRecordedSystemData(){
    if(!deleted.deleted)throw new Error('Could not confirm deletion of every anonymous message. No reporting data was cleared.');
   }
   clearTimeout(cloudSaveTimer);cloudSaveTimer=null;await cloudSaveChain;
+  // Keep only identity, PINs and administrator-controlled configuration.
   db.staff.forEach(staff=>{staff.reports={};});
   db.activators.forEach(activator=>{activator.entries={};});
-  db.weekClosures={};db.monthClosures={};db.auditLog=[];db.smartAlertState={};
-  localStorage.setItem(KEY,JSON.stringify(db));
-  const saved=await apiRequest('save',{state:JSON.parse(JSON.stringify(db))});
+  db.weekClosures={};db.monthClosures={};db.auditLog=[];db.smartAlertState={};db.birthdays=[];
+  const cleanSnapshot=JSON.parse(JSON.stringify(db));
+  localStorage.setItem(KEY,JSON.stringify(cleanSnapshot));
+  const saved=await apiRequest('save',{state:cleanSnapshot});
   if(saved.updated_at)lastCloudUpdatedAt=saved.updated_at;
+  // Read back the server copy so stale cloud records cannot silently return on refresh.
+  const verified=await apiRequest('load');
+  if(!verified||!verified.state)throw new Error('The server did not return the reset database for verification.');
+  const hasOldReports=(verified.state.staff||[]).some(st=>Object.keys(st.reports||{}).length>0);
+  const hasOldActivatorEntries=(verified.state.activators||[]).some(a=>Object.keys(a.entries||{}).length>0);
+  const hasOldArchives=Object.keys(verified.state.weekClosures||{}).length||Object.keys(verified.state.monthClosures||{}).length;
+  if(hasOldReports||hasOldActivatorEntries||hasOldArchives)throw new Error('The server still contains old reporting records. The reset was not verified.');
+  cloudApplying=true;applyCloudData(verified.state);cloudApplying=false;
+  lastCloudUpdatedAt=verified.updated_at||lastCloudUpdatedAt;
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();renderAdmin();
-  status.textContent='✓ Recorded data cleared. Staff accounts, PINs and administrator settings are preserved.';
-  toast('✓ BRICH reporting data has been reset');
+  status.textContent='✓ All reporting records and appraisal history cleared. Staff accounts, PINs, targets and administrator settings are preserved.';
+  toast('✓ BRICH records cleared and server copy verified');
  }catch(error){
   status.textContent='Reset could not be fully completed: '+error.message+' Please check the inbox and reporting data before retrying.';
   toast('Reset failed — '+error.message,7000);console.error('BRICH reset failed:',error);
@@ -1371,19 +1382,32 @@ async function login(){
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
   button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
   const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},1350);}
-  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
+  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId,token:portalAuthToken}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
  }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');const deniedAttempt=navigator.onLine&&/pin|credential|access denied|invalid|unauthori|account/i.test(error.message||'');const denied=$('authCompletionFlash');if(deniedAttempt&&denied){denied.innerHTML='<span>×</span><strong>ACCESS DENIED</strong>';denied.classList.add('denied');denied.hidden=false;denied.classList.remove('show');void denied.offsetWidth;denied.classList.add('show');setTimeout(()=>{denied.hidden=true;denied.classList.remove('show','denied');denied.innerHTML='<span>✓</span><strong>ACCESS VERIFIED</strong>';},1600);}$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
 }
-function restorePortalSession(){
+async function restorePortalSession(){
  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
  if(notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
- portalAuthToken='';localStorage.removeItem(SESSION_KEY);active=null;role=null;
- $('app').classList.add('hidden');$('anonymousMessageCard').classList.remove('hidden');document.body.classList.remove('portal-signed-in');
-  const companySignature=document.querySelector('.company-signature');
-  const brandHeader=document.querySelector('.brand-header');
-  if(companySignature&&brandHeader)brandHeader.insertAdjacentElement('afterend',companySignature);
-  $('login').classList.remove('hidden');resetLoginFlow();
+ active=null;role=null;portalAuthToken='';
+ const clearSignedOutView=()=>{$('app').classList.add('hidden');$('anonymousMessageCard').classList.remove('hidden');document.body.classList.remove('portal-signed-in');const companySignature=document.querySelector('.company-signature');const brandHeader=document.querySelector('.brand-header');if(companySignature&&brandHeader)brandHeader.insertAdjacentElement('afterend',companySignature);$('login').classList.remove('hidden');resetLoginFlow();};
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch{}
+ if(!saved||!saved.token||!['admin','collector','activator'].includes(saved.role)||!saved.id){localStorage.removeItem(SESSION_KEY);clearSignedOutView();return;}
+ if(!navigator.onLine){clearSignedOutView();$('loginError').textContent='Reconnect to the internet to restore your saved BRICH session.';return;}
+ try{
+  portalAuthToken=saved.token;role=saved.role;
+  const result=await apiRequest('load');
+  if(!result||!result.state)throw new Error('The saved session could not be restored.');
+  cloudApplying=true;applyCloudData(result.state);cloudApplying=false;
+  lastCloudUpdatedAt=result.updated_at||lastCloudUpdatedAt;
+  active=role==='admin'?{id:'admin',name:result.user?.name||'Administrator'}:role==='activator'?db.activators.find(x=>x.id===saved.id):db.staff.find(x=>x.id===saved.id);
+  if(!active)throw new Error('The saved staff profile is no longer available.');
+  refreshSelect();refreshActivatorAdmin();refreshScoringUI();showSignedInPortal();startCloudPolling();loadNotifications();if(role==='admin')runSmartNotifications();
+ }catch(error){
+  cloudApplying=false;portalAuthToken='';role=null;active=null;localStorage.removeItem(SESSION_KEY);clearSignedOutView();
+  $('loginError').textContent='Your previous session expired. Please sign in again.';
+  console.warn('Could not restore BRICH session:',error);
+ }
 }
 function weeklyCashTarget(staff,date){const month=(date||today()).slice(0,7);return Math.round(Number(staff.cashTarget||0)/Math.max(1,monthWeeks(month).length));}
 function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),weekEnd=weekEndKey(weekKey),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=today()<=weekEnd?today():weekEnd;$('date').min=weekKey;$('date').max=weekEnd;$('cashTarget').value=weeklyCashTarget(active,today());$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
@@ -1617,7 +1641,7 @@ window.addEventListener('online',()=>{updateOfflineLoginNotice();if($('loginErro
 window.addEventListener('offline',updateOfflineLoginNotice);
 updateOfflineLoginNotice();
 $('loginBtn').addEventListener('click',login);$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
-$('logout').addEventListener('click',async()=>{try{if(portalAuthToken)await apiRequest('logout');}catch(e){console.warn('Logout request:',e);}restorePortalSession();});
+$('logout').addEventListener('click',async()=>{try{if(portalAuthToken)await apiRequest('logout');}catch(e){console.warn('Logout request:',e);}localStorage.removeItem(SESSION_KEY);await restorePortalSession();});
 ['collectionWeight','signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=(Math.round(total*10)/10)+'%';$('weightMessage').textContent=Math.round(total*10)/10===100?'✓ All performance contributions total 100%.':'All three contributions must add up to exactly 100%.';}));
 $('saveWeights')?.addEventListener('click',()=>loadingButton($('saveWeights'),'Saving weights…',()=>{
  const collectionBase=Number($('collectionWeight').value),exceedBonus=Number($('exceedBonusWeight').value),signup=Number($('signupWeight').value),delivery=Number($('deliveryWeight').value),total=collectionBase+exceedBonus+signup+delivery;
