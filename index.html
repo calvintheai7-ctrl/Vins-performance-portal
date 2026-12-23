@@ -197,8 +197,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 #activatorPanel .card:first-child{background:radial-gradient(circle at 92% 4%,#ffffff2c,transparent 34%),linear-gradient(145deg,#211044 0%,#51308a 52%,#087f83 120%);color:#fff;border:1px solid #6b4ca0;box-shadow:0 14px 30px #39206d26;padding:20px}
 #activatorPanel .card:first-child .small,#activatorPanel .card:first-child .admin-subtitle{color:#e7ddff}
 #activatorPanel .card:first-child h2{font-size:22px;color:#fff}
-#activatorPanel .card:first-child label{color:#f3edff}
-#activatorPanel .card:first-child input{border:1px solid #d9c9ff;background:#fff;color:#20113f}
+#activatorPanel .card:first-child label{color:#f3edff}#activatorPanel .card:first-child input{border:1px solid #d9c9ff;background:#fff;color:#20113f}
 #activatorPanel .card:first-child button{background:linear-gradient(90deg,#e9b94f,#ffda83);color:#35204d;box-shadow:0 7px 18px #130a2b35}
 #activatorPanel .card:nth-child(2){border-color:#e4d9f5;background:linear-gradient(145deg,#fff,#f8f3ff)}
 #activatorPanel .card:nth-child(2) h2{color:#39206d}
@@ -397,8 +396,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  padding:17px;
  border:1px solid #f1d5e0;
  border-radius:18px;
- background:linear-gradient(145deg,#fff 0%,#fffafd 100%);
- box-shadow:0 8px 22px rgba(115,50,76,.07);
+ background:linear-gradient(145deg,#fff 0%,#fffafd 100%); box-shadow:0 8px 22px rgba(115,50,76,.07);
 }
 #collectorsPortal .summary-tile .small{
  color:#7b6872;
@@ -597,8 +595,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  padding:clamp(14px,2.2vw,26px);
 }
 #collectorsPortal .summary-tile,#activatorsPortal .summary-tile{
- background:linear-gradient(145deg,#fff 0%,#fff8fb 100%);
- border:1px solid #f2dce5;border-radius:16px;
+ background:linear-gradient(145deg,#fff 0%,#fff8fb 100%); border:1px solid #f2dce5;border-radius:16px;
  box-shadow:0 7px 20px rgba(126,58,84,.07);
 }
 #collectorsPortal .summary-tile b,#activatorsPortal .summary-tile b{color:#ad4c72}
@@ -797,7 +794,6 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
   <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
 </div>
  <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
-
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
 <div class="card"><h2>🗓️ Weekly performance entry</h2><p class="admin-subtitle">Submit one combined report for the selected reporting block. Choose any date within the block; the portal will assign it to the correct period.</p>
@@ -997,8 +993,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <div class="card admin-management-card" id="scoringCard">
  <div class="section-head"><h2>⚙️ Performance contributors</h2><span class="pill">Admin editable</span></div>
  <p class="admin-subtitle">Set the contribution of collections, sign-ups and successful deliveries. All three weights must add up to 100%.</p>
- <div class="grid">
-  <div><label for="collectionWeight">Collection target score (%)</label><input id="collectionWeight" type="number" min="0" max="100" step="0.1" value="90"></div>
+ <div class="grid">  <div><label for="collectionWeight">Collection target score (%)</label><input id="collectionWeight" type="number" min="0" max="100" step="0.1" value="90"></div>
   <div><label for="signupWeight">Sign-ups (share of 10%)</label><input id="signupWeight" type="number" min="0" max="100" step="0.1" value="7"></div>
   <div><label for="deliveryWeight">Successful deliveries (share of 10%)</label><input id="deliveryWeight" type="number" min="0" max="100" step="0.1" value="3"></div>
  </div>
@@ -1197,8 +1192,7 @@ async function loadNotifications(){
  finally{notificationsLoading=false;}
 }
 document.addEventListener('click',async e=>{const btn=e.target.closest('[data-read-notice]');if(!btn)return;try{await apiRequest('mark_notification_read',{notificationId:btn.dataset.readNotice});await loadNotifications();}catch(error){toast('Could not update notification: '+error.message);}});
-function renderBrichControlCenter(){refreshBrichBackups();
- updateSystemHealth();
+function renderBrichControlCenter(){refreshBrichBackups(); updateSystemHealth();
  const rows=db.staff.map(s=>{const entries=Object.entries(s.reports||{}).sort((a,b)=>b[0].localeCompare(a[0]));const recent=entries.slice(0,3).map(([,r])=>score(s,r));const avg=recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:0;return {s,entries,avg,consistency:entries.length};}).sort((a,b)=>b.avg-a.avg);
  const allReports=db.staff.flatMap(s=>Object.values(s.reports||{}));
  const cash=allReports.reduce((n,r)=>n+Number(r.cashActual||0),0),signups=allReports.reduce((n,r)=>n+Number(r.signupActual||0),0),deliveries=allReports.reduce((n,r)=>n+Number(r.thirdActual||0),0);
@@ -1397,8 +1391,7 @@ function renderAdmin(){
  const rows=periodRows(),reports=rows.length;
  const byStaff=db.staff.map(s=>{const own=rows.filter(x=>x.staff.id===s.id).sort((a,b)=>b.date.localeCompare(a.date));const entry=own[0];return {s,r:entry?.r||null,v:entry?score(s,entry.r):0,date:entry?.date||''};}).sort((a,b)=>b.v-a.v);
  const list=byStaff;
- $('staffCount').textContent=db.staff.length;
- $('activatorCount').textContent=db.activators.length;
+ $('staffCount').textContent=db.staff.length; $('activatorCount').textContent=db.activators.length;
  $('reportCount').textContent=reports;
  $('rankingCount').textContent=db.staff.length+' collectors';
  const submitted=list.filter(x=>x.r);
@@ -1597,8 +1590,7 @@ $('saveCollectorProfile').addEventListener('click',()=>loadingButton($('saveColl
  if(!name){$('editProfileMsg').textContent='Enter a collector name.';return;}
  if(pin&&(pin.length<4||pin.length>12)){$('editProfileMsg').textContent='PIN must contain 4–12 characters.';return;}
  if(db.staff.some(x=>x.id!==s.id&&x.name.toLowerCase()===name.toLowerCase())){$('editProfileMsg').textContent='That collector name is already in use.';return;}
- s.name=name;if(pin)s.pin=pin;persist();refreshSelect();refreshEditSelect();renderAdmin();
- $('editProfileMsg').textContent='✓ Collector details and PIN saved.';toast('✓ Collector details saved');
+ s.name=name;if(pin)s.pin=pin;persist();refreshSelect();refreshEditSelect();renderAdmin(); $('editProfileMsg').textContent='✓ Collector details and PIN saved.';toast('✓ Collector details saved');
 }));
 $('saveCollectorTargets').addEventListener('click',()=>loadingButton($('saveCollectorTargets'),'Saving targets…',()=>{
  const s=db.staff.find(x=>x.id===$('editCollectorTargets').value);if(!s)return;
@@ -1797,8 +1789,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
    back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});});
    target.insertBefore(back,target.firstChild);
   }
-  target.scrollIntoView({behavior:'smooth',block:'start'});
- }
+  target.scrollIntoView({behavior:'smooth',block:'start'}); }
  $('adminMenuPanel').classList.remove('open');$('adminMenuToggle').textContent='☰';$('adminMenuToggle').setAttribute('aria-expanded','false');
 });
 
@@ -1997,8 +1988,7 @@ function renderAccumulative(){
  const total=k=>rows.reduce((n,r)=>n+r[k],0);
  $('accumulativeResults').innerHTML='<div class="summary-grid"><div class="summary-tile"><span class="small">Collections</span><b>GH₵'+total('cash').toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Collector sign-ups</span><b>'+total('signups').toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Successful deliveries</span><b>'+total('deliveries').toLocaleString()+'</b></div></div>'+rows.map(r=>'<div class="monthly-collector-row"><b>'+esc(r.name)+'</b><span>GH₵'+r.cash.toLocaleString()+' · '+r.signups+' sign-ups · '+r.deliveries+' deliveries</span></div>').join('');
 }
-$('accumulativeMonth')?.addEventListener('change',renderAccumulative);
-$('accumulativeWeek')?.addEventListener('change',renderAccumulative);
+$('accumulativeMonth')?.addEventListener('change',renderAccumulative);$('accumulativeWeek')?.addEventListener('change',renderAccumulative);
 function brichReportRows(){
  const rows=[['Record type','Employee','Date','Collections (GH₵)','Sign-ups','Successful deliveries','Expected deliveries','Performance score']];
  db.staff.forEach(s=>Object.entries(s.reports||{}).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([date,r])=>rows.push(['Collector',s.name,date,Number(r.cashActual||0),Number(r.signupActual||0),Number(r.thirdActual||0),Number(r.thirdTarget||0),Number(score(s,r).toFixed(1))])));
@@ -2063,6 +2053,84 @@ initializeCloudSync();
 <style>
 /* Cinematic logo particle entrance on every site launch */
 </style>
+
+
+<style id="brich-executive-upgrade">
+/* BRICH Intelligence — premium executive presentation layer. Existing business logic remains untouched. */
+:root{--bi-ink:#101b2d;--bi-navy:#0b1730;--bi-blue:#174ea6;--bi-gold:#c79a42;--bi-teal:#087f78;--bi-line:#e3e9f2;--bi-shadow:0 18px 48px rgba(15,31,55,.09)}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(33,93,164,.09),transparent 34%),radial-gradient(ellipse at 94% 18%,rgba(199,154,66,.09),transparent 30%),#f3f6fa;color:var(--bi-ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:-.012em}
+.wrap{max-width:1180px;padding:clamp(14px,2.4vw,30px)}
+.brand-header{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:clamp(24px,4vw,42px);background:linear-gradient(118deg,#08152b 0%,#102d53 58%,#174e70 100%);border:1px solid rgba(255,255,255,.1);box-shadow:0 24px 58px rgba(7,21,43,.2)}
+.brand-header:before{content:"";position:absolute;z-index:-1;width:390px;height:390px;right:-130px;top:-245px;border:1px solid rgba(225,187,111,.32);border-radius:50%;box-shadow:0 0 0 28px rgba(225,187,111,.035),0 0 0 58px rgba(225,187,111,.025)}
+.brand-header h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1.1px;font-weight:850}
+.header-kicker{color:#e1bd76;letter-spacing:2.6px}
+.brand-header .muted{color:#d0d9e7}
+.company-signature{background:transparent;color:#b18a43;border:0;letter-spacing:3px;font-size:10px;padding:12px 8px;margin-bottom:14px}
+#app>.company-signature{color:#b18a43}
+.card,.stat-card,.portal-view,.detail-card,.ops-item,.summary-tile,.expectation-metric{border-color:var(--bi-line);border-radius:18px;box-shadow:0 8px 26px rgba(15,31,55,.045)}
+.card{padding:clamp(16px,2vw,23px);margin:14px 0}
+.admin-hero{position:relative;overflow:hidden;border-radius:22px;padding:clamp(22px,3vw,32px);background:radial-gradient(circle at 88% 8%,rgba(255,255,255,.22),transparent 30%),linear-gradient(118deg,#0b1b35 0%,#164879 65%,#0c7778 120%);box-shadow:0 18px 40px rgba(12,40,75,.17)}
+.admin-hero:after{content:"";position:absolute;right:-38px;bottom:-110px;width:260px;height:260px;border:1px solid rgba(231,195,125,.3);border-radius:50%;box-shadow:0 0 0 24px rgba(231,195,125,.04),0 0 0 50px rgba(231,195,125,.025);pointer-events:none}
+.admin-hero h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.8px}
+.admin-hero .eyebrow{color:#e5c37f;letter-spacing:2px}
+.stat-card{padding:18px;background:linear-gradient(145deg,#fff,#f7f9fc);transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.stat-card:hover,.summary-tile:hover,.expectation-metric:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(15,31,55,.09);border-color:#cbd8e8}
+.stat-card .stat-value,.metric,.expectation-metric strong{font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.section-head{margin-bottom:16px}
+.section-head h2,.portal-view h2{font-weight:850;letter-spacing:-.45px;color:#13243c}
+.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.portal-card{position:relative;overflow:hidden;min-height:205px;border-radius:22px;padding:22px;box-shadow:0 14px 30px rgba(12,28,50,.1);transition:transform .24s ease,box-shadow .24s ease,filter .24s ease}
+.portal-card:hover{transform:translateY(-5px);box-shadow:0 22px 42px rgba(12,28,50,.16);filter:saturate(1.06)}
+.portal-card.business{background:radial-gradient(circle at 88% 0%,rgba(255,255,255,.18),transparent 32%),linear-gradient(130deg,#09172d,#174779 72%,#a77d32)}
+.portal-card.collectors{background:linear-gradient(135deg,#fff,#f7eaf1);border-color:#efd3df}
+.portal-card.activators{background:linear-gradient(135deg,#fff,#f5efd8);border-color:#eadfb9}
+.portal-card .portal-icon{font-size:30px}
+.portal-card h3{font-size:19px;letter-spacing:-.35px}
+.portal-card p{font-size:13px;line-height:1.65}
+.portal-link{letter-spacing:.2px}
+button{font-family:inherit;font-weight:750;letter-spacing:-.01em;transition:transform .18s ease,filter .18s ease,box-shadow .18s ease}
+button:hover{filter:brightness(1.035);box-shadow:0 7px 18px rgba(15,31,55,.1)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(23,78,166,.25);outline-offset:2px}
+.primary{background:linear-gradient(120deg,#123d78,#1d63ad);box-shadow:0 7px 18px rgba(23,78,166,.18)}
+input,select,textarea{border-color:#d6deea;border-radius:12px;min-height:44px;transition:border-color .18s ease,box-shadow .18s ease}
+input:focus,select:focus,textarea:focus{border-color:#6e9acb;box-shadow:0 0 0 4px rgba(23,78,166,.08);outline:none}
+.admin-menu-btn{background:linear-gradient(135deg,#0b1730,#1c3c66);box-shadow:0 8px 20px rgba(10,28,54,.2)}
+.admin-menu-panel{border-radius:18px;padding:14px;box-shadow:var(--bi-shadow)}
+.admin-menu-panel button{border-radius:13px;transition:transform .18s ease,background .18s ease}
+.admin-menu-panel button:hover{transform:translateX(3px);background:#e8eff8}
+.rank-item,.podium-card{border-radius:15px;transition:transform .2s ease,box-shadow .2s ease}
+.rank-item:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(15,31,55,.06)}
+.podium-card.first{background:linear-gradient(145deg,#fffaf0,#f7edda);border-color:#e5c77f}
+.podium-score{color:#946b24}
+.rank-progress span,.bar span{background:linear-gradient(90deg,#174ea6,#0d9388)}
+.report-table th,.ops-table th{background:#f5f7fb;color:#41516a}
+.report-table td,.ops-table td{line-height:1.5}
+#expectationChart{box-shadow:inset 0 1px 0 #fff,0 10px 26px rgba(15,31,55,.04)}
+.expectation-chart{max-height:460px}
+.business-advice{border-color:#d9e3ef;background:linear-gradient(145deg,#f8fbff,#eef5f8)}
+.advice-heading{color:#153451}
+.advice-icon{box-shadow:0 5px 12px rgba(15,31,55,.06)}
+.advice-item{border-radius:13px;line-height:1.65}
+#signedInWelcome{border-radius:22px;padding:25px 22px;box-shadow:0 16px 34px rgba(15,31,55,.14)}
+#signedInWelcome h2{font-size:clamp(25px,3.4vw,34px);letter-spacing:-.8px}
+#signedInWelcome p{line-height:1.7}
+#signedInWelcome.role-admin{background:radial-gradient(circle at 90% 5%,#ffffff35,transparent 34%),linear-gradient(120deg,#092b2a 0%,#087f70 65%,#b18a43 135%)}
+#signedInWelcome.role-collector{background:linear-gradient(120deg,#073b4b,#087f8c 68%,#1a5e91)}
+#signedInWelcome.role-activator{background:linear-gradient(120deg,#30204e,#67459b 68%,#087f8c)}
+.ops-launch{border-radius:17px;min-height:108px;transition:transform .2s ease,box-shadow .2s ease}
+.ops-launch:hover{transform:translateY(-3px);box-shadow:0 14px 26px rgba(15,31,55,.16)}
+.status-toast{border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px)}
+#collectorsPortal,#activatorsPortal{border-radius:22px;box-shadow:var(--bi-shadow)}
+.brich-reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.75,.25,1)}
+.brich-reveal.brich-visible{opacity:1;transform:none}
+@media(min-width:850px){.portal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{gap:14px}.summary-grid{gap:13px}}
+@media(max-width:620px){.portal-grid{grid-template-columns:1fr}.portal-card{min-height:165px}.brand-header{border-radius:20px}.wrap{padding:12px}.admin-hero{border-radius:19px}.card{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.brich-reveal{opacity:1;transform:none;transition:none}button,.portal-card,.stat-card,.rank-item{transition:none!important}}
+</style>
+<script id="brich-executive-motion">
+(()=>{const init=()=>{const nodes=document.querySelectorAll('.card,.stat-card,.portal-card,.portal-view,.ops-launch,.summary-tile,.expectation-metric');if(!('IntersectionObserver'in window)){nodes.forEach(n=>n.classList.add('brich-visible'));return;}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('brich-visible');io.unobserve(e.target);}}),{threshold:.08,rootMargin:'0px 0px -24px 0px'});nodes.forEach((n,i)=>{n.classList.add('brich-reveal');n.style.transitionDelay=(Math.min(i%5,4)*45)+'ms';io.observe(n);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
+</script>
 
 </body>
 </html>
