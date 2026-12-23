@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07152f"><meta name="application-name" content="BRICH"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" type="image/svg+xml" href="brich-icon.svg?v=brich-premium-2026"><link rel="apple-touch-icon" href="brich-icon.svg?v=brich-premium-2026"><meta name="description" content="BRICH Performance Portal — team targets, results and practical business insights.">
+<meta name="theme-color" content="#07152f"><meta name="application-name" content="BRICH"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" type="image/svg+xml" href="brich-icon.svg?v=brich-premium-2026"><link rel="apple-touch-icon" href="brich-icon.svg?v=brich-premium-2026"><meta name="description" content="BRICH Intelligence — executive performance, team operations and actionable business insights.">
 <link rel="manifest" href="manifest.webmanifest">
-<title>BRICH Performance Portal</title>
+<title>BRICH Intelligence | Executive Performance & Operations</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17243a;background:#f4f8ff}
 *{box-sizing:border-box}body{margin:0}.wrap{max-width:760px;margin:auto;padding:18px}
@@ -197,8 +197,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 #activatorPanel .card:first-child{background:radial-gradient(circle at 92% 4%,#ffffff2c,transparent 34%),linear-gradient(145deg,#211044 0%,#51308a 52%,#087f83 120%);color:#fff;border:1px solid #6b4ca0;box-shadow:0 14px 30px #39206d26;padding:20px}
 #activatorPanel .card:first-child .small,#activatorPanel .card:first-child .admin-subtitle{color:#e7ddff}
 #activatorPanel .card:first-child h2{font-size:22px;color:#fff}
-#activatorPanel .card:first-child label{color:#f3edff}#activatorPanel .card:first-child input{border:1px solid #d9c9ff;background:#fff;color:#20113f}
-#activatorPanel .card:first-child button{background:linear-gradient(90deg,#e9b94f,#ffda83);color:#35204d;box-shadow:0 7px 18px #130a2b35}
+#activatorPanel .card:first-child label{color:#f3edff}#activatorPanel .card:first-child input{border:1px solid #d9c9ff;background:#fff;color:#20113f}#activatorPanel .card:first-child button{background:linear-gradient(90deg,#e9b94f,#ffda83);color:#35204d;box-shadow:0 7px 18px #130a2b35}
 #activatorPanel .card:nth-child(2){border-color:#e4d9f5;background:linear-gradient(145deg,#fff,#f8f3ff)}
 #activatorPanel .card:nth-child(2) h2{color:#39206d}
 #activatorPanel .row b{color:#43247a}
@@ -397,8 +396,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  border:1px solid #f1d5e0;
  border-radius:18px;
  background:linear-gradient(145deg,#fff 0%,#fffafd 100%); box-shadow:0 8px 22px rgba(115,50,76,.07);
-}
-#collectorsPortal .summary-tile .small{
+}#collectorsPortal .summary-tile .small{
  color:#7b6872;
  font-weight:700;
  letter-spacing:.015em;
@@ -597,8 +595,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 #collectorsPortal .summary-tile,#activatorsPortal .summary-tile{
  background:linear-gradient(145deg,#fff 0%,#fff8fb 100%); border:1px solid #f2dce5;border-radius:16px;
  box-shadow:0 7px 20px rgba(126,58,84,.07);
-}
-#collectorsPortal .summary-tile b,#activatorsPortal .summary-tile b{color:#ad4c72}
+}#collectorsPortal .summary-tile b,#activatorsPortal .summary-tile b{color:#ad4c72}
 #activatorsPortal .card{background:#fff;border:1px solid #f2dce5;box-shadow:0 8px 22px rgba(126,58,84,.07);border-radius:17px}
 #activatorsPortal .rank-item{background:#fff;border:1px solid #f1dce5;border-radius:14px;box-shadow:0 4px 14px rgba(126,58,84,.06)}
 #activatorsPortal .rank-progress{background:#f8e5ed}
@@ -797,8 +794,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
 <div class="card"><h2>🗓️ Weekly performance entry</h2><p class="admin-subtitle">Submit one combined report for the selected reporting block. Choose any date within the block; the portal will assign it to the correct period.</p>
-<label>Reporting block date</label><input type="date" id="date">
-<div class="grid"><div><label>Collection target (set by admin)</label><input type="number" id="cashTarget" readonly></div><div><label>Money collected (GH₵)</label><input type="number" min="0" id="cashActual"></div>
+<label>Reporting block date</label><input type="date" id="date"><div class="grid"><div><label>Collection target (set by admin)</label><input type="number" id="cashTarget" readonly></div><div><label>Money collected (GH₵)</label><input type="number" min="0" id="cashActual"></div>
 <div><label>Sign-up target (set by admin)</label><input type="number" id="signupTarget" readonly></div><div><label>Number signed up</label><input type="number" min="0" id="signupActual"></div></div>
 <label>Number of customers assigned to you</label><input type="number" min="1" step="1" id="customerCount" placeholder="e.g. 50">
 <p class="small">Your monthly collection target is divided by four automatically to calculate your weekly target. Sign-up target is set by the administrator.</p>
@@ -997,8 +993,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
   <div><label for="signupWeight">Sign-ups (share of 10%)</label><input id="signupWeight" type="number" min="0" max="100" step="0.1" value="7"></div>
   <div><label for="deliveryWeight">Successful deliveries (share of 10%)</label><input id="deliveryWeight" type="number" min="0" max="100" step="0.1" value="3"></div>
  </div>
- <div class="row"><span>Total contribution</span><b id="weightTotal">100%</b></div>
- <p class="small" id="weightMessage">All three contributions must add up to exactly 100%.</p>
+ <div class="row"><span>Total contribution</span><b id="weightTotal">100%</b></div> <p class="small" id="weightMessage">All three contributions must add up to exactly 100%.</p>
  <button class="primary full" id="saveWeights">Save performance contributors</button>
  <p class="small">Collection earns up to 90 points at target. Every GH₵1,000 above a collector’s own target adds 1 point (GH₵500 adds 0.5), capped at 100 overall. Sign-ups and successful deliveries contribute the remaining 10%.</p>
 </div>
@@ -1197,8 +1192,7 @@ function renderBrichControlCenter(){refreshBrichBackups(); updateSystemHealth();
  const allReports=db.staff.flatMap(s=>Object.values(s.reports||{}));
  const cash=allReports.reduce((n,r)=>n+Number(r.cashActual||0),0),signups=allReports.reduce((n,r)=>n+Number(r.signupActual||0),0),deliveries=allReports.reduce((n,r)=>n+Number(r.thirdActual||0),0);
  const avgScore=rows.length?rows.reduce((n,r)=>n+r.avg,0)/rows.length:0;
- const activatorSignups=db.activators.reduce((n,a)=>n+Object.values(a.entries||{}).reduce((m,e)=>m+Number(e.signups||0),0),0);
- $('brichExecutiveMetrics').innerHTML='<div class="summary-grid"><div class="summary-tile"><span class="small">Average recent score</span><b>'+avgScore.toFixed(1)+'%</b></div><div class="summary-tile"><span class="small">Collector reports</span><b>'+allReports.length+'</b></div><div class="summary-tile"><span class="small">Collections recorded</span><b>GH₵'+cash.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Collector sign-ups</span><b>'+signups.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Deliveries</span><b>'+deliveries.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Activator sign-ups</span><b>'+activatorSignups.toLocaleString()+'</b></div></div>';
+ const activatorSignups=db.activators.reduce((n,a)=>n+Object.values(a.entries||{}).reduce((m,e)=>m+Number(e.signups||0),0),0); $('brichExecutiveMetrics').innerHTML='<div class="summary-grid"><div class="summary-tile"><span class="small">Average recent score</span><b>'+avgScore.toFixed(1)+'%</b></div><div class="summary-tile"><span class="small">Collector reports</span><b>'+allReports.length+'</b></div><div class="summary-tile"><span class="small">Collections recorded</span><b>GH₵'+cash.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Collector sign-ups</span><b>'+signups.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Deliveries</span><b>'+deliveries.toLocaleString()+'</b></div><div class="summary-tile"><span class="small">Activator sign-ups</span><b>'+activatorSignups.toLocaleString()+'</b></div></div>';
  
 }
 async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)return;try{const r=await apiRequest('list_backups');sel.innerHTML=(r.backups||[]).map(b=>'<option value="'+esc(b.id)+'">'+new Date(b.created_at).toLocaleString()+' · '+esc(b.label)+'</option>').join('')||'<option value="">No backups yet</option>';$('brichBackupMsg').textContent=(r.backups||[]).length+' backup(s) available.';}catch(e){$('brichBackupMsg').textContent='Could not load backups: '+e.message;}}
@@ -1397,8 +1391,7 @@ function renderAdmin(){
  const submitted=list.filter(x=>x.r);
  const avg=submitted.length?submitted.reduce((n,x)=>n+x.v,0)/submitted.length:0;
  $('averageScore').textContent=submitted.length?avg.toFixed(1)+'%':'—';
- $('bestScore').textContent=submitted.length?submitted[0].v+'%':'—';
- $('bestName').textContent=submitted.length?submitted[0].s.name:'Awaiting reports';
+ $('bestScore').textContent=submitted.length?submitted[0].v+'%':'—'; $('bestName').textContent=submitted.length?submitted[0].s.name:'Awaiting reports';
  const lowest=submitted.length?submitted[submitted.length-1]:null;
  $('lowestPerformer').innerHTML=lowest?`<div class="team-view-row"><div><b>${esc(lowest.s.name)}</b><div class="small">${performanceBadge(lowest.v)} · Selected-period score</div></div><div style="font-size:23px;font-weight:900;color:#b42318">${lowest.v}%</div></div><div class="rank-progress"><span style="width:${lowest.v}%;background:#d94b4b"></span></div>`:'<p class="small">No submitted reports yet.</p>';
 
@@ -1597,8 +1590,7 @@ $('saveCollectorTargets').addEventListener('click',()=>loadingButton($('saveColl
  const cash=Number($('editCashTarget').value),signup=Number($('editSignupTarget').value);
  if(!Number.isFinite(cash)||cash<=0||!Number.isFinite(signup)||signup<=0){$('editTargetsMsg').textContent='Enter positive monthly collection and weekly sign-up targets.';return;}
  s.cashTarget=cash;s.signupTarget=signup;persist();refreshEditSelect();renderAdmin();
- $('editTargetsMsg').textContent='✓ Collector targets saved.';toast('✓ Collector targets saved');
-}));
+ $('editTargetsMsg').textContent='✓ Collector targets saved.';toast('✓ Collector targets saved');}));
 
 
 const businessInspirations=[
@@ -1797,8 +1789,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  // Birthday register and monthly overview; saved through the shared portal state.
  function birthdayPeople(){return [...db.staff.map(x=>({id:x.id,name:x.name,type:'collector',label:'Collector'})),...db.activators.map(x=>({id:x.id,name:x.name,type:'activator',label:'Activator'}))];}
  function renderBirthdayManager(){
-  if(role!=='admin')return;db.birthdays=Array.isArray(db.birthdays)?db.birthdays:[];
-  const people=birthdayPeople(),select=$('birthdayPerson'),current=select?.value||'';
+  if(role!=='admin')return;db.birthdays=Array.isArray(db.birthdays)?db.birthdays:[];  const people=birthdayPeople(),select=$('birthdayPerson'),current=select?.value||'';
   if(select){select.innerHTML='<option value="">Choose a collector or activator</option>'+people.map(p=>'<option value="'+esc(p.type+':'+p.id)+'">'+esc(p.name)+' · '+p.label+'</option>').join('');if(people.some(p=>p.type+':'+p.id===current))select.value=current;}
   const now=new Date(),month=now.getMonth(),monthName=now.toLocaleDateString(undefined,{month:'long'});
   const entries=db.birthdays.map(b=>{const p=people.find(x=>x.type===b.type&&x.id===b.personId);return {...b,name:p?.name||b.name||'Former team member',active:!!p};});
@@ -1997,8 +1988,7 @@ function brichReportRows(){
 }
 function csvCell(value){const s=String(value??'');return '"'+s.replace(/"/g,'""')+'"';}
 function exportBrichCsv(){
- const rows=brichReportRows(),csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
- const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ const rows=brichReportRows(),csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n'); const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='BRICH-performance-report-'+today()+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  $('brichExportMsg').textContent='✓ CSV report generated. Open it in Excel or Google Sheets.';
 }
@@ -2131,6 +2121,43 @@ input:focus,select:focus,textarea:focus{border-color:#6e9acb;box-shadow:0 0 0 4p
 <script id="brich-executive-motion">
 (()=>{const init=()=>{const nodes=document.querySelectorAll('.card,.stat-card,.portal-card,.portal-view,.ops-launch,.summary-tile,.expectation-metric');if(!('IntersectionObserver'in window)){nodes.forEach(n=>n.classList.add('brich-visible'));return;}const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('brich-visible');io.unobserve(e.target);}}),{threshold:.08,rootMargin:'0px 0px -24px 0px'});nodes.forEach((n,i)=>{n.classList.add('brich-reveal');n.style.transitionDelay=(Math.min(i%5,4)*45)+'ms';io.observe(n);});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();})();
 </script>
+
+
+<style id="brich-executive-refinement">
+/* Executive refinement pass — presentation only; application logic and data flows remain unchanged. */
+:root{--bi-deep:#08172c;--bi-mid:#163e6b;--bi-accent:#c8a15b;--bi-cyan:#0c8b88;--bi-paper:#f4f7fb;--bi-stroke:#e2e9f2}
+body{background-color:var(--bi-paper)}
+.wrap{max-width:1240px}
+.brand-header{background:linear-gradient(115deg,#071426 0%,#102c4d 58%,#174c68 100%)}
+.brand-header h1{font-size:clamp(24px,3.5vw,34px);font-weight:850;letter-spacing:-1px}
+.brand-header .header-kicker{color:#e2c17f}
+.card,.portal-view{box-shadow:0 10px 30px rgba(11,31,56,.055)}
+.admin-hero{background:radial-gradient(circle at 88% 12%,rgba(221,190,129,.23),transparent 28%),linear-gradient(115deg,#08182e,#153f6d 66%,#087b78);border:1px solid rgba(255,255,255,.1)}
+.admin-hero h2{letter-spacing:-.9px}
+.stat-card{position:relative;overflow:hidden}
+.stat-card:after{content:"";position:absolute;right:-24px;top:-35px;width:100px;height:100px;border:1px solid rgba(23,78,166,.09);border-radius:50%;box-shadow:0 0 0 12px rgba(23,78,166,.025);pointer-events:none}
+.portal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.portal-card{min-height:196px}
+.portal-card.business{background:radial-gradient(circle at 90% 8%,rgba(255,255,255,.2),transparent 30%),linear-gradient(125deg,#08172d,#164879 70%,#a17b3e)}
+.portal-card.collectors{background:linear-gradient(135deg,#fff,#f8eaf0);border:1px solid #efd3df}
+.portal-card.activators{background:linear-gradient(135deg,#fff,#f7f0d9);border:1px solid #e9dfb8}
+.portal-view{border-radius:20px}
+.summary-tile,.expectation-metric,.ops-kpi{transition:transform .2s ease,box-shadow .2s ease}
+.summary-tile:hover,.expectation-metric:hover,.ops-kpi:hover{transform:translateY(-2px);box-shadow:0 12px 25px rgba(15,31,55,.07)}
+.report-table,.ops-table{min-width:560px}
+.report-table th,.ops-table th{position:sticky;top:0;z-index:1}
+.rank-item{grid-template-columns:36px minmax(0,1fr) auto}
+.rank-number{background:linear-gradient(145deg,#edf3fb,#e2ebf7);color:#173c6d}
+.podium-card.first{box-shadow:0 8px 20px rgba(179,137,55,.1)}
+.business-advice{box-shadow:0 8px 24px rgba(15,31,55,.04)}
+input,select,textarea{background-color:#fff}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(200,161,91,.55);outline-offset:3px}
+#signedInWelcome{border:1px solid rgba(255,255,255,.14)}
+#signedInWelcome:before{content:"";position:absolute;right:12%;bottom:-105px;width:220px;height:220px;border:1px solid rgba(255,255,255,.2);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 48px rgba(255,255,255,.025);pointer-events:none}
+@media(min-width:900px){.portal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{gap:14px}.summary-grid{gap:14px}}
+@media(max-width:620px){.portal-grid{grid-template-columns:1fr}.portal-card{min-height:160px}.wrap{padding:12px}.brand-header{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){.summary-tile,.expectation-metric,.ops-kpi{transition:none}}
+</style>
 
 </body>
 </html>
