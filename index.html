@@ -1353,7 +1353,7 @@ async function loadNotifications(){
  finally{notificationsLoading=false;}
 }
 document.addEventListener('click',async e=>{const btn=e.target.closest('[data-read-notice]');if(!btn)return;try{await apiRequest('mark_notification_read',{notificationId:btn.dataset.readNotice});await loadNotifications();}catch(error){toast('Could not update notification: '+error.message);}});
-function renderBrichControlCenter(){refreshBrichBackups(); updateSystemHealth();
+function renderBrichControlCenter(){refreshBrichBackups(); refreshBrichRecycleBin(); updateSystemHealth();
  const rows=db.staff.map(s=>{const entries=Object.entries(s.reports||{}).sort((a,b)=>b[0].localeCompare(a[0]));const recent=entries.slice(0,3).map(([,r])=>score(s,r));const avg=recent.length?recent.reduce((a,b)=>a+b,0)/recent.length:0;return {s,entries,avg,consistency:entries.length};}).sort((a,b)=>b.avg-a.avg);
  const allReports=db.staff.flatMap(s=>Object.values(s.reports||{}));
  const cash=allReports.reduce((n,r)=>n+Number(r.cashActual||0),0),signups=allReports.reduce((n,r)=>n+Number(r.signupActual||0),0),deliveries=allReports.reduce((n,r)=>n+Number(r.thirdActual||0),0);
@@ -2014,7 +2014,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  const btn=e.target.closest('[data-admin-view]'); if(!btn)return;
  const target=$(btn.getAttribute('data-admin-view'));
   if(target?.id==='editStaffChoiceCard'||target?.id==='deleteStaffCard')refreshDeleteStaffSelect();
- if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();}if(target?.id==='anonymousInboxCard')loadAnonymousMessages();if(target?.id==='birthdayManagerCard')renderBirthdayManager();
+ if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();refreshBrichRecycleBin();}if(target?.id==='anonymousInboxCard')loadAnonymousMessages();if(target?.id==='birthdayManagerCard')renderBirthdayManager();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
