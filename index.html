@@ -1933,9 +1933,9 @@ function periodRows(){
 }
 function periodTotals(){
  const rows=periodRows(),sum=k=>rows.reduce((n,x)=>n+Number(x.r[k]||0),0);
- const cash=sum('cashActual'),periodCount=monthWeeks(selectedMonth).length;
- const cashTarget=selectedPeriod==='weekly'?db.staff.reduce((n,st)=>n+weeklyCashTarget(st,selectedMonth+'-01'),0):db.staff.reduce((n,st)=>n+Number(st.cashTarget||0),0);
- const signups=sum('signupActual'),signupTarget=selectedPeriod==='weekly'?db.staff.reduce((n,st)=>n+Number(st.signupTarget||10),0):db.staff.reduce((n,st)=>n+Number(st.signupTarget||10)*periodCount,0);
+ const cash=sum('cashActual'),weeks=monthWeeks(selectedMonth),periodCount=weeks.length,selectedWeek=weeks[Math.min(weeks.length-1,Math.max(0,Number($('reportWeek')?.value||1)-1))],targetWeeks=selectedPeriod==='weekly'?[selectedWeek]:weeks;
+ const cashTarget=db.staff.reduce((n,st)=>n+targetWeeks.reduce((m,w)=>m+Number(st.reports?.[w]?.cashTarget??weeklyCashTarget(st,w)),0),0);
+ const signups=sum('signupActual'),signupTarget=db.staff.reduce((n,st)=>n+targetWeeks.reduce((m,w)=>m+Number(st.reports?.[w]?.signupTarget??st.signupTarget??10),0),0);
  const delivered=sum('thirdActual'),expected=sum('thirdTarget');
  const activatorSignups=db.activators.reduce((n,a)=>n+Object.entries(a.entries||{})
   .filter(([date])=>activatorEntryBelongsToSelectedPeriod(date))
