@@ -1232,7 +1232,7 @@ async function resetRecordedSystemData(){
  const resetPollingWasActive=!!cloudPollTimer;
  clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
- if(notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
+ if(typeof notificationPollTimer!=='undefined'&&notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
  try{
   // Drain writes queued before the reset, then block all saves and polling.
   await cloudSaveChain;
