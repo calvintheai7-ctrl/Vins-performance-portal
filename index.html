@@ -1213,38 +1213,50 @@ async function resetRecordedSystemData(){
  if(role!=='admin'||!portalAuthToken){toast('Administrator access is required.');return;}
  const button=$('resetRecordedData'),status=$('systemResetStatus');
  if(button.disabled)return;
- const adminPin=prompt('Confirm this permanent system reset with the administrator PIN.');
+ const adminPin=prompt('Enter the administrator PIN to reset recorded data.');
  if(adminPin===null)return;
- if(!/^\d{4,12}$/.test(adminPin)){toast('Enter a valid administrator PIN.');return;}
- const confirmation=prompt('This permanently clears ALL recorded business activity, reports, activator entries, appraisal history, audit logs, notifications, anonymous messages and stored backups. Staff accounts, their PINs and administrator settings will remain. Type RESET to continue.');
- if(confirmation!=='RESET'){if(confirmation!==null)toast('Reset cancelled.');return;}
- if(!confirm('FINAL CONFIRMATION: permanently erase all recorded business data and every saved backup?'))return;
- button.disabled=true;button.textContent='Resetting database…';status.textContent='Verifying administrator PIN and clearing the live database, backups and history…';
- let resetPollingWasActive=!!cloudPollTimer;
+ if(!/^\\d{4,12}$/.test(adminPin)){toast('Enter a valid administrator PIN.');return;}
+ if(!confirm('Are you sure you want to permanently clear all recorded business activity? Select Yes to reset or No to cancel.'))return;
+
+ button.disabled=true;button.textContent='Resetting…';
+ status.textContent='Reset in progress. Please keep this page open…';
+ const resetPollingWasActive=!!cloudPollTimer;
+ clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
+ if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
+ if(notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
  try{
-  clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
-  if(cloudPollTimer){clearInterval(cloudPollTimer);cloudPollTimer=null;}
-  // Finish any already-queued save before starting the reset, then block new saves
-  // and background refreshes until the server confirms the clean state.
+  // Drain writes queued before the reset, then block all saves and polling.
   await cloudSaveChain;
   cloudApplying=true;
   const result=await apiRequest('admin_reset_recorded_data',{adminPin});
-  if(!result.reset||!result.state)throw new Error('The server did not confirm a complete reset.');
-  if(!applyCloudData(result.state))throw new Error('The cleared database state could not be applied locally.');
-  lastCloudUpdatedAt=result.updated_at||lastCloudUpdatedAt;
+  if(!result.reset||!result.state||!result.verified)throw new Error('The server did not verify that all records and backups were cleared.');
+  if(!applyCloudData(result.state))throw new Error('The cleared database state could not be applied.');
+  lastCloudUpdatedAt=result.updated_at||'';
   localStorage.setItem(KEY,JSON.stringify(db));
   localStorage.removeItem('brich_portal_backup');
   localStorage.removeItem('brich-workspace-location-v1');
+  localStorage.removeItem('brich-reset-locked-v1');
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();renderAdmin();
-  status.textContent='✓ Reset verified. All recorded activity, histories, messages, notifications and backups are cleared. Staff accounts, PINs and administrator settings remain.';
-  toast('✓ All recorded data cleared from the database');
+  status.textContent='Reset complete. All recorded activity and backups have been cleared.';
+  toast('All recorded data has been reset.');
  }catch(error){
-  status.textContent='Reset failed: '+error.message+' The database has not been reported as cleared. Check the connection and retry.';
-  toast('Reset failed — '+error.message,7000);console.error('BRICH database reset failed:',error);
+  console.error('BRICH reset failed:',error);
+  // Fail closed: do not leave old data visible or allow stale browser data to repopulate the portal.
+  localStorage.setItem('brich-reset-locked-v1','1');
+  localStorage.removeItem(KEY);
+  localStorage.removeItem('brich_portal_backup');
+  localStorage.removeItem('brich-workspace-location-v1');
+  db={staff:[],activators:[],scoring:{collectionBase:85,exceedBonus:5,signup:7,delivery:3},companyMonthlyCollectionTarget:0,companyCollectionTargets:{},weekClosures:{},monthClosures:{},auditLog:[]};
+  status.textContent='Reset could not be verified. BRICH is locked to prevent old records from appearing. Sign in as administrator and restore a saved backup to reopen the workspace.';
+  toast('Reset not verified. Old records are hidden until an administrator restores a backup.',9000);
+  localStorage.removeItem(SESSION_KEY);
+  portalAuthToken='';active=null;role=null;
+  $('app').classList.add('hidden');$('login').classList.remove('hidden');
+  $('loginError').textContent='BRICH is temporarily locked because the reset could not be verified. Only an administrator can sign in to restore a backup.';
  }finally{
   cloudApplying=false;
   button.disabled=false;button.textContent='Reset all recorded data';
-  if(resetPollingWasActive&&portalAuthToken)startCloudPolling();
+  if(resetPollingWasActive&&portalAuthToken&&!localStorage.getItem('brich-reset-locked-v1'))startCloudPolling();
  }
 }
 $('resetRecordedData')?.addEventListener('click',resetRecordedSystemData);
@@ -1341,7 +1353,7 @@ function renderBrichControlCenter(){refreshBrichBackups(); updateSystemHealth();
 }
 async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)return;try{const r=await apiRequest('list_backups');sel.innerHTML=(r.backups||[]).map(b=>'<option value="'+esc(b.id)+'">'+new Date(b.created_at).toLocaleString()+' · '+esc(b.label)+'</option>').join('')||'<option value="">No backups yet</option>';$('brichBackupMsg').textContent=(r.backups||[]).length+' backup(s) available.';}catch(e){$('brichBackupMsg').textContent='Could not load backups: '+e.message;}}
 $('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
-$('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
+$('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');if(!r||!r.state)throw new Error('The restored database could not be verified.');cloudApplying=true;if(!applyCloudData(r.state))throw new Error('The restored data could not be loaded.');cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';localStorage.removeItem('brich-reset-locked-v1');refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored and verified. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();showSignedInPortal();startCloudPolling();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
 
 function getCompanyTarget(month){const key=month||today().slice(0,7),saved=db.companyCollectionTargets?.[key];return Number(saved??(key===today().slice(0,7)?db.companyMonthlyCollectionTarget:0)??0)}
 function refreshScoringUI(){
@@ -1384,6 +1396,21 @@ function showSignedInPortal(){
  $('collectorPanel').classList.toggle('hidden',role!=='collector');
  $('activatorPanel').classList.toggle('hidden',role!=='activator');
  $('adminPanel').classList.toggle('hidden',role!=='admin');
+ if(localStorage.getItem('brich-reset-locked-v1')==='1'){
+  if(role!=='admin'){
+   $('app').classList.add('hidden');$('login').classList.remove('hidden');
+   $('loginError').textContent='BRICH is locked pending administrator backup restoration.';
+   return;
+  }
+  $('adminLegacyDashboard').hidden=true;
+  document.querySelectorAll('.admin-management-card').forEach(card=>{card.hidden=card.id!=='brichControlCenterCard';});
+  $('adminMenuPanel').hidden=true;
+  $('adminMenuToggle').closest('.admin-toolbar').hidden=true;
+  $('brichControlCenterCard').hidden=false;
+  renderBrichControlCenter();
+  refreshBrichBackups();
+  return;
+ }
  $('adminMenuToggle').closest('.admin-toolbar').hidden=role!=='admin';
  $('adminMenuPanel').hidden=role!=='admin';
  if(role==='collector'){renderCollector();renderCollectorTeam();}
@@ -1394,6 +1421,10 @@ function showSignedInPortal(){
 async function login(){
  if(!navigator.onLine){updateOfflineLoginNotice();$('loginError').textContent='You are offline. Connect to the internet before signing in.';return;}
  const selectedRole=$('role').value,pin=$('pin').value;
+ if(localStorage.getItem('brich-reset-locked-v1')==='1'&&selectedRole!=='admin'){
+  $('loginError').textContent='BRICH is locked. Only an administrator can restore a backup.';
+  return;
+ }
  const actorId=selectedRole==='admin'?'admin':selectedRole==='activator'?$ ('activatorSelect').value:$('collector').value;
  if(!selectedRole||!actorId||!pin){$('loginError').textContent='Choose your profile and enter your PIN.';return;}
  const button=$('loginBtn');button.disabled=true;const old=button.innerHTML;button.textContent='Signing in…';button.classList.add('is-authenticating');$('authLoadingVisual').hidden=false;$('authLoadingVisual').classList.remove('auth-failed','auth-success');$('loginError').textContent='';
