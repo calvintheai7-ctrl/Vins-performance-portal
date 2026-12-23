@@ -1208,40 +1208,29 @@ async function resetRecordedSystemData(){
  if(role!=='admin'||!portalAuthToken){toast('Administrator access is required.');return;}
  const button=$('resetRecordedData'),status=$('systemResetStatus');
  if(button.disabled)return;
- const confirmation=prompt('This will permanently erase all recorded performance entries, appraisal archives, audit history and anonymous messages. Staff accounts, PINs and admin settings will remain. Type RESET to continue.');
+ const adminPin=prompt('Confirm this permanent system reset with the administrator PIN.');
+ if(adminPin===null)return;
+ if(!/^\d{4,12}$/.test(adminPin)){toast('Enter a valid administrator PIN.');return;}
+ const confirmation=prompt('This permanently clears ALL recorded business activity, reports, activator entries, appraisal history, audit logs, notifications, anonymous messages and stored backups. Staff accounts, their PINs and administrator settings will remain. Type RESET to continue.');
  if(confirmation!=='RESET'){if(confirmation!==null)toast('Reset cancelled.');return;}
- if(!confirm('FINAL CONFIRMATION: permanently clear all recorded data now?'))return;
- button.disabled=true;button.textContent='Resetting securely…';status.textContent='Removing anonymous messages and clearing reporting history…';
+ if(!confirm('FINAL CONFIRMATION: permanently erase all recorded business data and every saved backup?'))return;
+ button.disabled=true;button.textContent='Resetting database…';status.textContent='Verifying administrator PIN and clearing the live database, backups and history…';
  try{
-  const inbox=await apiRequest('list_anonymous_messages');
-  for(const message of (inbox.messages||[])){
-   const deleted=await apiRequest('delete_anonymous_message',{messageId:message.id});
-   if(!deleted.deleted)throw new Error('Could not confirm deletion of every anonymous message. No reporting data was cleared.');
-  }
-  clearTimeout(cloudSaveTimer);cloudSaveTimer=null;await cloudSaveChain;
-  // Keep only identity, PINs and administrator-controlled configuration.
-  db.staff.forEach(staff=>{staff.reports={};});
-  db.activators.forEach(activator=>{activator.entries={};});
-  db.weekClosures={};db.monthClosures={};db.auditLog=[];db.smartAlertState={};db.birthdays=[];
-  const cleanSnapshot=JSON.parse(JSON.stringify(db));
-  localStorage.setItem(KEY,JSON.stringify(cleanSnapshot));
-  const saved=await apiRequest('save',{state:cleanSnapshot});
-  if(saved.updated_at)lastCloudUpdatedAt=saved.updated_at;
-  // Read back the server copy so stale cloud records cannot silently return on refresh.
-  const verified=await apiRequest('load');
-  if(!verified||!verified.state)throw new Error('The server did not return the reset database for verification.');
-  const hasOldReports=(verified.state.staff||[]).some(st=>Object.keys(st.reports||{}).length>0);
-  const hasOldActivatorEntries=(verified.state.activators||[]).some(a=>Object.keys(a.entries||{}).length>0);
-  const hasOldArchives=Object.keys(verified.state.weekClosures||{}).length||Object.keys(verified.state.monthClosures||{}).length;
-  if(hasOldReports||hasOldActivatorEntries||hasOldArchives)throw new Error('The server still contains old reporting records. The reset was not verified.');
-  cloudApplying=true;applyCloudData(verified.state);cloudApplying=false;
-  lastCloudUpdatedAt=verified.updated_at||lastCloudUpdatedAt;
+  clearTimeout(cloudSaveTimer);cloudSaveTimer=null;
+  await cloudSaveChain;
+  const result=await apiRequest('admin_reset_recorded_data',{adminPin});
+  if(!result.reset||!result.state)throw new Error('The server did not confirm a complete reset.');
+  cloudApplying=true;applyCloudData(result.state);cloudApplying=false;
+  lastCloudUpdatedAt=result.updated_at||lastCloudUpdatedAt;
+  localStorage.setItem(KEY,JSON.stringify(db));
+  localStorage.removeItem('brich_portal_backup');
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();renderAdmin();
-  status.textContent='✓ All reporting records and appraisal history cleared. Staff accounts, PINs, targets and administrator settings are preserved.';
-  toast('✓ BRICH records cleared and server copy verified');
+  status.textContent='✓ Database reset verified. Reports, histories, messages, notifications and backups are cleared. Staff accounts, PINs and admin settings remain.';
+  toast('✓ All recorded data cleared from the database');
  }catch(error){
-  status.textContent='Reset could not be fully completed: '+error.message+' Please check the inbox and reporting data before retrying.';
-  toast('Reset failed — '+error.message,7000);console.error('BRICH reset failed:',error);
+  cloudApplying=false;
+  status.textContent='Reset failed: '+error.message+' No success has been reported. Check the database before retrying.';
+  toast('Reset failed — '+error.message,7000);console.error('BRICH database reset failed:',error);
  }finally{button.disabled=false;button.textContent='Reset all recorded data';}
 }
 $('resetRecordedData')?.addEventListener('click',resetRecordedSystemData);
