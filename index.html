@@ -862,7 +862,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
  <button data-admin-view="anonymousInboxCard" class="admin-inbox-menu-item"><span class="admin-menu-symbol">✉</span><span class="admin-menu-main">View anonymous messages <small>Open the private management inbox</small></span><span class="admin-inbox-menu-count" id="adminInboxMenuCount">INBOX</span></button>
- <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Clear reports, appraisals and anonymous messages while keeping accounts and settings</span></button>
+ <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Clear all recorded activity, saved histories and backups while keeping staff accounts and settings</span></button>
   <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
 </div>
  <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
@@ -914,10 +914,10 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
   <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>OVERALL ACTIVATOR PERFORMANCE</h3><p>Activator sign-ups, benchmark and individual performance.</p></div><div class="portal-link">Open activator portal →</div></button>
  </div>
   <section class="card admin-management-card system-reset-card" id="systemResetCard" aria-labelledby="systemResetTitle">
-  <div class="system-reset-hero"><span class="system-reset-kicker">ADMINISTRATOR CONTROL</span><h2 id="systemResetTitle">Reset recorded system data</h2><p>Start a fresh reporting cycle without deleting staff accounts, PINs, activator accounts or administrator settings.</p></div>
-  <div class="system-reset-keeps"><div><b>Kept safe</b><span>Staff and activator accounts · PINs · targets · scoring setup · company settings</span></div><div><b>Cleared</b><span>Collector reports · activator entries · weekly/monthly appraisal archives · audit history · anonymous messages</span></div></div>
+  <div class="system-reset-hero"><span class="system-reset-kicker">ADMINISTRATOR CONTROL</span><h2 id="systemResetTitle">Reset recorded system data</h2><p>Permanently clear recorded activity and stored backups. Staff accounts, PINs and administrator settings stay protected.</p></div>
+  <div class="system-reset-keeps"><div><b>Kept safe</b><span>Staff and activator accounts · PINs · targets · scoring setup · company settings</span></div><div><b>Cleared</b><span>Collector reports · activator entries · appraisal archives · audit logs · notifications · anonymous messages · saved backups</span></div></div>
   <button type="button" class="system-reset-button" id="resetRecordedData">Reset all recorded data</button>
-  <p class="small" id="systemResetStatus" role="status" aria-live="polite">This action cannot be undone. Admin confirmation is required.</p>
+  <p class="small" id="systemResetStatus" role="status" aria-live="polite">This action cannot be undone. The administrator PIN and a final confirmation are required.</p>
  </section>
  <section class="admin-inbox-feature" id="anonymousInboxCard" aria-labelledby="anonymousInboxTitle">
    <div class="admin-inbox-heading">
@@ -2514,5 +2514,10 @@ if($('collectorViewMonth'))$('collectorViewMonth').value=selectedMonth;
 .collector-breakdown-table tr:last-child td{font-weight:850;background:#f8fafc}
 @media(max-width:620px){.dashboard-filter-card{grid-template-columns:1fr 1fr}.dashboard-filter-card>div:first-child{grid-column:1/-1}.dashboard-timeline-row{grid-template-columns:72px minmax(0,1fr) auto;gap:7px}.admin-management-card.active,.portal-view:not([hidden]),#historyOps:not([hidden]){padding-left:12px!important;padding-right:12px!important}}
 </style>
-</body>
+<style id="brich-inbox-fullpage-fix">
+/* The anonymous inbox is its own full-screen admin workspace too. */
+#anonymousInboxCard.active{position:fixed!important;inset:0!important;z-index:135!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;min-height:100vh!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(22px + env(safe-area-inset-top)) max(14px,calc((100vw - 1120px)/2)) calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 92% 0,#eaf1f8 0,transparent 34%),#f5f7fa!important;box-shadow:none!important}
+#anonymousInboxCard.active>*{max-width:1120px;margin-left:auto;margin-right:auto}
+#anonymousInboxCard.active>.admin-detail-back{position:sticky;top:0;z-index:4;width:auto;margin:0 0 18px;padding:11px 16px;border-radius:999px;background:#fff;border:1px solid #dce5ef;color:#1b3555;box-shadow:0 5px 14px rgba(15,31,55,.08)}
+</style></body>
 </html>
