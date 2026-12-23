@@ -197,8 +197,7 @@ button:active{transform:scale(.975);filter:brightness(.94)}
 #activatorPanel .card:first-child{background:radial-gradient(circle at 92% 4%,#ffffff2c,transparent 34%),linear-gradient(145deg,#211044 0%,#51308a 52%,#087f83 120%);color:#fff;border:1px solid #6b4ca0;box-shadow:0 14px 30px #39206d26;padding:20px}
 #activatorPanel .card:first-child .small,#activatorPanel .card:first-child .admin-subtitle{color:#e7ddff}
 #activatorPanel .card:first-child h2{font-size:22px;color:#fff}
-#activatorPanel .card:first-child label{color:#f3edff}#activatorPanel .card:first-child input{border:1px solid #d9c9ff;background:#fff;color:#20113f}#activatorPanel .card:first-child button{background:linear-gradient(90deg,#e9b94f,#ffda83);color:#35204d;box-shadow:0 7px 18px #130a2b35}
-#activatorPanel .card:nth-child(2){border-color:#e4d9f5;background:linear-gradient(145deg,#fff,#f8f3ff)}
+#activatorPanel .card:first-child label{color:#f3edff}#activatorPanel .card:first-child input{border:1px solid #d9c9ff;background:#fff;color:#20113f}#activatorPanel .card:first-child button{background:linear-gradient(90deg,#e9b94f,#ffda83);color:#35204d;box-shadow:0 7px 18px #130a2b35}#activatorPanel .card:nth-child(2){border-color:#e4d9f5;background:linear-gradient(145deg,#fff,#f8f3ff)}
 #activatorPanel .card:nth-child(2) h2{color:#39206d}
 #activatorPanel .row b{color:#43247a}
 #activatorsPortal{background:radial-gradient(circle at 95% 0%,#e6d7ff 0,transparent 32%),linear-gradient(145deg,#fff 0%,#f8f4ff 55%,#effbfa 100%);border-color:#ded1f2}
@@ -397,8 +396,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  border-radius:18px;
  background:linear-gradient(145deg,#fff 0%,#fffafd 100%); box-shadow:0 8px 22px rgba(115,50,76,.07);
 }#collectorsPortal .summary-tile .small{
- color:#7b6872;
- font-weight:700;
+ color:#7b6872; font-weight:700;
  letter-spacing:.015em;
 }
 #collectorsPortal .summary-tile b{
@@ -597,8 +595,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  box-shadow:0 7px 20px rgba(126,58,84,.07);
 }#collectorsPortal .summary-tile b,#activatorsPortal .summary-tile b{color:#ad4c72}
 #activatorsPortal .card{background:#fff;border:1px solid #f2dce5;box-shadow:0 8px 22px rgba(126,58,84,.07);border-radius:17px}
-#activatorsPortal .rank-item{background:#fff;border:1px solid #f1dce5;border-radius:14px;box-shadow:0 4px 14px rgba(126,58,84,.06)}
-#activatorsPortal .rank-progress{background:#f8e5ed}
+#activatorsPortal .rank-item{background:#fff;border:1px solid #f1dce5;border-radius:14px;box-shadow:0 4px 14px rgba(126,58,84,.06)}#activatorsPortal .rank-progress{background:#f8e5ed}
 #activatorsPortal .rank-progress span{background:linear-gradient(90deg,#f3a8c1,#d96f98)!important}
 #activatorsPortal .pill{background:#fde8ef;color:#9f4565}
 #adminLegacyDashboard .stat-card{
@@ -731,7 +728,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <main class="wrap">
 <header class="brand-header">
  <div class="header-kicker">TUATUAGYE BUSINESS INTELLIGENCE</div>
- <h1>BRICH Performance Portal 📈</h1>
+ <h1>BRICH Intelligence 📈</h1>
  <div class="muted">Staff Appraisal · Team Analysis · Business Performance</div>
 </header>
 <div class="company-signature">BRICH COMPANY LTD.</div>
@@ -797,8 +794,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
 <label>Reporting block date</label><input type="date" id="date"><div class="grid"><div><label>Collection target (set by admin)</label><input type="number" id="cashTarget" readonly></div><div><label>Money collected (GH₵)</label><input type="number" min="0" id="cashActual"></div>
 <div><label>Sign-up target (set by admin)</label><input type="number" id="signupTarget" readonly></div><div><label>Number signed up</label><input type="number" min="0" id="signupActual"></div></div>
 <label>Number of customers assigned to you</label><input type="number" min="1" step="1" id="customerCount" placeholder="e.g. 50">
-<p class="small">Your monthly collection target is divided by four automatically to calculate your weekly target. Sign-up target is set by the administrator.</p>
-<div class="grid"><div><label>Total expected deliveries</label><input type="number" min="0" step="1" id="thirdTarget" placeholder="e.g. 4"></div><div><label>Successful deliveries</label><input type="number" min="0" step="1" id="thirdActual" placeholder="e.g. 2"></div></div><p class="small">Enter successful deliveries out of the total deliveries assigned. Example: 2 out of 4 = 50% delivery success and earns half of the delivery contribution.</p>
+<p class="small">Your monthly collection target is divided by four automatically to calculate your weekly target. Sign-up target is set by the administrator.</p><div class="grid"><div><label>Total expected deliveries</label><input type="number" min="0" step="1" id="thirdTarget" placeholder="e.g. 4"></div><div><label>Successful deliveries</label><input type="number" min="0" step="1" id="thirdActual" placeholder="e.g. 2"></div></div><p class="small">Enter successful deliveries out of the total deliveries assigned. Example: 2 out of 4 = 50% delivery success and earns half of the delivery contribution.</p>
 <button class="primary full" id="saveReport">Save report</button><p id="saveMsg" class="small"></p>
 </div>
 <div class="card"><h2>Score breakdown</h2><div class="row"><span>Collection achievement</span><b id="staffCollectionWeight">70%</b></div><div class="row"><span>Sign-up achievement</span><b id="staffSignupWeight">20%</b></div><div class="row"><span>Delivery success (successful ÷ expected)</span><b id="staffDeliveryWeight">10%</b></div><p class="small">Collection contributes 90%. Exceeding your own collection target earns 1 extra percentage point per GH₵1,000 above target. Sign-ups and successful deliveries share the remaining 10%.</p></div>
@@ -997,8 +993,7 @@ button:focus-visible,.portal-card:focus-visible{outline:3px solid #e6ae36;outlin
  <button class="primary full" id="saveWeights">Save performance contributors</button>
  <p class="small">Collection earns up to 90 points at target. Every GH₵1,000 above a collector’s own target adds 1 point (GH₵500 adds 0.5), capped at 100 overall. Sign-ups and successful deliveries contribute the remaining 10%.</p>
 </div>
-</div><!-- existing admin reports and management tools -->
-</div>
+</div><!-- existing admin reports and management tools --></div>
  <div class="ops-launch-grid" hidden></div>
  </section>
 <section id="profilePage" class="hidden">
@@ -1197,7 +1192,6 @@ function renderBrichControlCenter(){refreshBrichBackups(); updateSystemHealth();
 }
 async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)return;try{const r=await apiRequest('list_backups');sel.innerHTML=(r.backups||[]).map(b=>'<option value="'+esc(b.id)+'">'+new Date(b.created_at).toLocaleString()+' · '+esc(b.label)+'</option>').join('')||'<option value="">No backups yet</option>';$('brichBackupMsg').textContent=(r.backups||[]).length+' backup(s) available.';}catch(e){$('brichBackupMsg').textContent='Could not load backups: '+e.message;}}
 $('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
-
 $('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');cloudApplying=true;applyCloudData(r.state);cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
 
 function refreshScoringUI(){
@@ -1397,8 +1391,7 @@ function renderAdmin(){
 
  thirdLabels();
  const medals=['🥇','🥈','🥉'];
- const top=list.slice(0,3);
- $('podium').innerHTML=top.length?top.map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${i===0?'1st place':i===1?'2nd place':'3rd place'}</div><div class="podium-name">${esc(x.s.name)}</div><div class="podium-score">${x.r?x.v+'%':'—'}</div><div class="small">${x.r?performanceBadge(x.v):'No report yet'}</div></div>`).join(''):'<p class="small">No collectors yet.</p>';
+ const top=list.slice(0,3); $('podium').innerHTML=top.length?top.map((x,i)=>`<div class="podium-card ${i===0?'first':''}"><div class="podium-medal">${medals[i]}</div><div class="podium-rank">${i===0?'1st place':i===1?'2nd place':'3rd place'}</div><div class="podium-name">${esc(x.s.name)}</div><div class="podium-score">${x.r?x.v+'%':'—'}</div><div class="small">${x.r?performanceBadge(x.v):'No report yet'}</div></div>`).join(''):'<p class="small">No collectors yet.</p>';
  const drawRows=()=>{
   const q=($('rankSearch').value||'').trim().toLowerCase();
   const filtered=list.filter(x=>x.s.name.toLowerCase().includes(q));
@@ -1597,8 +1590,7 @@ const businessInspirations=[
  "A strong business is built one promise kept, one customer served and one improvement made at a time.",
  "Growth is not an accident. It is the result of clear goals, disciplined execution and consistent review.",
  "Every customer interaction is an opportunity to earn trust. Make every experience count.",
- "Great teams do not wait for success; they create it through ownership, collaboration and action.",
- "Measure what matters, learn from the numbers and turn every insight into a smarter decision.",
+ "Great teams do not wait for success; they create it through ownership, collaboration and action.", "Measure what matters, learn from the numbers and turn every insight into a smarter decision.",
  "Excellence is a daily standard. Small improvements, repeated consistently, create extraordinary results.",
  "A business grows when its people grow. Invest in skills, accountability and a shared vision.",
  "Challenges reveal opportunities. The teams that adapt quickly are the teams that move ahead.",
@@ -1797,8 +1789,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
   $('birthdayMonthCount').textContent=String(list.length);$('birthdayTotalCount').textContent=String(entries.length);$('birthdayMonthLabel').textContent=monthName;
   $('birthdayThisMonth').innerHTML=list.length?list.map(b=>'<div class="birthday-list-item"><div><b>🎂 '+esc(b.name)+'</b><div class="small">'+new Date(2000,Number(b.month)-1,Number(b.day)).toLocaleDateString(undefined,{month:'long',day:'numeric'})+'</div></div><span class="birthday-chip">🎉 '+(Number(b.day)===now.getDate()?'Today!':'Coming up')+'</span></div>').join(''):'<p class="small">No birthdays recorded for '+monthName+' yet. Add them above 💗</p>';
   $('birthdayMonthCalendar').innerHTML=Array.from({length:12},(_,i)=>{const n=entries.filter(b=>Number(b.month)===i+1).length;return '<div class="row"><span>'+(i===month?'🎀 ':'🌸 ')+new Date(2000,i,1).toLocaleDateString(undefined,{month:'long'})+'</span><b style="color:'+(i===month?'#c13e7b':'#7b5870')+'">'+n+' '+(n===1?'birthday':'birthdays')+'</b></div>';}).join('');
-  $('birthdaySavedList').innerHTML=entries.length?entries.slice().sort((a,b)=>Number(a.month)-Number(b.month)||Number(a.day)-Number(b.day)||a.name.localeCompare(b.name)).map(b=>'<div class="birthday-list-item"><div><b>🎈 '+esc(b.name)+'</b><div class="small">'+new Date(2000,Number(b.month)-1,Number(b.day)).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(b.year?' · Born '+b.year:'')+(b.active?'':' · Not currently active')+'</div></div><div style="display:flex;gap:6px"><button class="birthday-action" type="button" data-birthday-edit="'+esc(b.type+':'+b.personId)+'">Edit</button><button class="birthday-action" type="button" data-birthday-delete="'+esc(b.type+':'+b.personId)+'">✕</button></div></div>').join(''):'<p class="small">No birthdays saved yet.</p>';
- }
+  $('birthdaySavedList').innerHTML=entries.length?entries.slice().sort((a,b)=>Number(a.month)-Number(b.month)||Number(a.day)-Number(b.day)||a.name.localeCompare(b.name)).map(b=>'<div class="birthday-list-item"><div><b>🎈 '+esc(b.name)+'</b><div class="small">'+new Date(2000,Number(b.month)-1,Number(b.day)).toLocaleDateString(undefined,{month:'long',day:'numeric'})+(b.year?' · Born '+b.year:'')+(b.active?'':' · Not currently active')+'</div></div><div style="display:flex;gap:6px"><button class="birthday-action" type="button" data-birthday-edit="'+esc(b.type+':'+b.personId)+'">Edit</button><button class="birthday-action" type="button" data-birthday-delete="'+esc(b.type+':'+b.personId)+'">✕</button></div></div>').join(''):'<p class="small">No birthdays saved yet.</p>'; }
  $('saveBirthday')?.addEventListener('click',()=>{if(role!=='admin')return;const key=$('birthdayPerson').value,date=$('birthdayDate').value;if(!key||!date)return $('birthdaySaveMsg').textContent='Choose a team member and enter their date of birth.';const [type,...parts]=key.split(':'),personId=parts.join(':'),person=birthdayPeople().find(p=>p.type===type&&p.id===personId);if(!person)return $('birthdaySaveMsg').textContent='That team member is no longer available.';const [year,month,day]=date.split('-').map(Number);if(!year||!month||!day)return $('birthdaySaveMsg').textContent='Please enter a valid date.';db.birthdays=db.birthdays.filter(b=>!(b.type===type&&b.personId===personId));db.birthdays.push({type,personId,name:person.name,dateOfBirth:date,year,month,day});persist();renderBirthdayManager();$('birthdayDate').value='';$('birthdaySaveMsg').textContent='💗 '+person.name+'’s birthday has been saved and synced.';toast('🎂 Birthday saved');});
  $('birthdaySavedList')?.addEventListener('click',e=>{const edit=e.target.closest('[data-birthday-edit]'),del=e.target.closest('[data-birthday-delete]');if(edit){const key=edit.dataset.birthdayEdit,b=db.birthdays.find(x=>x.type+':'+x.personId===key),p=birthdayPeople().find(x=>x.type+':'+x.id===key);if(!b)return;$('birthdayPerson').value=key;$('birthdayDate').value=b.dateOfBirth||'';$('birthdaySaveMsg').textContent='Editing '+(p?.name||b.name)+'’s birthday. Save to update it.';$('birthdayPerson').scrollIntoView({behavior:'smooth',block:'center'});return;}if(del){const key=del.dataset.birthdayDelete,b=db.birthdays.find(x=>x.type+':'+x.personId===key);if(!b||!confirm('Remove this saved birthday?'))return;db.birthdays=db.birthdays.filter(x=>x.type+':'+x.personId!==key);persist();renderBirthdayManager();toast('Birthday removed');}});
 
@@ -1997,8 +1988,7 @@ $('exportBrichCsv')?.addEventListener('click',exportBrichCsv);
 async function runSmartNotifications(){
  if(role!=='admin'||!portalAuthToken||!cloudReady)return;
  db.smartAlertState=db.smartAlertState||{};
- const wk=currentWeekKey(),month=today().slice(0,7),alerts=[];
- db.staff.forEach(s=>{
+ const wk=currentWeekKey(),month=today().slice(0,7),alerts=[]; db.staff.forEach(s=>{
   const r=s.reports?.[wk];if(!r)return;
   const cashTarget=Number(r.cashTarget||Math.round(Number(s.cashTarget||0)/4)),signupTarget=Number(r.signupTarget||s.signupTarget||10);
   if(cashTarget>0&&Number(r.cashActual||0)>=cashTarget)alerts.push({key:'cash:'+wk+':'+s.id,title:'Collection target achieved',message:s.name+' has met or exceeded the weekly collection target.',audience:['admin']});
