@@ -2589,6 +2589,7 @@ document.addEventListener('click',e=>{
 },true);
 document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('.portal-view').forEach(el=>addWorkspaceBackButton(el,'portal'));
+ addWorkspaceBackButton($('historyOps'),'portal');
  document.querySelectorAll('#legacyAdminReports > *').forEach(el=>addWorkspaceBackButton(el,'card'));
  addWorkspaceBackButton($('adminMenuPanel'),'menu');
 });
