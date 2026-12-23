@@ -933,7 +933,7 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(213,179,111,.85)!imp
   <button data-portal="accumulative">📈 Cumulative performance<span>Combine results from Week 1 to your selected week</span></button>
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
- <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
+ <button data-admin-view="brichControlCenterCard">🛡️ Backup & Recovery<span>Secure cloud backups, restore points and the private Recycle Bin</span></button>
  <button data-admin-view="anonymousInboxCard" class="admin-inbox-menu-item inbox-menu-minimal"><span class="admin-menu-symbol" aria-hidden="true">✉</span><span class="admin-menu-main">Inbox</span><span class="admin-inbox-menu-count" id="adminInboxMenuCount">0 NEW</span></button>
  <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Reset the live site and archive previous activity privately while keeping staff accounts and settings</span></button>
   <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
@@ -1149,8 +1149,8 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(213,179,111,.85)!imp
   <button class="primary full" id="saveActivatorProfile" type="button">Save activator details & PIN</button><p id="editActivatorMsg" class="small" role="status"></p>
  </div>
  <section class="card admin-management-card" id="brichControlCenterCard">
-  <div class="section-head"><h2>🛡️ BRICH Control Center</h2><span class="pill">Administrator tools</span></div>
-  <p class="admin-subtitle">System health, team insights and secure backups.</p><div id="brichExecutiveMetrics"></div>
+  <div class="section-head"><h2>🛡️ Backup & Recovery</h2><span class="pill">Administrator tools</span></div>
+  <p class="admin-subtitle">Manage secure cloud snapshots and recover archived site data. Staff targets and scoring controls are kept in their own sections.</p><div id="brichExecutiveMetrics"></div>
   <div class="card"><h3>📦 Secure cloud backups</h3><p class="small"><b>Automatic:</b> BRICH saves a full cloud snapshot every Sunday at 1:00 a.m. Ghana time, including performance records, staff accounts, targets, settings and appraisal history. You do not need to open the app.</p><p class="small"><b>Restore:</b> Use only if records are accidentally deleted, overwritten or damaged. Choose an earlier snapshot to put that saved version back. BRICH first creates a safety snapshot of the current data. Restoring replaces the live data with the selected snapshot.</p>
    <button class="primary full" id="createBrichBackup" type="button">Create manual backup now</button>
    <label for="brichBackupSelect">Saved cloud backups (manual and automatic)</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
@@ -2060,9 +2060,7 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
 
 // Move admin feature pages outside the legacy dashboard container so they remain visible when that dashboard is hidden.
  const adminFeaturePages=$('legacyAdminReports');if(adminFeaturePages&&$('adminPanel'))$('adminPanel').appendChild(adminFeaturePages);
- // Reattach the existing monitoring and export tools to their intended Control Center page.
- const controlCenter=$('brichControlCenterCard');
- ['brichSystemHealth','exportBrichCsv'].forEach(id=>{const node=$(id),card=node?.closest('.card');if(controlCenter&&card)controlCenter.appendChild(card);});
+ // Keep system monitoring and CSV exports on the main admin dashboard; Backup & Recovery stays focused on snapshots and restores.
  const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
 // Keep staff management and scoring as independent admin pages, outside the hidden legacy dashboard.
 ['editStaffChoiceCard','scoringCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
