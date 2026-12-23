@@ -926,7 +926,7 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(213,179,111,.85)!imp
 <div id="statusToast" class="status-toast" role="status" aria-live="polite"></div>
 <section id="app" class="hidden"><div id="teamNotificationArea" aria-live="polite"></div>
 <div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
-<div class="admin-toolbar" hidden><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
+<div class="admin-toolbar" hidden><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div></div></div>
  <div class="admin-menu-panel" id="adminMenuPanel" hidden>
  <button data-portal="dashboard">▦ Executive dashboard<span>Weekly, monthly and year-to-date business performance</span></button>
  <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
@@ -2071,6 +2071,7 @@ const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('co
 function closeAdminMenu(){
  const panel=$('adminMenuPanel');panel?.classList.remove('open');
  $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
+ const toolbar=$('adminMenuToggle')?.closest('.admin-toolbar');if(toolbar)toolbar.hidden=false;
  document.querySelectorAll('#legacyAdminReports > .active').forEach(card=>card.classList.remove('active'));
  $('legacyAdminReports').hidden=true;
  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
@@ -2085,7 +2086,7 @@ $('adminMenuToggle')?.addEventListener('click',()=>{
   $('signedInWelcome').hidden=true;
   ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  }else closeAdminMenu();
- $('adminMenuToggle').setAttribute('aria-expanded',String(open));$('adminMenuToggle').textContent=open?'×':'☰';
+ $('adminMenuToggle').setAttribute('aria-expanded',String(open));$('adminMenuToggle').textContent=open?'×':'☰';$('adminMenuToggle').classList.toggle('menu-open',open);
 });
 $('editStaffChoiceCard')?.addEventListener('click',e=>{
  const b=e.target.closest('[data-open-edit]');if(!b)return;const action=b.dataset.openEdit;
@@ -2093,11 +2094,13 @@ $('editStaffChoiceCard')?.addEventListener('click',e=>{
  const targets={'collector':'editCollectorCard','activator':'editActivatorCard','add-collector':'addCollectorCard','add-activator':'addActivatorCard','targets':'editCollectorTargetsCard','delete':'deleteStaffCard'};
  const target=$(targets[action]);if(!target)return;
  if(action==='delete')refreshDeleteStaffSelect();
+ $('adminMenuToggle')?.closest('.admin-toolbar')?.setAttribute('hidden','');
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));target.classList.add('active');
  let back=target.querySelector(':scope > .admin-detail-back');
- if(!back){back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Dashboard';back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
+ if(!back){back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Menu';back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;openAdminMenuFromDetail();window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
  $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});
 });
+function openAdminMenuFromDetail(){const panel=$('adminMenuPanel'),toolbar=$('adminMenuToggle')?.closest('.admin-toolbar');if(toolbar)toolbar.hidden=false;$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('signedInWelcome').hidden=true;['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});panel?.classList.add('open');$('adminMenuToggle')?.classList.add('menu-open');$('adminMenuToggle')?.setAttribute('aria-expanded','true');if($('adminMenuToggle'))$('adminMenuToggle').textContent='×';}
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
 $('deleteStaffType')?.addEventListener('change',refreshDeleteStaffSelect);
 $('confirmDeleteStaff')?.addEventListener('click',async()=>{
@@ -2118,17 +2121,18 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
  if(target?.id==='brichControlCenterCard'){renderBrichControlCenter();refreshBrichBackups();refreshBrichRecycleBin();}if(target?.id==='anonymousInboxCard')loadAnonymousMessages();if(target?.id==='birthdayManagerCard')renderBirthdayManager();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
  if(target){
+  $('adminMenuToggle')?.closest('.admin-toolbar')?.setAttribute('hidden','');
   if(target.id==='appraisalArchiveCard')renderAppraisalArchive();
   $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;
   ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
   target.classList.add('active');
   if(!target.querySelector('.admin-detail-back')){
-   const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Dashboard';
-   back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});});
+   const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Menu';
+   back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;openAdminMenuFromDetail();window.scrollTo({top:0,behavior:'smooth'});});
    target.insertBefore(back,target.firstChild);
   }
   target.scrollIntoView({behavior:'smooth',block:'start'}); }
- $('adminMenuPanel').classList.remove('open');$('adminMenuToggle').textContent='☰';$('adminMenuToggle').setAttribute('aria-expanded','false');
+ $('adminMenuPanel').classList.remove('open');$('adminMenuToggle').textContent='☰';$('adminMenuToggle').classList.remove('menu-open');$('adminMenuToggle').setAttribute('aria-expanded','false');
 });
 
 
@@ -2875,3 +2879,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script>
 </body>
 </html>
+<style id="brich-menu-red-and-detail-navigation">
+#app .admin-menu-btn.menu-open,#app .admin-menu-btn:focus-visible{background:linear-gradient(135deg,#a71925,#dc3545)!important;color:#fff!important;border:1px solid #991b1b!important;box-shadow:0 8px 20px rgba(185,28,28,.24)!important}
+#adminMenuPanel.open{border-color:#efb8bd!important}
+#adminMenuPanel .admin-detail-back{display:none!important}
+</style>
