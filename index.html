@@ -919,10 +919,10 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
   <button class="portal-card activators" data-portal="activators" type="button"><div><div class="portal-icon">⚡</div><h3>OVERALL ACTIVATOR PERFORMANCE</h3><p>Activator sign-ups, benchmark and individual performance.</p></div><div class="portal-link">Open activator portal →</div></button>
  </div>
   <section class="card admin-management-card system-reset-card" id="systemResetCard" aria-labelledby="systemResetTitle">
-  <div class="system-reset-hero"><span class="system-reset-kicker">ADMINISTRATOR CONTROL</span><h2 id="systemResetTitle">Reset recorded system data</h2><p>Permanently clear recorded activity and stored backups. Staff accounts, PINs and administrator settings stay protected.</p></div>
-  <div class="system-reset-keeps"><div><b>Kept safe</b><span>Staff and activator accounts · PINs · targets · scoring setup · company settings</span></div><div><b>Cleared</b><span>Collector reports · activator entries · appraisal archives · audit logs · notifications · anonymous messages · saved backups</span></div></div>
+  <div class="system-reset-hero"><span class="system-reset-kicker">ADMINISTRATOR CONTROL</span><h2 id="systemResetTitle">Reset recorded system data</h2><p>Reset the live site while preserving the previous operational records in the private database Recycle Bin. Staff accounts, PINs and administrator settings stay protected.</p></div>
+  <div class="system-reset-keeps"><div><b>Kept safe</b><span>Staff and activator accounts · PINs · targets · scoring setup · company settings</span></div><div><b>Cleared</b><span>Collector reports · activator entries · appraisal archives · audit logs · notifications · anonymous messages (archived, not destroyed)</span></div></div>
   <button type="button" class="system-reset-button" id="resetRecordedData">Reset all recorded data</button>
-  <p class="small" id="systemResetStatus" role="status" aria-live="polite">This action cannot be undone. The administrator PIN and a final confirmation are required.</p>
+  <p class="small" id="systemResetStatus" role="status" aria-live="polite">A reset clears the live site view. Archived records remain available to the administrator in the Recycle Bin.</p>
  </section>
  <section class="admin-inbox-feature" id="anonymousInboxCard" aria-labelledby="anonymousInboxTitle">
    <div class="admin-inbox-heading">
@@ -1086,6 +1086,15 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
    <button class="primary full" id="createBrichBackup" type="button">Create manual backup now</button>
    <label for="brichBackupSelect">Saved cloud backups (manual and automatic)</label><select id="brichBackupSelect"><option value="">Loading backups…</option></select>
    <button class="secondary full" id="restoreBrichBackup" type="button">Restore selected backup</button><p class="small" id="brichBackupMsg" role="status"></p></div>
+  <div class="card" id="brichRecycleBinPanel">
+   <div class="section-head"><h3>♻️ Site Recycle Bin</h3><span class="pill">Private archive</span></div>
+   <p class="small">Every site reset moves the previous operational records into this protected database archive. Archived records stay hidden from normal staff and dashboard views. Restoring an archive replaces the current site state; BRICH automatically saves the current state as a safety archive first.</p>
+   <label for="brichRecycleBinSelect">Archived site snapshots</label>
+   <select id="brichRecycleBinSelect"><option value="">Loading archive…</option></select>
+   <button class="secondary full" id="refreshBrichRecycleBin" type="button">Refresh Recycle Bin</button>
+   <button class="primary full" id="restoreBrichRecycleBin" type="button">Restore selected archive</button>
+   <p class="small" id="brichRecycleBinMsg" role="status" aria-live="polite"></p>
+  </div>
  </section>
  <div class="card admin-management-card" id="scoringCard">
  <div class="section-head"><h2>⚙️ Company target & score controls</h2><span class="pill">Admin editable</span></div>
@@ -1216,7 +1225,7 @@ async function resetRecordedSystemData(){
  const adminPin=prompt('Enter the administrator PIN to reset recorded data.');
  if(adminPin===null)return;
  if(!/^\\d{4,12}$/.test(adminPin)){toast('Enter a valid administrator PIN.');return;}
- if(!confirm('Are you sure you want to permanently clear all recorded business activity? Select Yes to reset or No to cancel.'))return;
+ if(!confirm('Are you sure you want to reset the live BRICH site? Previous records will be moved to the private Recycle Bin. Select Yes to continue or No to cancel.'))return;
 
  button.disabled=true;button.textContent='Resetting…';
  status.textContent='Reset in progress. Please keep this page open…';
@@ -1229,7 +1238,7 @@ async function resetRecordedSystemData(){
   await cloudSaveChain;
   cloudApplying=true;
   const result=await apiRequest('admin_reset_recorded_data',{adminPin});
-  if(!result.reset||!result.state||!result.verified)throw new Error('The server did not verify that all records and backups were cleared.');
+  if(!result.reset||!result.state||!result.verified||!result.archiveId)throw new Error('The server did not verify the reset and its Recycle Bin archive.');
   if(!applyCloudData(result.state))throw new Error('The cleared database state could not be applied.');
   lastCloudUpdatedAt=result.updated_at||'';
   localStorage.setItem(KEY,JSON.stringify(db));
@@ -1237,8 +1246,9 @@ async function resetRecordedSystemData(){
   localStorage.removeItem('brich-workspace-location-v1');
   localStorage.removeItem('brich-reset-locked-v1');
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();renderAdmin();
-  status.textContent='Reset complete. All recorded activity and backups have been cleared.';
-  toast('All recorded data has been reset.');
+  status.textContent='Site reset complete. Previous activity is safely stored in the Recycle Bin. Your staff accounts, settings and cloud backups remain available.';
+  await refreshBrichRecycleBin();
+  toast('BRICH site reset. Previous records archived safely.');
  }catch(error){
   console.error('BRICH reset failed:',error);
   // Fail closed: do not leave old data visible or allow stale browser data to repopulate the portal.
@@ -1352,6 +1362,35 @@ function renderBrichControlCenter(){refreshBrichBackups(); updateSystemHealth();
  
 }
 async function refreshBrichBackups(){const sel=$('brichBackupSelect');if(!sel)return;try{const r=await apiRequest('list_backups');sel.innerHTML=(r.backups||[]).map(b=>'<option value="'+esc(b.id)+'">'+new Date(b.created_at).toLocaleString()+' · '+esc(b.label)+'</option>').join('')||'<option value="">No backups yet</option>';$('brichBackupMsg').textContent=(r.backups||[]).length+' backup(s) available.';}catch(e){$('brichBackupMsg').textContent='Could not load backups: '+e.message;}}
+
+async function refreshBrichRecycleBin(){
+ const sel=$('brichRecycleBinSelect');if(!sel||role!=='admin')return;
+ try{
+  const r=await apiRequest('list_recycle_bin');
+  const archives=r.archives||[];
+  sel.innerHTML=archives.map(a=>'<option value="'+esc(a.id)+'">'+new Date(a.created_at).toLocaleString()+' · '+esc(a.label)+' · '+esc(a.archived_by||'admin')+'</option>').join('')||'<option value="">Recycle Bin is empty</option>';
+  $('brichRecycleBinMsg').textContent=archives.length+' archived site snapshot(s).';
+ }catch(e){$('brichRecycleBinMsg').textContent='Could not load Recycle Bin: '+e.message;}
+}
+$('refreshBrichRecycleBin')?.addEventListener('click',refreshBrichRecycleBin);
+$('restoreBrichRecycleBin')?.addEventListener('click',async()=>{
+ const id=$('brichRecycleBinSelect')?.value;if(!id){$('brichRecycleBinMsg').textContent='Select an archive first.';return;}
+ if(!confirm('Restore this archived site snapshot? The current live site will first be saved as a safety archive.'))return;
+ const button=$('restoreBrichRecycleBin');button.disabled=true;button.textContent='Restoring…';
+ try{
+  const restored=await apiRequest('restore_recycle_bin',{archiveId:id});
+  if(!restored.restored||!restored.state)throw new Error('The server did not verify the restored archive.');
+  cloudApplying=true;
+  if(!applyCloudData(restored.state))throw new Error('The restored data could not be loaded.');
+  cloudApplying=false;lastCloudUpdatedAt=restored.updated_at||'';
+  localStorage.setItem(KEY,JSON.stringify(db));localStorage.removeItem('brich-reset-locked-v1');
+  refreshSelect();refreshActivatorAdmin();refreshScoringUI();renderAdmin();
+  $('brichRecycleBinMsg').textContent='Archive restored and verified. The previous live state was preserved as a safety archive.';
+  await refreshBrichRecycleBin();showSignedInPortal();startCloudPolling();toast('Archived BRICH records restored.');
+ }catch(e){cloudApplying=false;$('brichRecycleBinMsg').textContent='Restore failed: '+e.message;}
+ finally{button.disabled=false;button.textContent='Restore selected archive';}
+});
+
 $('createBrichBackup')?.addEventListener('click',async()=>{const b=$('createBrichBackup');b.disabled=true;try{const r=await apiRequest('backup_now');$('brichBackupMsg').textContent='✓ Backup created at '+new Date(r.backup.created_at).toLocaleString();await refreshBrichBackups();}catch(e){$('brichBackupMsg').textContent='Backup failed: '+e.message;}finally{b.disabled=false;}});
 $('restoreBrichBackup')?.addEventListener('click',async()=>{const id=$('brichBackupSelect').value;if(!id)return $('brichBackupMsg').textContent='Select a backup first.';if(!confirm('Restore this backup? Current portal data will be replaced by the selected snapshot.'))return;try{const restored=await apiRequest('restore_backup',{backupId:id});const r=await apiRequest('load');if(!r||!r.state)throw new Error('The restored database could not be verified.');cloudApplying=true;if(!applyCloudData(r.state))throw new Error('The restored data could not be loaded.');cloudApplying=false;lastCloudUpdatedAt=r.updated_at||'';localStorage.removeItem('brich-reset-locked-v1');refreshSelect();refreshEditSelect();refreshActivatorAdmin();renderAdmin();renderBrichControlCenter();$('brichBackupMsg').textContent='✓ Backup restored and verified. A safety snapshot was also created ('+(restored.safetyBackupId||'available in backup list')+').';await refreshBrichBackups();showSignedInPortal();startCloudPolling();}catch(e){$('brichBackupMsg').textContent='Restore failed: '+e.message;}});
 
