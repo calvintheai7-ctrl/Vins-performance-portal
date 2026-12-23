@@ -2673,7 +2673,7 @@ function restoreWorkspaceState(){
  let state;try{state=JSON.parse(localStorage.getItem(BRICH_WORKSPACE_KEY)||'null');}catch{}
  if(!state||!state.view)return;
  try{
-  if(state.view==='menu'){$('adminMenuToggle')?.click();addWorkspaceBackButton($('adminMenuPanel'),'menu');}
+  if(state.view==='menu'){$('adminMenuToggle')?.click();}
   else if(state.view==='portal'&&$(state.id)){const name=state.id.replace(/Portal$/,'');openPortal(name);}
   else if(state.view==='ops'&&$(state.id)){openOpsView(state.id);}
   else if(state.view==='card'&&$(state.id)){
@@ -2701,7 +2701,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('.portal-view').forEach(el=>addWorkspaceBackButton(el,'portal'));
  addWorkspaceBackButton($('historyOps'),'portal');
  // Admin detail pages receive one dedicated Back to Dashboard control when opened.
- addWorkspaceBackButton($('adminMenuPanel'),'menu');
+ // The menu is a navigation drawer, not a detail page; never inject a back button inside it.
 });
 </script>
 <style id="brich-workspace-navigation-style">
@@ -2746,5 +2746,54 @@ document.addEventListener('DOMContentLoaded',()=>{
 #anonymousInboxCard.active .anonymous-sms-bubble{min-width:0;margin:12px 0;padding:13px 14px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 #anonymousInboxCard.active .anonymous-sms-footer{min-width:0;margin:0;flex-wrap:wrap}
 @media(max-width:480px){#anonymousInboxCard.active{padding-left:12px!important;padding-right:12px!important}#anonymousInboxCard.active .admin-inbox-heading{gap:9px}#anonymousInboxCard.active .anonymous-sms-item{padding:12px}}
-</style></body>
+</style>
+<style id="brich-role-navigation-isolation">
+/* Administrator navigation must never render in collector or activator workspaces. */
+#app:not(.brich-role-admin) .admin-toolbar,
+#app:not(.brich-role-admin) #adminMenuPanel{display:none!important}
+#app.brich-role-admin .admin-toolbar[hidden],
+#app.brich-role-admin #adminMenuPanel[hidden]{display:none!important}
+#app:not(.brich-role-admin) .admin-menu-panel.open{display:none!important}
+</style>
+<script id="brich-role-navigation-guard">
+(function(){
+ function enforceRoleNavigation(){
+  const app=document.getElementById('app');
+  const toolbar=document.querySelector('#app .admin-toolbar');
+  const panel=document.getElementById('adminMenuPanel');
+  if(!app||!toolbar||!panel)return;
+  app.classList.remove('brich-role-admin','brich-role-collector','brich-role-activator');
+  if(role==='admin'){
+   app.classList.add('brich-role-admin');
+   toolbar.hidden=false;
+   panel.hidden=false;
+  }else{
+   app.classList.add(role==='collector'?'brich-role-collector':'brich-role-activator');
+   toolbar.hidden=true;
+   panel.classList.remove('open');
+   panel.hidden=true;
+   const toggle=document.getElementById('adminMenuToggle');
+   if(toggle){toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}
+   const strayBack=panel.querySelector(':scope > .workspace-back');
+   if(strayBack)strayBack.remove();
+  }
+ }
+ const originalShowSignedInPortal=showSignedInPortal;
+ showSignedInPortal=function(){
+  originalShowSignedInPortal();
+  enforceRoleNavigation();
+ };
+ document.addEventListener('DOMContentLoaded',enforceRoleNavigation);
+ const logout=document.getElementById('logout');
+ if(logout)logout.addEventListener('click',()=>setTimeout(()=>{
+  const app=document.getElementById('app');
+  if(app)app.classList.remove('brich-role-admin','brich-role-collector','brich-role-activator');
+  const panel=document.getElementById('adminMenuPanel');
+  const toolbar=document.querySelector('#app .admin-toolbar');
+  if(panel){panel.classList.remove('open');panel.hidden=true;}
+  if(toolbar)toolbar.hidden=true;
+ },0));
+})();
+</script>
+</body>
 </html>
