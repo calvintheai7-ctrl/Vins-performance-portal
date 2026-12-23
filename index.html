@@ -1711,7 +1711,13 @@ function renderWeeklyCommandCenter(){
  const activators=$('brichWeekActivators');if(activators)activators.textContent=summary.activators.filter(x=>x.count>0).length+' / '+db.activators.length;
  const cash=$('brichWeekCash');if(cash)cash.textContent='GH₵'+summary.cash.toLocaleString();
 }
-$('brichOpenWeeklyReview')?.addEventListener('click',()=>{const portal=$('appraisalPortal');if(!portal)return;$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;portal.hidden=false;$('appraisalMonth').value=selectedMonth;renderAppraisalArchive();portal.scrollIntoView({behavior:'smooth',block:'start'});});
+$('brichOpenWeeklyReview')?.addEventListener('click',()=>{const portal=$('appraisalPortal');if(!portal)return;
+ $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
+ $('signedInWelcome').hidden=true;$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;
+ document.querySelectorAll('#legacyAdminReports > .active').forEach(card=>card.classList.remove('active'));
+ ['dashboardPortal','businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+ portal.hidden=false;if($('appraisalMonth'))$('appraisalMonth').value=selectedMonth;renderAppraisalArchive();portal.scrollIntoView({behavior:'smooth',block:'start'});
+});
 function renderAdmin(){
  if($('dashboardPortal'))$('dashboardPortal').hidden=true;
  $('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
@@ -2058,8 +2064,8 @@ if('serviceWorker'in navigator)window.addEventListener('load',()=>{
  const controlCenter=$('brichControlCenterCard');
  ['brichSystemHealth','exportBrichCsv'].forEach(id=>{const node=$(id),card=node?.closest('.card');if(controlCenter&&card)controlCenter.appendChild(card);});
  const anonymousInboxCard=$('anonymousInboxCard');if(anonymousInboxCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(anonymousInboxCard);
-// Keep scoring controls accessible from the admin menu, outside the hidden legacy dashboard.
-const scoringCard=$('scoringCard');if(scoringCard&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(scoringCard);
+// Keep staff management and scoring as independent admin pages, outside the hidden legacy dashboard.
+['editStaffChoiceCard','scoringCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
 // Keep every admin detail page in the independent admin panel, not inside the hidden dashboard.
 ['brichControlCenterCard','addCollectorCard','editCollectorCard','editCollectorTargetsCard','addActivatorCard','editActivatorCard','deleteStaffCard','systemResetCard'].forEach(id=>{const card=$(id);if(card&&$('legacyAdminReports'))$('legacyAdminReports').appendChild(card);});
 // Show the complete collector ranking only inside Overall Collector Performance.
@@ -2067,13 +2073,19 @@ const legacyRankingPanels=$('legacyRankingPanels');if(legacyRankingPanels&&$('co
 function closeAdminMenu(){
  const panel=$('adminMenuPanel');panel?.classList.remove('open');
  $('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
+ document.querySelectorAll('#legacyAdminReports > .active').forEach(card=>card.classList.remove('active'));
+ $('legacyAdminReports').hidden=true;
+ ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  $('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
+ $('signedInWelcome').hidden=false;
 }
 $('adminMenuToggle')?.addEventListener('click',()=>{
  const panel=$('adminMenuPanel'),open=!panel.classList.contains('open');
  if(open){
+  document.querySelectorAll('#legacyAdminReports > .active').forEach(card=>card.classList.remove('active'));
   panel.classList.add('open');$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=true;
-  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+  $('signedInWelcome').hidden=true;
+  ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  }else closeAdminMenu();
  $('adminMenuToggle').setAttribute('aria-expanded',String(open));$('adminMenuToggle').textContent=open?'×':'☰';
 });
