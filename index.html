@@ -1355,6 +1355,7 @@ function refreshSelect(){ const collectors=cloudReady&&portalDirectory.staff.len
 function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,latest(s)):0})).sort((a,b)=>b.v-a.v)}
 const SESSION_KEY='brich-portal-session-v1';
 function showSignedInPortal(){
+ restoreWorkspaceState();
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
   document.body.classList.add('portal-signed-in');
   const companySignature=document.querySelector('.company-signature');
@@ -2519,5 +2520,84 @@ if($('collectorViewMonth'))$('collectorViewMonth').value=selectedMonth;
 #anonymousInboxCard.active{position:fixed!important;inset:0!important;z-index:135!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;min-height:100vh!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(22px + env(safe-area-inset-top)) max(14px,calc((100vw - 1120px)/2)) calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 92% 0,#eaf1f8 0,transparent 34%),#f5f7fa!important;box-shadow:none!important}
 #anonymousInboxCard.active>*{max-width:1120px;margin-left:auto;margin-right:auto}
 #anonymousInboxCard.active>.admin-detail-back{position:sticky;top:0;z-index:4;width:auto;margin:0 0 18px;padding:11px 16px;border-radius:999px;background:#fff;border:1px solid #dce5ef;color:#1b3555;box-shadow:0 5px 14px rgba(15,31,55,.08)}
+</style><script id="brich-workspace-navigation">
+const BRICH_WORKSPACE_KEY='brich-workspace-location-v1';
+function getWorkspaceLocation(){
+ if(role!=='admin')return {view:'home'};
+ const menu=$('adminMenuPanel');
+ if(menu?.classList.contains('open'))return {view:'menu'};
+ const portalIds=['dashboardPortal','businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'];
+ const portal=portalIds.find(id=>$(id)&&!$(id).hidden);
+ if(portal)return {view:'portal',id:portal};
+ const ops=['historyOps'];
+ const op=ops.find(id=>$(id)&&!$(id).hidden);
+ if(op)return {view:'ops',id:op};
+ const activeCard=[...document.querySelectorAll('#legacyAdminReports > .active')].find(el=>el.id);
+ if(activeCard)return {view:'card',id:activeCard.id};
+ return {view:'home'};
+}
+function saveWorkspaceLocation(){
+ if(!portalAuthToken||!role)return;
+ try{localStorage.setItem(BRICH_WORKSPACE_KEY,JSON.stringify(getWorkspaceLocation()));}catch{}
+}
+function addWorkspaceBackButton(target,kind){
+ if(!target||target.querySelector(':scope > .workspace-back'))return;
+ const button=document.createElement('button');
+ button.type='button';button.className='workspace-back';
+ button.textContent=kind==='staff'?'← Back to staff menu':kind==='menu'?'← Back to dashboard':'← Back';
+ button.addEventListener('click',()=>{
+  if(kind==='staff'){target.classList.remove('active');$('editStaffChoiceCard')?.classList.add('active');$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;saveWorkspaceLocation();return;}
+  if(kind==='menu'){closeAdminMenu();saveWorkspaceLocation();return;}
+  if(target.classList.contains('portal-view')){returnAdminHome();saveWorkspaceLocation();return;}
+  target.classList.remove('active');
+  if(target.id==='historyOps'){closeOpsView();}
+  else if(target.id==='anonymousInboxCard'||target.id==='brichControlCenterCard'||target.id==='systemResetCard'||target.id==='birthdayManagerCard'||target.id==='scoringCard'||target.id==='editStaffChoiceCard'||target.id==='deleteStaffCard'){
+   $('legacyAdminReports').hidden=true;closeAdminMenu();
+  }else{$('legacyAdminReports').hidden=true;closeAdminMenu();}
+  saveWorkspaceLocation();
+ });
+ target.insertBefore(button,target.firstChild);
+}
+function restoreWorkspaceState(){
+ if(role!=='admin'||!portalAuthToken)return;
+ let state;try{state=JSON.parse(localStorage.getItem(BRICH_WORKSPACE_KEY)||'null');}catch{}
+ if(!state||!state.view)return;
+ try{
+  if(state.view==='menu'){$('adminMenuToggle')?.click();addWorkspaceBackButton($('adminMenuPanel'),'menu');}
+  else if(state.view==='portal'&&$(state.id)){const name=state.id.replace(/Portal$/,'');openPortal(name);}
+  else if(state.view==='ops'&&$(state.id)){openOpsView(state.id);}
+  else if(state.view==='card'&&$(state.id)){
+   const target=$(state.id);$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;
+   ['dashboardPortal','businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+   document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));
+   target.classList.add('active');
+   if(target.id==='anonymousInboxCard')loadAnonymousMessages();
+   if(target.id==='birthdayManagerCard')renderBirthdayManager();
+   if(target.id==='brichControlCenterCard')renderBrichControlCenter();
+   addWorkspaceBackButton(target,'card');
+  }
+ }catch(error){console.warn('Could not restore previous BRICH page:',error);}
+}
+document.addEventListener('click',e=>{
+ const control=e.target.closest('button,[role="button"],a');
+ if(!control)return;
+ setTimeout(()=>{
+  if(!portalAuthToken)return;
+  const location=getWorkspaceLocation();
+  try{localStorage.setItem(BRICH_WORKSPACE_KEY,JSON.stringify(location));}catch{}
+ },60);
+},true);
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.portal-view').forEach(el=>addWorkspaceBackButton(el,'portal'));
+ document.querySelectorAll('#legacyAdminReports > *').forEach(el=>addWorkspaceBackButton(el,'card'));
+ addWorkspaceBackButton($('adminMenuPanel'),'menu');
+});
+</script>
+<style id="brich-workspace-navigation-style">
+.workspace-back{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 16px!important;margin:0 0 16px!important;border:1px solid #dce5ef!important;border-radius:999px!important;background:linear-gradient(145deg,#fff,#f4f7fb)!important;color:#193958!important;font-size:13px!important;font-weight:800!important;box-shadow:0 5px 15px rgba(15,31,55,.07)!important;cursor:pointer}
+.workspace-back:active{transform:translateY(1px)}
+#adminMenuPanel .workspace-back{width:100%;justify-content:flex-start}
+#historyOps:not([hidden])>.workspace-back{position:sticky;top:0;z-index:5}
+@media(max-width:620px){.workspace-back{min-height:44px;padding:10px 14px!important}}
 </style></body>
 </html>
