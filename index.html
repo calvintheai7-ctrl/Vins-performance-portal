@@ -902,7 +902,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
  <button class="portal-back" data-back-home type="button">← Back to admin dashboard</button>
  <div class="card admin-management-card" id="appraisalArchiveCard">
  <div class="section-head"><h2>🗓️ Weekly & monthly appraisals</h2><span class="pill">Admin control</span></div>
- <p class="admin-subtitle">Each reporting period runs Monday to Friday (with a short first period when a month begins mid-week). Entries stay live during the week. On Saturday, the administrator reviews and closes the completed week to create its official snapshot. Monthly appraisals total each saved weekly snapshot once.</p>
+ <p class="admin-subtitle">Each reporting period runs Monday to Friday. Month boundaries create short partial periods so a Thursday entry stays in its own calendar month. Entries stay live during the week. On Saturday, the administrator reviews and closes the completed week to create its official snapshot. Monthly appraisals total each saved weekly snapshot once.</p>
  <div class="appraisal-toolbar"><label for="appraisalMonth">📅 Appraisal month</label><input type="month" id="appraisalMonth"></div>
  <div id="weeklyAppraisalList"></div>
  <div class="monthly-appraisal-card" id="monthlyAppraisalSummary"></div>
@@ -1326,7 +1326,8 @@ function restorePortalSession(){
   if(companySignature&&brandHeader)brandHeader.insertAdjacentElement('afterend',companySignature);
   $('login').classList.remove('hidden');resetLoginFlow();
 }
-function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),weekEnd=weekEndKey(weekKey),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=today()<=weekEnd?today():weekEnd;$('date').min=weekKey;$('date').max=weekEnd;$('cashTarget').value=Math.round(Number(active.cashTarget||0)/4);$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
+function weeklyCashTarget(staff,date){const month=(date||today()).slice(0,7);return Math.round(Number(staff.cashTarget||0)/Math.max(1,monthWeeks(month).length));}
+function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),weekEnd=weekEndKey(weekKey),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=today()<=weekEnd?today():weekEnd;$('date').min=weekKey;$('date').max=weekEnd;$('cashTarget').value=weeklyCashTarget(active,today());$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
 function thirdLabels(){}
 async function saveReport(){
  const selected=$('date').value,date=selected?weekStartKey(selected):'',periodEnd=date?weekEndKey(date):'';
@@ -1335,7 +1336,7 @@ async function saveReport(){
  if(role!=='admin'&&isPeriodLocked(date))return $('saveMsg').textContent='🔒 This week or month has been closed by the administrator. Contact the administrator if a correction is needed.';
  const customerCount=Number($('customerCount').value),keys=['cashActual','signupActual','thirdTarget','thirdActual'],v=Object.fromEntries(keys.map(k=>[k,Number($(k).value)]));
  if(!date||!Number.isInteger(customerCount)||customerCount<=0||keys.some(k=>!Number.isFinite(v[k])||v[k]<0)||v.thirdTarget<=0||v.thirdActual>v.thirdTarget)return $('saveMsg').textContent='Enter valid figures. Successful deliveries cannot exceed total expected deliveries.';
- const report={...v,customerCount,cashTarget:Math.round(Number(active.cashTarget||0)/4),signupTarget:Number(active.signupTarget||10),reportDate:selected,weekStart:date,weekEnd:periodEnd,periodMonth:selected.slice(0,7),periodVersion:2};
+ const report={...v,customerCount,cashTarget:weeklyCashTarget(active,selected),signupTarget:Number(active.signupTarget||10),reportDate:selected,weekStart:date,weekEnd:periodEnd,periodMonth:selected.slice(0,7),periodVersion:2};
  const existing=active.reports?.[date];
  if(existing&&JSON.stringify(existing)!==JSON.stringify(report)&&!confirm('A report already exists for this week. Replace the saved figures with these new figures?'))return;
  const button=$('saveReport'),old=button.textContent;button.disabled=true;button.textContent='Saving securely…';$('saveMsg').textContent='Sending report to the shared database…';
@@ -1576,8 +1577,8 @@ function activatorPerformancePercent(signups){
 }
 function activatorOrdinal(rank){const lastTwo=rank%100;if(lastTwo>=11&&lastTwo<=13)return rank+'th';return rank+(rank%10===1?'st':rank%10===2?'nd':rank%10===3?'rd':'th');}
 function activatorStandings(){
- const wk=weekStartKey(today()),end=weekEndKey(wk);
- const rows=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>weekStartKey(d)===wk&&d<=end);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};}).filter(x=>x.count>0).sort((x,y)=>y.total-x.total);
+ const month=today().slice(0,7);
+ const rows=db.activators.map(a=>{const entries=Object.entries(a.entries||{}).filter(([d])=>d.slice(0,7)===month);return {a,total:entries.reduce((n,[,r])=>n+Number(r.signups||0),0),count:entries.length};}).filter(x=>x.count>0).sort((x,y)=>y.total-x.total);
  rows.forEach((x,i)=>{x.rank=i>0&&x.total===rows[i-1].total?rows[i-1].rank:i+1;x.percent=activatorPerformancePercent(x.total);});
  return rows;
 }
@@ -1597,7 +1598,7 @@ function renderActivator(){
 }
 $('saveActivatorReport')?.addEventListener('click',async()=>{
  const date=$('activatorDate').value,n=Number($('activatorSignups').value);
- if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}if(role!=='admin'&&(weekStartKey(date)!==weekStartKey(today())||date>weekEndKey(weekStartKey(date)))){$('activatorSaveMsg').textContent='You can enter sign-ups only for weekdays in the current Monday–Friday reporting week.';return;}if(active.entries?.[date]&&Number(active.entries[date].signups)!==n&&!confirm('An entry already exists for this date. Replace the saved sign-up total?'))return;if(role!=='admin'&&isPeriodLocked(date)){ $('activatorSaveMsg').textContent='🔒 This reporting period has been closed by the manager.';return;}
+ if(!date||!Number.isInteger(n)||n<0){$('activatorSaveMsg').textContent='Enter a valid date and a whole number of sign-ups (zero or more).';return;}if(date>weekEndKey(weekStartKey(date))){$('activatorSaveMsg').textContent='Weekend dates are outside the Monday–Friday reporting window. Choose a weekday.';return;}if(role!=='admin'&&weekStartKey(date)!==weekStartKey(today())){$('activatorSaveMsg').textContent='You can enter sign-ups only for the current Monday–Friday reporting week.';return;}if(active.entries?.[date]&&Number(active.entries[date].signups)!==n&&!confirm('An entry already exists for this date. Replace the saved sign-up total?'))return;if(role!=='admin'&&isPeriodLocked(date)){ $('activatorSaveMsg').textContent='🔒 This reporting period has been closed by the manager.';return;}
  const button=$('saveActivatorReport'),old=button.textContent;button.disabled=true;button.textContent='Saving securely…';$('activatorSaveMsg').textContent='Sending entry to the shared database…';
  try{await apiRequest('activator_report',{date,count:n});active.entries=active.entries||{};active.entries[date]={signups:n};persist();renderActivator();$('activatorSaveMsg').textContent='✓ Entry securely saved. Your rank and percentage are updated.';toast('✓ Activator entry saved');}
  catch(error){$('activatorSaveMsg').textContent='Save failed: '+error.message+' Please retry.';}
@@ -1914,7 +1915,7 @@ let selectedMonth=dateKeyLocal(new Date()).slice(0,7);
 function monthDisplayName(key){const [year,month]=key.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString(undefined,{month:'long',year:'numeric'});}
 function syncMonthControls(){['reportMonth','aiReportMonth','accumulativeMonth'].forEach(id=>{const el=$(id);if(el)el.value=selectedMonth;});const weeks=monthWeeks(selectedMonth);[['reportWeek'],['accumulativeWeek']].forEach(([id])=>{const el=$(id);if(!el)return;const previous=Math.max(1,Number(el.value)||1);el.innerHTML=weeks.map((w,i)=>'<option value="'+(i+1)+'">Week '+(i+1)+' · '+w.slice(5)+'–'+weekEndKey(w).slice(8)+'</option>').join('');el.value=String(Math.min(previous,weeks.length));});}
 // Collector reports are weekly aggregates keyed by their week-start date.
-// Attribute the entire report to the calendar month in which that week ends.
+// Attribute a weekly report to the month of the date the collector actually selected.
 function reportBelongsToSelectedPeriod(date,report){
  const reportDate=report?.reportDate||date;
  if(selectedPeriod==='monthly')return reportDate.slice(0,7)===selectedMonth;
@@ -1932,8 +1933,9 @@ function periodRows(){
 }
 function periodTotals(){
  const rows=periodRows(),sum=k=>rows.reduce((n,x)=>n+Number(x.r[k]||0),0);
- const cash=sum('cashActual'),cashTarget=rows.reduce((n,x)=>n+Number(x.r.cashTarget||x.staff.cashTarget||0),0);
- const signups=sum('signupActual'),signupTarget=rows.reduce((n,x)=>n+Number(x.r.signupTarget||x.staff.signupTarget||0),0);
+ const cash=sum('cashActual'),periodCount=monthWeeks(selectedMonth).length;
+ const cashTarget=selectedPeriod==='weekly'?db.staff.reduce((n,st)=>n+weeklyCashTarget(st,selectedMonth+'-01'),0):db.staff.reduce((n,st)=>n+Number(st.cashTarget||0),0);
+ const signups=sum('signupActual'),signupTarget=selectedPeriod==='weekly'?db.staff.reduce((n,st)=>n+Number(st.signupTarget||10),0):db.staff.reduce((n,st)=>n+Number(st.signupTarget||10)*periodCount,0);
  const delivered=sum('thirdActual'),expected=sum('thirdTarget');
  const activatorSignups=db.activators.reduce((n,a)=>n+Object.entries(a.entries||{})
   .filter(([date])=>activatorEntryBelongsToSelectedPeriod(date))
