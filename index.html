@@ -855,12 +855,13 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
 <div class="signout-row"><span class="identity-meta"><span id="roleLabel"></span><span id="userName"></span></span><button class="signout-btn" id="logout">Sign out</button></div>
 <div class="admin-toolbar" hidden><button class="admin-menu-btn" id="adminMenuToggle" aria-label="Open menu" aria-expanded="false">☰</button><div><div class="admin-menu-label">Menu</div><div class="small">Company tools and settings</div></div></div>
  <div class="admin-menu-panel" id="adminMenuPanel" hidden>
+ <button data-portal="dashboard">▦ Executive dashboard<span>Weekly, monthly and year-to-date business performance</span></button>
  <button data-portal="appraisal">🗓️ Weekly & monthly appraisals<span>Open the reporting-period reviews</span></button>
   <button data-portal="accumulative">📈 Cumulative performance<span>Combine results from Week 1 to your selected week</span></button>
  <button data-admin-view="editStaffChoiceCard">👥 Edit staff & team management<span>Add staff, set PINs, edit targets, view history, manage accounts and directory</span></button>
  <button data-admin-view="scoringCard">⚙️ Scoring setup<span>Manage how performance is calculated</span></button>
  <button data-admin-view="brichControlCenterCard">🛡️ BRICH Control Center<span>Backups, team insights, forecasts and notifications</span></button>
- <button data-admin-view="anonymousInboxCard" class="admin-inbox-menu-item"><span class="admin-menu-symbol">✉</span><span class="admin-menu-main">Messages <small>Private anonymous inbox</small></span><span class="admin-inbox-menu-count" id="adminInboxMenuCount">INBOX</span></button>
+ <button data-admin-view="anonymousInboxCard" class="admin-inbox-menu-item"><span class="admin-menu-symbol">✉</span><span class="admin-menu-main">View anonymous messages <small>Open the private management inbox</small></span><span class="admin-inbox-menu-count" id="adminInboxMenuCount">INBOX</span></button>
  <button data-admin-view="systemResetCard" class="system-reset-menu-item">⚠️ Reset recorded system data<span>Clear reports, appraisals and anonymous messages while keeping accounts and settings</span></button>
   <button class="birthday-menu-item" data-admin-view="birthdayManagerCard">🎂 🎈 Birthdays<span>Save team birthdays & view monthly celebrations</span></button>
 </div>
@@ -941,6 +942,14 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
 </section>
 <section class="portal-view" id="accumulativePortal" hidden><button class="portal-back" data-back-home type="button">← Back to admin dashboard</button><div class="card"><h2>📈 Cumulative performance</h2><p class="admin-subtitle">Combined totals from the first reporting week through the week selected.</p><label for="accumulativeMonth">Month</label><input type="month" id="accumulativeMonth"><label for="accumulativeWeek">Cumulative through</label><select id="accumulativeWeek"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option></select><div id="accumulativeResults"></div></div></section>
 <section class="portal-view ops-view" id="historyOps" hidden><button class="portal-back" data-ops-back>← Back to admin dashboard</button><h2>📈 Employee performance history</h2><p class="admin-subtitle">Select a collector or activator to review their saved results over time.</p><label for="historyPerson">Employee</label><select id="historyPerson"></select><div id="historyContent"></div></section>
+<section class="portal-view executive-dashboard" id="dashboardPortal" hidden>
+ <button class="portal-back" data-back-home type="button">← Back to admin dashboard</button>
+ <div class="executive-dashboard-hero"><span>BRICH INTELLIGENCE · PERFORMANCE OVERVIEW</span><h2>Executive dashboard</h2><p>One clear view of company results, collector performance and progress across the year.</p></div>
+ <div class="dashboard-filter-card"><div><label for="dashboardPeriod">Reporting view</label><select id="dashboardPeriod"><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="overall" selected>Overall · Year to date</option></select></div><div id="dashboardMonthWrap"><label for="dashboardMonth">Month</label><input type="month" id="dashboardMonth"></div><div id="dashboardWeekWrap" hidden><label for="dashboardWeek">Week</label><select id="dashboardWeek"></select></div></div>
+ <div class="summary-grid" id="dashboardMetrics"></div>
+ <div class="card dashboard-section-card"><div class="section-head"><div><h2>Collector performance</h2><p class="admin-subtitle" id="dashboardCollectorCaption">Ranked by average saved performance score.</p></div><span class="pill" id="dashboardPeriodBadge">YEAR TO DATE</span></div><div id="dashboardCollectorRows" class="rank-list"></div></div>
+ <div class="card dashboard-section-card"><div class="section-head"><h2>Performance timeline</h2><span class="small">Actual collections</span></div><div id="dashboardTimeline"></div></div>
+</section>
 <section class="portal-view" id="businessPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button>
  <h2>OVERALL BUSINESS PERFORMANCE</h2><p class="admin-subtitle" id="businessPeriodLabel"></p>
@@ -956,8 +965,9 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
 </section>
 <section class="portal-view" id="collectorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>OVERALL COLLECTOR PERFORMANCE</h2>
- <p class="admin-subtitle">A summary of collector results for the selected reporting period.</p>
- <div class="summary-grid" id="collectorPortalMetrics"></div>
+ <p class="admin-subtitle">Compare every collector by week, month and year-to-date. Choose a month to see each reporting week and the monthly total.</p>
+ <div class="dashboard-filter-card collector-performance-filters"><div><label for="collectorViewPeriod">Performance view</label><select id="collectorViewPeriod"><option value="weekly">Weekly</option><option value="monthly" selected>Monthly</option><option value="overall">Overall · Year to date</option></select></div><div id="collectorMonthWrap"><label for="collectorViewMonth">Month</label><input type="month" id="collectorViewMonth"></div><div id="collectorWeekWrap" hidden><label for="collectorViewWeek">Week</label><select id="collectorViewWeek"></select></div></div>
+ <div class="summary-grid" id="collectorPortalMetrics"></div><div class="card"><div class="section-head"><h2>Week-by-week performance</h2><span class="pill" id="collectorBreakdownLabel">MONTHLY VIEW</span></div><div id="collectorWeekBreakdown"></div></div>
 </section>
 <section class="portal-view" id="activatorsPortal" hidden>
  <button class="portal-back" data-back-home type="button">← Back to dashboard</button><h2>ACTIVATOR RANKINGS</h2>
