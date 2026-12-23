@@ -873,6 +873,7 @@ button{font-family:inherit;letter-spacing:-.01em;transition:transform .17s ease,
  <div id="signedInWelcome" class="role-welcome" role="status" aria-live="polite"><div class="welcome-small">BRICH TEAM HUB</div><h2 id="signedInGreeting">Welcome! 👋</h2><p id="signedInMessage">Your performance dashboard is ready. Let’s make today count.</p></div>
 <section id="collectorPanel" class="hidden">
 <div class="card"><div class="small">Your anonymous position</div><div class="metric" id="rank">—</div><div class="small" id="rankText">among collectors</div><hr style="border:0;border-top:1px solid #edf0f5;margin:14px 0"><div class="small">Your score</div><div class="metric" id="score">0%</div><div class="bar"><span id="scoreBar" style="width:0%"></span></div></div>
+<div class="card collector-live-ranking"><div class="section-head"><h2>🏆 Collector team rankings</h2><span class="pill">Live · This month</span></div><p class="admin-subtitle">Your team leaderboard updates automatically from saved weekly reports. Rankings use each collector’s average performance score for this month.</p><div class="collector-live-podium" id="myCollectorPodium"></div><div class="collector-live-lowest" id="myCollectorLowest"><p class="small">No collector entries yet.</p></div><div class="rank-list" id="myCollectorTeamRows"></div></div>
 <div class="card"><h2>🗓️ Weekly performance entry</h2><p class="admin-subtitle">Submit one combined report for the selected reporting block. Choose any date within the block; the portal will assign it to the correct period.</p>
 <label>Reporting block date</label><input type="date" id="date"><div class="grid"><div><label>Collection target (set by admin)</label><input type="number" id="cashTarget" readonly></div><div><label>Money collected (GH₵)</label><input type="number" min="0" id="cashActual"></div>
 <div><label>Sign-up target (set by admin)</label><input type="number" id="signupTarget" readonly></div><div><label>Number signed up</label><input type="number" min="0" id="signupActual"></div></div>
@@ -1445,8 +1446,8 @@ function showSignedInPortal(){
   }
   $('adminLegacyDashboard').hidden=true;
   document.querySelectorAll('.admin-management-card').forEach(card=>{card.hidden=card.id!=='brichControlCenterCard';});
-  $('adminMenuPanel').hidden=true;
-  $('adminMenuToggle').closest('.admin-toolbar').hidden=true;
+  $('adminMenuPanel').hidden=false;
+  $('adminMenuToggle').closest('.admin-toolbar').hidden=false;
   $('brichControlCenterCard').hidden=false;
   renderBrichControlCenter();
   refreshBrichBackups();
@@ -1507,7 +1508,7 @@ async function restorePortalSession(){
  }
 }
 function weeklyCashTarget(staff,date){const month=(date||today()).slice(0,7);return Math.round(Number(staff.cashTarget||0)/Math.max(1,monthWeeks(month).length));}
-function renderCollector(){refreshScoringUI();const list=ranking(),pos=list.findIndex(x=>x.s.id===active.id)+1,weekKey=weekStartKey(today()),weekEnd=weekEndKey(weekKey),r=active.reports[weekKey];$('rank').textContent='#'+pos;$('rankText').textContent='of '+db.staff.length+' collectors · other identities hidden';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=today()<=weekEnd?today():weekEnd;$('date').min=weekKey;$('date').max=weekEnd;$('cashTarget').value=weeklyCashTarget(active,today());$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
+function renderCollector(){refreshScoringUI();const standings=collectorMonthlyStandings(),mine=standings.find(x=>x.staff.id===active.id),weekKey=weekStartKey(today()),weekEnd=weekEndKey(weekKey),r=active.reports[weekKey];$('rank').textContent=mine?'#'+mine.rank:'—';$('rankText').textContent=mine?'of '+standings.length+' reporting collectors · this month':'No monthly ranking yet';$('score').textContent=(r?score(active,r):0)+'%';$('scoreBar').style.width=(r?score(active,r):0)+'%';$('date').value=today()<=weekEnd?today():weekEnd;$('date').min=weekKey;$('date').max=weekEnd;$('cashTarget').value=weeklyCashTarget(active,today());$('signupTarget').value=active.signupTarget||10;$('customerCount').value=r?.customerCount??'';$('cashActual').value=r?.cashActual??'';$('signupActual').value=r?.signupActual??'';$('thirdTarget').value=r?.thirdTarget??'';$('thirdActual').value=r?.thirdActual??'';thirdLabels();}
 function thirdLabels(){}
 async function saveReport(){
  const selected=$('date').value,date=selected?weekStartKey(selected):'',periodEnd=date?weekEndKey(date):'';
@@ -1547,7 +1548,25 @@ function backToDashboard(){
  $('adminPanel').classList.toggle('hidden',role!=='admin');
  window.scrollTo({top:0,behavior:'smooth'});
 }
+function collectorMonthlyStandings(){
+ const month=today().slice(0,7);
+ const rows=db.staff.map(staff=>{
+  const entries=Object.entries(staff.reports||{}).filter(([date,report])=>(report.periodMonth||report.reportDate||date).slice(0,7)===month);
+  const scores=entries.map(([,report])=>score(staff,report));
+  return {staff,entries,avg:scores.length?scores.reduce((n,v)=>n+v,0)/scores.length:0,cash:entries.reduce((n,[,r])=>n+Number(r.cashActual||0),0),signups:entries.reduce((n,[,r])=>n+Number(r.signupActual||0),0)};
+ }).filter(x=>x.entries.length).sort((a,b)=>b.avg-a.avg||b.cash-a.cash||a.staff.name.localeCompare(b.staff.name));
+ rows.forEach((x,i)=>{x.rank=i&&Math.abs(x.avg-rows[i-1].avg)<0.0001?rows[i-1].rank:i+1;});
+ return rows;
+}
+function renderCollectorRankings(){
+ const rows=collectorMonthlyStandings(),medals=['🥇','🥈','🥉'],podium=$('myCollectorPodium'),lowestBox=$('myCollectorLowest'),list=$('myCollectorTeamRows');
+ if(podium)podium.innerHTML=rows.length?rows.slice(0,3).map(x=>`<div class="podium-card ${x.rank===1?'first':''}"><div class="podium-medal">${medals[x.rank-1]||'🏅'}</div><div class="podium-rank">${x.rank===1?'1st':x.rank===2?'2nd':x.rank===3?'3rd':x.rank+'th'} place</div><div class="podium-name">${esc(x.staff.name)}</div><div class="podium-score">${x.avg.toFixed(1)}%</div><div class="small">${x.entries.length} saved report(s)</div></div>`).join(''):'<p class="small">No collector entries have been submitted this month.</p>';
+ const lowest=rows.length?rows[rows.length-1]:null;
+ if(lowestBox)lowestBox.innerHTML=lowest?`<div class="section-head"><b>📉 Performance to improve</b><span class="pill">Lowest position</span></div><div class="team-view-row"><div><b>${esc(lowest.staff.name)}</b><div class="small">${lowest.avg.toFixed(1)}% average · GH₵${Math.round(lowest.cash).toLocaleString()} collected</div></div><b class="collector-live-low-score">${lowest.avg.toFixed(1)}%</b></div><div class="rank-progress"><span style="width:${Math.min(100,lowest.avg)}%"></span></div>`:'<p class="small">The lowest position will appear after a collector submits a report.</p>';
+ if(list)list.innerHTML=rows.length?rows.map(x=>`<div class="rank-item"><div class="rank-number">${x.rank}</div><div><div class="rank-name">${esc(x.staff.name)}${x.staff.id===active.id?' · You':''}</div><div class="rank-meta">${x.entries.length} report(s) · GH₵${Math.round(x.cash).toLocaleString()} collected · ${x.signups.toLocaleString()} sign-ups</div><div class="rank-progress"><span style="width:${Math.min(100,x.avg)}%"></span></div></div><div class="rank-score">${x.avg.toFixed(1)}%</div></div>`).join(''):'<p class="small">No team rankings available yet.</p>';
+}
 function renderCollectorTeam(){
+ renderCollectorRankings();
  const box=$('collectorTeamRows');if(!box)return;
  box.innerHTML=db.staff.filter(s=>s.id!==active.id).map(s=>{const r=latest(s),v=r?score(s,r):0;return `<div class="team-view-row"><div><button class="name-link" data-view-collector="${esc(s.id)}">${esc(s.name)}</button><div class="small">${r?'Latest score: '+v+'% · '+Object.keys(s.reports).sort().pop():'No weekly entry submitted yet'}</div></div><button class="view-btn" data-view-collector="${esc(s.id)}">View full performance</button></div>`;}).join('')||'<p class="small">No other collectors yet.</p>';
  box.onclick=e=>{const btn=e.target.closest('[data-view-collector]');if(btn)showStaffDetail(btn.getAttribute('data-view-collector'));};
@@ -1997,8 +2016,8 @@ $('editStaffChoiceCard')?.addEventListener('click',e=>{
  const target=$(targets[action]);if(!target)return;
  if(action==='delete')refreshDeleteStaffSelect();
  document.querySelectorAll('#legacyAdminReports > *').forEach(card=>card.classList.remove('active'));target.classList.add('active');
- let back=target.querySelector('.staff-subpage-back');
- if(!back){back=document.createElement('button');back.type='button';back.className='staff-subpage-back secondary full';back.textContent='← Back to staff menu';back.addEventListener('click',()=>{target.classList.remove('active');$('editStaffChoiceCard').classList.add('active');$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
+ let back=target.querySelector(':scope > .admin-detail-back');
+ if(!back){back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Dashboard';back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
  $('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;target.scrollIntoView({behavior:'smooth',block:'start'});
 });
 function refreshDeleteStaffSelect(){const type=$('deleteStaffType')?.value||'collector',sel=$('deleteStaffSelect');if(!sel)return;const list=type==='collector'?db.staff:db.activators;sel.innerHTML=list.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(!list.length)sel.innerHTML='<option value="">No accounts available</option>';}
@@ -2026,7 +2045,7 @@ $('adminMenuPanel')?.addEventListener('click',e=>{
   ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
   target.classList.add('active');
   if(!target.querySelector('.admin-detail-back')){
-   const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to admin dashboard';
+   const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Dashboard';
    back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();window.scrollTo({top:0,behavior:'smooth'});});
    target.insertBefore(back,target.firstChild);
   }
@@ -2606,7 +2625,7 @@ if($('collectorViewMonth'))$('collectorViewMonth').value=selectedMonth;
 <style id="brich-inbox-fullpage-fix">
 /* The anonymous inbox is its own full-screen admin workspace too. */
 #anonymousInboxCard.active{position:fixed!important;inset:0!important;z-index:135!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;min-height:100vh!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(22px + env(safe-area-inset-top)) max(14px,calc((100vw - 1120px)/2)) calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 92% 0,#eaf1f8 0,transparent 34%),#f5f7fa!important;box-shadow:none!important}
-#anonymousInboxCard.active>*{max-width:1120px;margin-left:auto;margin-right:auto}
+#anonymousInboxCard.active>*{width:100%;max-width:1120px;min-width:0;margin-left:auto;margin-right:auto}
 #anonymousInboxCard.active>.admin-detail-back{position:sticky;top:0;z-index:4;width:auto;margin:0 0 18px;padding:11px 16px;border-radius:999px;background:#fff;border:1px solid #dce5ef;color:#1b3555;box-shadow:0 5px 14px rgba(15,31,55,.08)}
 </style><script id="brich-workspace-navigation">
 const BRICH_WORKSPACE_KEY='brich-workspace-location-v1';
@@ -2629,13 +2648,13 @@ function saveWorkspaceLocation(){
  try{localStorage.setItem(BRICH_WORKSPACE_KEY,JSON.stringify(getWorkspaceLocation()));}catch{}
 }
 function addWorkspaceBackButton(target,kind){
- if(!target||kind==='menu')return;
+ if(!target||kind==='menu'||kind==='card'||kind==='staff')return;
  // The original portal already contains its own back-to-dashboard control.
  // Never add a second navigation message/button to the same page.
  if(target.querySelector(':scope > .portal-back,:scope > .workspace-back,:scope > [data-back-home],:scope > [data-ops-back]'))return;
  const button=document.createElement('button');
  button.type='button';button.className='workspace-back';
- button.textContent=kind==='staff'?'← Back to staff menu':kind==='menu'?'← Back to dashboard':'← Back';
+ button.textContent='← Back to Dashboard';
  button.addEventListener('click',()=>{
   if(kind==='staff'){target.classList.remove('active');$('editStaffChoiceCard')?.classList.add('active');$('adminLegacyDashboard').hidden=true;$('legacyAdminReports').hidden=false;saveWorkspaceLocation();return;}
   if(kind==='menu'){closeAdminMenu();saveWorkspaceLocation();return;}
@@ -2665,7 +2684,7 @@ function restoreWorkspaceState(){
    if(target.id==='anonymousInboxCard')loadAnonymousMessages();
    if(target.id==='birthdayManagerCard')renderBirthdayManager();
    if(target.id==='brichControlCenterCard')renderBrichControlCenter();
-   addWorkspaceBackButton(target,'card');
+   if(!target.querySelector(':scope > .admin-detail-back')){const back=document.createElement('button');back.type='button';back.className='admin-detail-back';back.textContent='← Back to Dashboard';back.addEventListener('click',()=>{target.classList.remove('active');$('legacyAdminReports').hidden=true;closeAdminMenu();saveWorkspaceLocation();window.scrollTo({top:0,behavior:'smooth'});});target.insertBefore(back,target.firstChild);}
   }
  }catch(error){console.warn('Could not restore previous BRICH page:',error);}
 }
@@ -2681,7 +2700,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('.portal-view').forEach(el=>addWorkspaceBackButton(el,'portal'));
  addWorkspaceBackButton($('historyOps'),'portal');
- document.querySelectorAll('#legacyAdminReports > *').forEach(el=>addWorkspaceBackButton(el,'card'));
+ // Admin detail pages receive one dedicated Back to Dashboard control when opened.
  addWorkspaceBackButton($('adminMenuPanel'),'menu');
 });
 </script>
@@ -2691,5 +2710,41 @@ document.addEventListener('DOMContentLoaded',()=>{
 #adminMenuPanel .workspace-back{width:100%;justify-content:flex-start}
 #historyOps:not([hidden])>.workspace-back{position:sticky;top:0;z-index:5}
 @media(max-width:620px){.workspace-back{min-height:44px;padding:10px 14px!important}}
+</style><style id="brich-final-navigation-inbox-ranking-fix">
+#app .admin-toolbar:not([hidden]){position:sticky;top:calc(7px + env(safe-area-inset-top));z-index:150;display:flex!important;min-height:62px;align-items:center;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border:1px solid #e2e8f0;border-radius:16px;padding:9px 12px;margin:8px 0 14px;box-shadow:0 8px 22px rgba(15,31,55,.09)}
+#app .admin-toolbar:not([hidden]) .admin-menu-btn{flex:0 0 46px;width:46px;height:44px}
+#adminMenuPanel.open{position:relative;z-index:151}
+#adminMenuPanel button,#adminMenuPanel button.inbox-menu-minimal,#adminMenuPanel button.birthday-menu-item{background:linear-gradient(145deg,#f7f9fc,#edf2f8)!important;color:#183451!important;border:1px solid #dce5ef!important;box-shadow:0 3px 10px rgba(20,43,75,.045)!important;border-radius:12px!important;text-align:left!important}
+#adminMenuPanel button span,#adminMenuPanel button.birthday-menu-item span{color:#65778d!important}
+#adminMenuPanel button.admin-inbox-menu-item .admin-menu-symbol,#adminMenuPanel button.admin-inbox-menu-item .admin-inbox-menu-count{background:#e5edf6!important;color:#244968!important}
+#adminMenuPanel button.system-reset-menu-item{background:linear-gradient(135deg,#a9232c,#dc3545)!important;color:#fff!important;border:1px solid #b91c1c!important;box-shadow:0 7px 18px rgba(185,28,28,.18)!important}
+#adminMenuPanel button.system-reset-menu-item span{color:#ffe3e3!important}
+.admin-detail-back,.portal-back,.workspace-back,#backToDashboard{display:inline-flex!important;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 17px!important;margin:0 0 16px!important;border:1px solid #f1b8cc!important;border-radius:12px!important;background:linear-gradient(135deg,#fce7ef,#f8c8da)!important;color:#8f3155!important;font-size:13px!important;font-weight:850!important;box-shadow:0 6px 16px rgba(180,65,111,.12)!important}
+.admin-detail-back{position:sticky;top:calc(74px + env(safe-area-inset-top));z-index:145;width:auto}
+#backToDashboard{width:100%;margin-top:0!important}
+.system-reset-button{background:linear-gradient(120deg,#a9232c,#dc3545)!important;color:#fff!important;border:1px solid #b91c1c!important}
+#collectorPanel .collector-live-ranking{border:1px solid #eadfbd;border-radius:19px;background:linear-gradient(145deg,#fffefa,#fff8e8);box-shadow:0 9px 24px rgba(104,83,35,.06)}
+#collectorPanel .collector-live-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0;align-items:stretch}
+#collectorPanel .collector-live-podium .podium-card{min-width:0;padding:12px 7px;border:1px solid #eadfbd;border-radius:14px;background:#fff;text-align:center}
+#collectorPanel .collector-live-podium .podium-card.first{background:linear-gradient(145deg,#fff4d7,#fff);border-color:#e5c36d;transform:none}
+#collectorPanel .collector-live-podium .podium-name{overflow-wrap:anywhere}
+#collectorPanel .collector-live-podium .podium-score{color:#80601e}
+#collectorPanel .collector-live-lowest{padding:12px;border:1px solid #f0d5ca;border-radius:13px;background:#fff8f4;color:#85442f;margin:10px 0}
+#collectorPanel .collector-live-low-score{font-size:17px;color:#a23f36;white-space:nowrap}
+#collectorPanel #myCollectorTeamRows .rank-item{grid-template-columns:34px minmax(0,1fr) auto;min-width:0}
+#collectorPanel #myCollectorTeamRows .rank-name,#collectorPanel #myCollectorTeamRows .rank-meta{overflow-wrap:anywhere}
+@media(max-width:420px){#collectorPanel .collector-live-podium{gap:5px}#collectorPanel .collector-live-podium .podium-card{padding:9px 3px}#collectorPanel .collector-live-podium .podium-name{font-size:10px}#collectorPanel #myCollectorTeamRows .rank-item{grid-template-columns:29px minmax(0,1fr) auto;gap:7px;padding:9px}}
+#anonymousInboxCard.active{display:flex!important;flex-direction:column;align-items:stretch;gap:17px;min-height:100dvh;overflow-x:hidden;overflow-y:auto}
+#anonymousInboxCard.active .admin-inbox-heading{width:100%;min-width:0;flex-wrap:wrap;align-items:center}
+#anonymousInboxCard.active .admin-inbox-copy{min-width:0;overflow-wrap:anywhere}
+#anonymousInboxCard.active .admin-inbox-toolbar{width:100%;min-width:0;flex-wrap:wrap}
+#anonymousInboxCard.active #anonymousMessageInbox{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));align-content:start;align-items:start;gap:14px;width:100%;max-height:none;min-width:0;overflow:visible;padding:0;border:0;background:transparent}
+#anonymousInboxCard.active .anonymous-sms-item{width:100%;min-width:0;max-width:100%;margin:0;padding:15px;overflow:hidden;overflow-wrap:anywhere}
+#anonymousInboxCard.active .anonymous-sms-top{min-width:0;flex-wrap:wrap}
+#anonymousInboxCard.active .anonymous-sms-meta{min-width:0;overflow-wrap:anywhere}
+#anonymousInboxCard.active .anonymous-sms-category{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#anonymousInboxCard.active .anonymous-sms-bubble{min-width:0;margin:12px 0;padding:13px 14px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+#anonymousInboxCard.active .anonymous-sms-footer{min-width:0;margin:0;flex-wrap:wrap}
+@media(max-width:480px){#anonymousInboxCard.active{padding-left:12px!important;padding-right:12px!important}#anonymousInboxCard.active .admin-inbox-heading{gap:9px}#anonymousInboxCard.active .anonymous-sms-item{padding:12px}}
 </style></body>
 </html>
