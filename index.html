@@ -1537,9 +1537,10 @@ function renderWeeklyCommandCenter(){
 }
 $('brichOpenWeeklyReview')?.addEventListener('click',()=>{const portal=$('appraisalPortal');if(!portal)return;$('adminHome').hidden=true;$('adminLegacyDashboard').hidden=true;portal.hidden=false;$('appraisalMonth').value=selectedMonth;renderAppraisalArchive();portal.scrollIntoView({behavior:'smooth',block:'start'});});
 function renderAdmin(){
+ if($('dashboardPortal'))$('dashboardPortal').hidden=true;
  $('legacyAdminReports').hidden=true;$('adminHome').hidden=false;$('adminLegacyDashboard').hidden=false;
  if(role==='admin')loadAnonymousMessages();
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
+ ['dashboardPortal','businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal','historyOps'].forEach(id=>{if($(id))$(id).hidden=true;});
  refreshEditSelect();refreshActivatorAdmin();refreshScoringUI();
  renderNewAdminPortal();renderWeeklyCommandCenter();
  const rows=periodRows(),reports=rows.length;
@@ -2115,16 +2116,18 @@ function buildBusinessSuggestions(){
 function openPortal(name){
  $('adminMenuPanel')?.classList.remove('open');$('adminMenuToggle')?.setAttribute('aria-expanded','false');if($('adminMenuToggle'))$('adminMenuToggle').textContent='☰';
  $('adminHome').hidden=true;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=true;
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
+ ['dashboardPortal','businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'].forEach(id=>$(id).hidden=true); $('appraisalArchiveCard')?.classList.remove('active');
  $(name+'Portal').hidden=false;
+ if(name==='dashboard')renderExecutiveDashboard();
  if(name==='business'||name==='collectors'||name==='activators'||name==='aiBusiness')renderNewAdminPortal();
+ if(name==='collectors')renderCollectorPerformanceView();
  if(name==='appraisal'){ $('appraisalArchiveCard')?.classList.add('active'); renderAppraisalArchive(); }
   if(name==='accumulative')renderAccumulative();
  if(name==='aiBusiness')$('aiSuggestionsPanel').hidden=true;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function returnAdminHome(){
- ['businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'].forEach(id=>$(id).hidden=true);
+ ['dashboardPortal','businessPortal','aiBusinessPortal','collectorsPortal','activatorsPortal','appraisalPortal','accumulativePortal'].forEach(id=>$(id).hidden=true);
  $('adminHome').hidden=false;$('legacyAdminReports').hidden=true;$('adminLegacyDashboard').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
 }
 document.querySelectorAll('[data-portal]').forEach(b=>b.addEventListener('click',()=>openPortal(b.dataset.portal)));
@@ -2368,5 +2371,148 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(200,161,91,.55);outl
 @media(prefers-reduced-motion:reduce){.summary-tile,.expectation-metric,.ops-kpi{transition:none}}
 </style>
 
+<script id="brich-executive-dashboard-logic">
+function dashboardRows(scope,month,week){
+ const year=Number(month.slice(0,4))||new Date().getFullYear();
+ const todayKey=dateKeyLocal(new Date());
+ const weekList=monthWeeks(month);
+ const chosenWeek=weekList[Math.max(0,Math.min(weekList.length-1,Number(week||1)-1))];
+ const inRange=function(date){
+  const d=String(date||'').slice(0,10);
+  if(scope==='overall')return d>=year+'-01-01'&&d<=todayKey;
+  if(scope==='monthly')return d.slice(0,7)===month;
+  return !!chosenWeek&&weekStartKey(d)===chosenWeek&&d<=weekEndKey(chosenWeek);
+ };
+ const collectors=db.staff.flatMap(function(staff){
+  return Object.entries(staff.reports||{}).filter(function(entry){return inRange(entry[1]?.reportDate||entry[0]);}).map(function(entry){
+   const date=entry[1]?.reportDate||entry[0];
+   return {staff:staff,date:date,report:entry[1],score:db.weekClosures?.[weekStartKey(date)]?.collectors?.[staff.id]?.score??score(staff,entry[1])};
+  });
+ });
+ const activatorEntries=db.activators.flatMap(function(a){
+  return Object.entries(a.entries||{}).filter(function(entry){return inRange(entry[0]);}).map(function(entry){return {activator:a,date:entry[0],signups:Number(entry[1].signups||0)};});
+ });
+ const sum=function(key){return collectors.reduce(function(n,x){return n+Number(x.report[key]||0);},0);};
+ let companyTarget=0;
+ if(scope==='overall'){
+  const maxMonth=Number(month.slice(5,7));
+  for(let m=1;m<=maxMonth;m++){companyTarget+=Number(getCompanyTarget(year+'-'+String(m).padStart(2,'0'))||0);}
+ }else{
+  companyTarget=Number(getCompanyTarget(month)||0);
+  if(scope==='weekly')companyTarget/=Math.max(1,weekList.length);
+ }
+ return {collectors:collectors,activatorEntries:activatorEntries,cash:sum('cashActual'),signups:sum('signupActual'),delivered:sum('thirdActual'),expected:sum('thirdTarget'),activatorSignups:activatorEntries.reduce(function(n,x){return n+x.signups;},0),companyTarget:companyTarget};
+}
+function fillPeriodSelect(monthId,weekId,month){
+ const weeks=monthWeeks(month),select=$(weekId);
+ if(select){const previous=Math.max(1,Number(select.value)||1);select.innerHTML=weeks.map(function(w,i){return '<option value="'+(i+1)+'">Week '+(i+1)+' · '+w.slice(5)+'–'+weekEndKey(w).slice(8)+'</option>';}).join('');select.value=String(Math.min(previous,weeks.length));}
+}
+function renderExecutiveDashboard(){
+ const scope=$('dashboardPeriod')?.value||'overall';
+ const month=$('dashboardMonth')?.value||selectedMonth;
+ const week=$('dashboardWeek')?.value||'1';
+ fillPeriodSelect('dashboardMonth','dashboardWeek',month);
+ $('dashboardMonthWrap').hidden=scope==='overall';
+ $('dashboardWeekWrap').hidden=scope!=='weekly';
+ const d=dashboardRows(scope,month,week);
+ const people=db.staff.map(function(staff){
+  const rows=d.collectors.filter(function(x){return x.staff.id===staff.id;});
+  return {staff:staff,rows:rows.length,avg:rows.length?rows.reduce(function(n,x){return n+x.score;},0)/rows.length:0,cash:rows.reduce(function(n,x){return n+Number(x.report.cashActual||0);},0),signups:rows.reduce(function(n,x){return n+Number(x.report.signupActual||0);},0)};
+ }).sort(function(a,b){return b.avg-a.avg||a.staff.name.localeCompare(b.staff.name);});
+ const active=people.filter(function(x){return x.rows>0;});
+ const avg=active.length?active.reduce(function(n,x){return n+x.avg;},0)/active.length:0;
+ const tiles=[['Company collection target','GH₵'+Math.round(d.companyTarget).toLocaleString()],['Actual collections','GH₵'+Math.round(d.cash).toLocaleString()],['Target achievement',d.companyTarget?Math.round(d.cash/d.companyTarget*100)+'%':'—'],['Collector sign-ups',d.signups.toLocaleString()],['Activator sign-ups',d.activatorSignups.toLocaleString()],['Successful deliveries',d.delivered.toLocaleString()],['Delivery success',d.expected?Math.round(d.delivered/d.expected*100)+'%':'—'],['Average collector score',active.length?avg.toFixed(1)+'%':'—']];
+ $('dashboardMetrics').innerHTML=tiles.map(function(x){return '<div class="summary-tile"><span class="small">'+x[0]+'</span><b>'+x[1]+'</b></div>';}).join('');
+ $('dashboardPeriodBadge').textContent=scope==='overall'?'YEAR TO DATE':scope==='monthly'?monthDisplayName(month).toUpperCase():'WEEK '+week+' · '+monthDisplayName(month).toUpperCase();
+ $('dashboardCollectorCaption').textContent=scope==='overall'?'Year-to-date collector results since 1 January '+month.slice(0,4)+'.':'Collector results for the selected '+scope+' period.';
+ $('dashboardCollectorRows').innerHTML=people.length?people.map(function(x,i){return '<div class="rank-item"><div class="rank-number">'+(i+1)+'</div><div><div class="rank-name">'+esc(x.staff.name)+'</div><div class="rank-meta">'+x.rows+' report(s) · GH₵'+Math.round(x.cash).toLocaleString()+' collected · '+x.signups+' sign-ups</div><div class="rank-progress"><span style="width:'+Math.min(100,x.avg)+'%"></span></div></div><div class="rank-score">'+(x.rows?x.avg.toFixed(1)+'%':'—')+'</div></div>';}).join(''):'<p class="small">No collectors have been added.</p>';
+ const weeks=monthWeeks(month);
+ let timeline=[];
+ if(scope==='overall'){
+  for(let m=1;m<=Number(month.slice(5,7));m++)timeline.push({key:month.slice(0,4)+'-'+String(m).padStart(2,'0'),label:monthDisplayName(month.slice(0,4)+'-'+String(m).padStart(2,'0')).split(' ')[0]});
+ }else if(scope==='monthly'){timeline=weeks.map(function(w,i){return {key:w,label:'Week '+(i+1)};});}
+ else timeline=[{key:weeks[Math.max(0,Math.min(weeks.length-1,Number(week)-1))],label:'Selected week'}];
+ const points=timeline.map(function(p){
+  const rows=d.collectors.filter(function(x){return scope==='overall'?String(x.date).slice(0,7)===p.key:weekStartKey(x.date)===p.key;});
+  return {label:p.label,value:rows.reduce(function(n,x){return n+Number(x.report.cashActual||0);},0)};
+ });
+ const max=Math.max(1,...points.map(function(x){return x.value;}));
+ $('dashboardTimeline').innerHTML=points.length?points.map(function(x){return '<div class="dashboard-timeline-row"><span class="dashboard-timeline-label">'+x.label+'</span><div class="dashboard-timeline-bar"><span style="width:'+Math.max(0,x.value/max*100)+'%"></span></div><span class="dashboard-timeline-value">GH₵'+Math.round(x.value).toLocaleString()+'</span></div>';}).join(''):'<p class="small">No reporting periods available.</p>';
+}
+function renderCollectorPerformanceView(){
+ const scope=$('collectorViewPeriod')?.value||'monthly';
+ const month=$('collectorViewMonth')?.value||selectedMonth;
+ const week=$('collectorViewWeek')?.value||'1';
+ fillPeriodSelect('collectorViewMonth','collectorViewWeek',month);
+ $('collectorMonthWrap').hidden=scope==='overall';
+ $('collectorWeekWrap').hidden=scope!=='weekly';
+ const d=dashboardRows(scope,month,week);
+ const people=db.staff.map(function(staff){
+  const own=d.collectors.filter(function(x){return x.staff.id===staff.id;});
+  return {staff:staff,own:own,avg:own.length?own.reduce(function(n,x){return n+x.score;},0)/own.length:0};
+ });
+ const active=people.filter(function(x){return x.own.length>0;});
+ const avg=active.length?active.reduce(function(n,x){return n+x.avg;},0)/active.length:0;
+ const tiles=[['Total collectors',db.staff.length],['Reporting collectors',active.length],['Average performance',active.length?avg.toFixed(1)+'%':'—'],['Collections','GH₵'+Math.round(d.cash).toLocaleString()],['Collector sign-ups',d.signups.toLocaleString()]];
+ $('collectorPortalMetrics').innerHTML=tiles.map(function(x){return '<div class="summary-tile"><span class="small">'+x[0]+'</span><b>'+esc(x[1])+'</b></div>';}).join('');
+ $('collectorBreakdownLabel').textContent=scope==='overall'?'YEAR TO DATE':scope==='monthly'?monthDisplayName(month).toUpperCase():'WEEK '+week;
+ let periods=[];
+ if(scope==='overall'){
+  for(let m=1;m<=Number(month.slice(5,7));m++)periods.push({key:month.slice(0,4)+'-'+String(m).padStart(2,'0'),label:monthDisplayName(month.slice(0,4)+'-'+String(m).padStart(2,'0'))});
+ }else if(scope==='monthly'){periods=monthWeeks(month).map(function(w,i){return {key:w,label:'Week '+(i+1)};});}
+ else{const w=monthWeeks(month)[Math.max(0,Math.min(monthWeeks(month).length-1,Number(week)-1))];periods=[{key:w,label:'Week '+week}];}
+ const rows=periods.map(function(p){
+  const matches=d.collectors.filter(function(x){return scope==='overall'?String(x.date).slice(0,7)===p.key:weekStartKey(x.date)===p.key;});
+  const cash=matches.reduce(function(n,x){return n+Number(x.report.cashActual||0);},0);
+  const signups=matches.reduce(function(n,x){return n+Number(x.report.signupActual||0);},0);
+  const scoreAvg=matches.length?matches.reduce(function(n,x){return n+x.score;},0)/matches.length:0;
+  return {label:p.label,reports:matches.length,cash:cash,signups:signups,score:scoreAvg};
+ });
+ $('collectorWeekBreakdown').innerHTML='<table class="collector-breakdown-table"><thead><tr><th>Period</th><th>Reports</th><th>Avg. score</th><th>Collections</th><th>Sign-ups</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+esc(x.label)+'</td><td>'+x.reports+'</td><td>'+(x.reports?x.score.toFixed(1)+'%':'—')+'</td><td>GH₵'+Math.round(x.cash).toLocaleString()+'</td><td>'+x.signups+'</td></tr>';}).join('')+'<tr><td>'+(scope==='overall'?'YEAR TO DATE TOTAL':scope==='monthly'?'MONTH TOTAL':'WEEK TOTAL')+'</td><td>'+d.collectors.length+'</td><td>'+(active.length?avg.toFixed(1)+'%':'—')+'</td><td>GH₵'+Math.round(d.cash).toLocaleString()+'</td><td>'+d.signups+'</td></tr></tbody></table>';
+}
+['dashboardPeriod','dashboardMonth','dashboardWeek'].forEach(function(id){$(id)?.addEventListener('change',renderExecutiveDashboard);});
+['collectorViewPeriod','collectorViewMonth','collectorViewWeek'].forEach(function(id){$(id)?.addEventListener('change',renderCollectorPerformanceView);});
+if($('dashboardMonth'))$('dashboardMonth').value=selectedMonth;
+if($('collectorViewMonth'))$('collectorViewMonth').value=selectedMonth;
+</script>
+<style id="brich-final-executive-pass">
+#collectorPanel{background:linear-gradient(145deg,#fffdf5 0%,#fff9e9 55%,#f8f3df 100%);border:1px solid #eadfbd;border-radius:24px;padding:clamp(13px,2.4vw,25px);box-shadow:0 16px 38px rgba(105,84,34,.08)}
+#collectorPanel>.card{background:linear-gradient(145deg,#fffefa,#fffaf0);border:1px solid #eee3c7;border-radius:19px;box-shadow:0 9px 24px rgba(104,83,35,.06)}
+#collectorPanel h2{color:#4b3b18}#collectorPanel .admin-subtitle,#collectorPanel .small{color:#81724e}
+#collectorPanel input{background:#fffefa;border-color:#e4d8b8}
+#collectorPanel .primary{background:linear-gradient(115deg,#8b681d,#c49a3b);box-shadow:0 8px 18px rgba(139,104,29,.18)}
+#collectorPanel .bar{background:#efe6cd}#collectorPanel .bar span{background:linear-gradient(90deg,#b98a2e,#e0bd69)}
+#collectorPanel .pill{background:#f8edcc;color:#76551a}
+.admin-toolbar{background:#fff;border:1px solid #e4eaf1;border-radius:17px;padding:10px 12px;box-shadow:0 8px 22px rgba(15,31,55,.055)}
+.admin-menu-btn{background:linear-gradient(145deg,#fff,#f4f7fb)!important;color:#142b46!important;border:1px solid #dce4ed!important;box-shadow:0 5px 14px rgba(15,31,55,.08)!important}
+.admin-menu-label{color:#152a45}
+.admin-menu-panel{background:#fff;border:1px solid #e0e7f0;box-shadow:0 20px 45px rgba(15,31,55,.13)}
+.admin-menu-panel button{background:linear-gradient(145deg,#fff,#f7f9fc);border:1px solid #e4eaf1;color:#172b45}
+.admin-menu-panel button span{color:#718096}
+.admin-inbox-menu-item{background:linear-gradient(135deg,#101b2d,#263c5a)!important;border-color:#101b2d!important;color:#fff!important;box-shadow:0 8px 18px rgba(16,27,45,.18)}
+.admin-inbox-menu-item .admin-menu-main small{color:#d3deeb!important}
+.admin-inbox-menu-item .admin-menu-symbol{background:#ffffff1a!important;color:#fff!important}
+.admin-inbox-menu-count{background:#e8f1fb;color:#163d63}
+.admin-management-card.active{position:fixed!important;inset:0!important;z-index:130!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(22px + env(safe-area-inset-top)) max(16px,calc((100vw - 1120px)/2)) calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 92% 0,#eaf1f8 0,transparent 32%),#f6f8fb!important;box-shadow:none!important}
+.admin-management-card.active>*{max-width:1120px;margin-left:auto;margin-right:auto}
+.admin-management-card.active>.admin-detail-back{position:sticky;top:0;z-index:3;width:auto;margin:0 0 16px;padding:11px 16px;border-radius:999px;background:#fff;border:1px solid #dce5ef;color:#1b3555;box-shadow:0 5px 14px rgba(15,31,55,.08)}
+.portal-view:not([hidden]),#historyOps:not([hidden]){position:fixed!important;inset:0!important;z-index:125!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:calc(22px + env(safe-area-inset-top)) max(14px,calc((100vw - 1160px)/2)) calc(28px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:radial-gradient(circle at 92% 0,#eaf1f8 0,transparent 34%),#f5f7fa!important;box-shadow:none!important}
+.portal-view:not([hidden])>*{max-width:1120px;margin-left:auto;margin-right:auto}
+.portal-view:not([hidden])>.portal-back{position:sticky;top:0;z-index:3;width:auto;margin:0 0 18px;padding:11px 16px;border-radius:999px;background:#fff;border:1px solid #dce5ef;color:#1b3555;box-shadow:0 5px 14px rgba(15,31,55,.08)}
+.executive-dashboard-hero{padding:clamp(22px,4vw,34px);margin:8px 0 18px;border-radius:22px;color:#fff;background:radial-gradient(circle at 90% 5%,#ffffff28,transparent 30%),linear-gradient(120deg,#09182e,#174a76 65%,#0b8178);box-shadow:0 16px 36px rgba(10,34,62,.16)}
+.executive-dashboard-hero>span{font-size:10px;letter-spacing:1.8px;font-weight:900;color:#e4c78b}
+.executive-dashboard-hero h2{margin:8px 0;font-size:clamp(25px,4vw,35px);color:#fff;letter-spacing:-.8px}
+.executive-dashboard-hero p{margin:0;color:#e1ebf4;font-size:13px;line-height:1.6}
+.dashboard-filter-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px;margin:12px 0 18px;background:#fff;border:1px solid #e1e8f1;border-radius:17px;box-shadow:0 8px 20px rgba(15,31,55,.045)}
+.dashboard-filter-card>div{min-width:0}.dashboard-filter-card label{margin:0 0 6px;color:#53657b}.dashboard-filter-card select,.dashboard-filter-card input{min-width:0}
+.dashboard-section-card{background:#fff;border:1px solid #e2e9f2;border-radius:19px}
+.dashboard-timeline-row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #edf1f5}
+.dashboard-timeline-row:last-child{border:0}.dashboard-timeline-label{font-size:12px;font-weight:800;color:#34465e}.dashboard-timeline-bar{height:9px;border-radius:20px;background:#edf1f5;overflow:hidden}.dashboard-timeline-bar span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#1b5795,#0d9388)}.dashboard-timeline-value{font-size:11px;font-weight:800;color:#1b426b;white-space:nowrap}
+#collectorWeekBreakdown{overflow-x:auto}.collector-breakdown-table{width:100%;border-collapse:collapse;min-width:520px;font-size:12px}
+.collector-breakdown-table th,.collector-breakdown-table td{padding:11px 9px;text-align:left;border-bottom:1px solid #e9eef4;white-space:nowrap}
+.collector-breakdown-table th{background:#f3f6fa;color:#53657b;font-size:10px;letter-spacing:.5px;text-transform:uppercase}
+.collector-breakdown-table tr:last-child td{font-weight:850;background:#f8fafc}
+@media(max-width:620px){.dashboard-filter-card{grid-template-columns:1fr 1fr}.dashboard-filter-card>div:first-child{grid-column:1/-1}.dashboard-timeline-row{grid-template-columns:72px minmax(0,1fr) auto;gap:7px}.admin-management-card.active,.portal-view:not([hidden]),#historyOps:not([hidden]){padding-left:12px!important;padding-right:12px!important}}
+</style>
 </body>
 </html>
