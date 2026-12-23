@@ -1259,7 +1259,7 @@ async function resetRecordedSystemData(){
   db={staff:[],activators:[],scoring:{collectionBase:85,exceedBonus:5,signup:7,delivery:3},companyMonthlyCollectionTarget:0,companyCollectionTargets:{},weekClosures:{},monthClosures:{},auditLog:[]};
   status.textContent='Reset could not be verified. BRICH is locked to prevent old records from appearing. Sign in as administrator and restore a saved backup to reopen the workspace.';
   toast('Reset not verified. Old records are hidden until an administrator restores a backup.',9000);
-  localStorage.removeItem(SESSION_KEY);
+  sessionStorage.removeItem(SESSION_KEY);
   portalAuthToken='';active=null;role=null;
   $('app').classList.add('hidden');$('login').classList.remove('hidden');
   $('loginError').textContent='BRICH is temporarily locked because the reset could not be verified. Only an administrator can sign in to restore a backup.';
@@ -1419,6 +1419,8 @@ const latest=s=>{const ds=Object.keys(s.reports||{}).sort();return ds.length?s.r
 function refreshSelect(){ const collectors=cloudReady&&portalDirectory.staff.length?portalDirectory.staff:db.staff,activators=cloudReady&&portalDirectory.activators.length?portalDirectory.activators:db.activators;$('collector').innerHTML=collectors.map(s=>`<option value="${s.id}">${esc(s.name)}</option>`).join('');$('activatorSelect').innerHTML=activators.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');}
 function ranking(){return db.staff.map(s=>({s,r:latest(s),v:latest(s)?score(s,latest(s)):0})).sort((a,b)=>b.v-a.v)}
 const SESSION_KEY='brich-portal-session-v1';
+// Authentication must never survive closing the browser/tab. Remove legacy persistent sessions.
+try{sessionStorage.removeItem(SESSION_KEY);}catch{}
 function showSignedInPortal(){
  restoreWorkspaceState();
  $('login').classList.add('hidden');$('app').classList.remove('hidden');
@@ -1477,7 +1479,7 @@ async function login(){
   if(!active)throw new Error('Your profile is not available. Ask the administrator to check your account.');
   button.classList.remove('is-authenticating');button.classList.add('auth-success');$('authLoadingVisual').classList.add('auth-success');
   const completion=$('authCompletionFlash');if(completion){completion.hidden=false;completion.classList.remove('show');void completion.offsetWidth;completion.classList.add('show');setTimeout(()=>{completion.hidden=true;completion.classList.remove('show');},1350);}
-  localStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId,token:portalAuthToken}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
+  sessionStorage.setItem(SESSION_KEY,JSON.stringify({role,id:actorId,token:portalAuthToken}));$('pin').value='';refreshSelect();refreshActivatorAdmin();showSignedInPortal();startCloudPolling();loadNotifications();runSmartNotifications();
  }catch(error){portalAuthToken='';button.classList.remove('is-authenticating');button.classList.add('auth-failed');$('authLoadingVisual').classList.add('auth-failed');const deniedAttempt=navigator.onLine&&/pin|credential|access denied|invalid|unauthori|account/i.test(error.message||'');const denied=$('authCompletionFlash');if(deniedAttempt&&denied){denied.innerHTML='<span>×</span><strong>ACCESS DENIED</strong>';denied.classList.add('denied');denied.hidden=false;denied.classList.remove('show');void denied.offsetWidth;denied.classList.add('show');setTimeout(()=>{denied.hidden=true;denied.classList.remove('show','denied');denied.innerHTML='<span>✓</span><strong>ACCESS VERIFIED</strong>';},1600);}$('loginError').textContent=!navigator.onLine?'You’re offline. Please reconnect to the internet and try again.':(error.message||'Unable to sign in.');setTimeout(()=>{$('authLoadingVisual').hidden=true;button.classList.remove('auth-failed');$('authLoadingVisual').classList.remove('auth-failed');},720);}
  finally{button.disabled=false;button.innerHTML=old;}
 }
@@ -1486,8 +1488,8 @@ async function restorePortalSession(){
  if(notificationPollTimer){clearInterval(notificationPollTimer);notificationPollTimer=null;}
  active=null;role=null;portalAuthToken='';
  const clearSignedOutView=()=>{$('app').classList.add('hidden');$('anonymousMessageCard').classList.remove('hidden');document.body.classList.remove('portal-signed-in');const companySignature=document.querySelector('.company-signature');const brandHeader=document.querySelector('.brand-header');if(companySignature&&brandHeader)brandHeader.insertAdjacentElement('afterend',companySignature);$('login').classList.remove('hidden');resetLoginFlow();};
- let saved=null;try{saved=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');}catch{}
- if(!saved||!saved.token||!['admin','collector','activator'].includes(saved.role)||!saved.id){localStorage.removeItem(SESSION_KEY);clearSignedOutView();return;}
+ let saved=null;try{saved=JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null');}catch{}
+ if(!saved||!saved.token||!['admin','collector','activator'].includes(saved.role)||!saved.id){sessionStorage.removeItem(SESSION_KEY);clearSignedOutView();return;}
  if(!navigator.onLine){clearSignedOutView();$('loginError').textContent='Reconnect to the internet to restore your saved BRICH session.';return;}
  try{
   portalAuthToken=saved.token;role=saved.role;
@@ -1499,7 +1501,7 @@ async function restorePortalSession(){
   if(!active)throw new Error('The saved staff profile is no longer available.');
   refreshSelect();refreshActivatorAdmin();refreshScoringUI();showSignedInPortal();startCloudPolling();loadNotifications();if(role==='admin')runSmartNotifications();
  }catch(error){
-  cloudApplying=false;portalAuthToken='';role=null;active=null;localStorage.removeItem(SESSION_KEY);clearSignedOutView();
+  cloudApplying=false;portalAuthToken='';role=null;active=null;sessionStorage.removeItem(SESSION_KEY);clearSignedOutView();
   $('loginError').textContent='Your previous session expired. Please sign in again.';
   console.warn('Could not restore BRICH session:',error);
  }
@@ -1737,7 +1739,7 @@ window.addEventListener('online',()=>{updateOfflineLoginNotice();if($('loginErro
 window.addEventListener('offline',updateOfflineLoginNotice);
 updateOfflineLoginNotice();
 $('loginBtn').addEventListener('click',login);$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')login();});
-$('logout').addEventListener('click',async()=>{try{if(portalAuthToken)await apiRequest('logout');}catch(e){console.warn('Logout request:',e);}localStorage.removeItem(SESSION_KEY);await restorePortalSession();});
+$('logout').addEventListener('click',async()=>{try{if(portalAuthToken)await apiRequest('logout');}catch(e){console.warn('Logout request:',e);}sessionStorage.removeItem(SESSION_KEY);await restorePortalSession();});
 ['collectionWeight','signupWeight','deliveryWeight'].forEach(id=>$(id)?.addEventListener('input',()=>{const total=Number($('collectionWeight').value)+Number($('signupWeight').value)+Number($('deliveryWeight').value);$('weightTotal').textContent=(Math.round(total*10)/10)+'%';$('weightMessage').textContent=Math.round(total*10)/10===100?'✓ All performance contributions total 100%.':'All three contributions must add up to exactly 100%.';}));
 $('saveWeights')?.addEventListener('click',()=>loadingButton($('saveWeights'),'Saving weights…',()=>{
  const collectionBase=Number($('collectionWeight').value),exceedBonus=Number($('exceedBonusWeight').value),signup=Number($('signupWeight').value),delivery=Number($('deliveryWeight').value),total=collectionBase+exceedBonus+signup+delivery;
