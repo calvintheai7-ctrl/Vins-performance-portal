@@ -995,7 +995,7 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(213,179,111,.85)!imp
  </section>
  <section class="admin-inbox-feature" id="anonymousInboxCard" aria-labelledby="anonymousInboxTitle">
    <div class="admin-inbox-heading">
-    <div class="admin-inbox-icon">✉</div>
+    <div class="admin-inbox-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg></div>
     <div class="admin-inbox-copy"><span class="admin-inbox-eyebrow">PRIVATE MESSAGES</span><h2 id="anonymousInboxTitle">Anonymous inbox</h2></div>
     <button class="inbox-refresh" id="refreshAnonymousMessages" type="button" aria-label="Refresh inbox" title="Refresh inbox">↻</button>
    </div>
@@ -1273,7 +1273,7 @@ async function loadAnonymousMessages(){
   const newCount=messages.filter(m=>m.status==='new').length;
   $('anonymousMessageCount').textContent=messages.length+' '+(messages.length===1?'message':'messages')+(newCount?' · '+newCount+' new':'');
   const menuCount=$('adminInboxMenuCount');if(menuCount)menuCount.textContent=newCount?String(newCount)+' NEW':'INBOX';
-  box.innerHTML=messages.length?messages.map(m=>'<article class="anonymous-sms-item"><div class="anonymous-sms-top"><div class="anonymous-sms-avatar">A</div><div class="anonymous-sms-meta"><b>Anonymous sender</b><span>'+esc(new Date(m.created_at).toLocaleString())+'</span></div><span class="anonymous-sms-category">'+esc(m.category||'Message')+'</span></div><div class="anonymous-sms-bubble">'+esc(m.message)+'</div><div class="anonymous-sms-footer"><span class="anonymous-sms-status '+(m.status==='new'?'is-new':'')+'">'+(m.status==='new'?'NEW':'RECEIVED')+'</span><button class="anonymous-sms-delete" type="button" data-anon-delete="'+esc(m.id)+'">Delete message</button></div></article>').join(''):'<div class="inbox-empty-state"><div class="inbox-empty-icon">✉</div><b>Your inbox is clear</b><span>Anonymous messages will appear here when someone sends one.</span></div>';
+  box.innerHTML=messages.length?messages.map(m=>'<article class="anonymous-sms-item"><div class="anonymous-sms-top"><div class="anonymous-sms-avatar">A</div><div class="anonymous-sms-meta"><b>Anonymous sender</b><span>'+esc(new Date(m.created_at).toLocaleString())+'</span></div><span class="anonymous-sms-category">'+esc(m.category||'Message')+'</span></div><div class="anonymous-sms-bubble">'+esc(m.message)+'</div><div class="anonymous-sms-footer"><span class="anonymous-sms-status '+(m.status==='new'?'is-new':'')+'">'+(m.status==='new'?'NEW':'RECEIVED')+'</span><button class="anonymous-sms-delete" type="button" data-anon-delete="'+esc(m.id)+'">Delete message</button></div></article>').join(''):'<div class="inbox-empty-state"><div class="inbox-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" role="img" focusable="false"><rect x="3" y="5" width="18" height="14" rx="3"></rect><path d="m4 7 8 6 8-6"></path></svg></div><b>Your inbox is clear</b><span>Anonymous messages will appear here when someone sends one.</span></div>';
  }catch(error){box.innerHTML='<p class="inbox-error">Could not load messages. '+esc(error.message)+'</p>';}
 }
 $('refreshAnonymousMessages')?.addEventListener('click',loadAnonymousMessages);
@@ -2976,5 +2976,131 @@ document.addEventListener('DOMContentLoaded',()=>{
 }
 #adminMenuPanel.open{
  position:static!important;inset:auto!important;z-index:auto!important;
+}
+</style>
+
+
+<style id="brich-inbox-and-navigation-executive-refinement">
+/* Inbox: bring the page back to the same measured canvas as the other workspaces. */
+#anonymousInboxCard.active{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:100%!important;max-width:760px!important;min-width:0!important;
+ min-height:0!important;height:auto!important;max-height:none!important;
+ margin:12px auto 22px!important;padding:clamp(16px,2.8vw,22px)!important;
+ overflow:visible!important;overscroll-behavior:auto!important;
+ border:1px solid #e0e7f0!important;border-radius:20px!important;
+ background:linear-gradient(145deg,#fff 0%,#f7faff 100%)!important;
+ box-shadow:0 10px 28px rgba(20,43,75,.07)!important;
+}
+#anonymousInboxCard.active>*{width:100%!important;max-width:100%!important;margin-left:0!important;margin-right:0!important}
+#anonymousInboxCard.active>.admin-detail-back{position:static!important;align-self:flex-start!important;margin:0 0 4px!important}
+#anonymousInboxCard.active .admin-inbox-heading{padding:0 0 15px!important;gap:12px!important;border-bottom:1px solid #e8edf4!important}
+#anonymousInboxCard.active .admin-inbox-icon{
+ width:44px!important;height:44px!important;flex:0 0 44px!important;border-radius:13px!important;
+ display:grid!important;place-items:center!important;
+ background:linear-gradient(145deg,#102b4d,#2767a5)!important;
+ color:#fff!important;box-shadow:0 5px 13px rgba(23,69,117,.16)!important;
+}
+#anonymousInboxCard.active .admin-inbox-icon svg{width:22px!important;height:22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#anonymousInboxCard.active .admin-inbox-copy h2{font-size:clamp(19px,3vw,23px)!important;letter-spacing:-.45px!important}
+#anonymousInboxCard.active .admin-inbox-eyebrow{font-size:9px!important;letter-spacing:1.5px!important;color:#6a7f99!important}
+#anonymousInboxCard.active .inbox-refresh{
+ width:38px!important;height:38px!important;flex:0 0 38px!important;padding:0!important;
+ display:grid!important;place-items:center!important;border:1px solid #dce5ef!important;
+ border-radius:12px!important;background:#fff!important;color:#315b84!important;
+ font-size:19px!important;box-shadow:0 3px 9px rgba(20,43,75,.05)!important;
+}
+#anonymousInboxCard.active .admin-inbox-toolbar{
+ min-height:48px!important;padding:10px 12px!important;flex-direction:row!important;
+ align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ border:1px solid #e6ecf3!important;border-radius:12px!important;background:#f9fbfe!important;
+}
+#anonymousInboxCard.active .admin-inbox-toolbar>b{font-size:12px!important;font-weight:800!important;color:#203b5b!important}
+#anonymousInboxCard.active .inbox-live-label{font-size:10px!important;color:#718197!important}
+#anonymousInboxCard.active #anonymousMessageInbox{
+ display:grid!important;grid-template-columns:1fr!important;gap:10px!important;
+ width:100%!important;max-height:none!important;min-width:0!important;overflow:visible!important;
+ padding:0!important;border:0!important;background:transparent!important;
+}
+#anonymousInboxCard.active .anonymous-sms-item{
+ padding:13px!important;border:1px solid #e5ebf2!important;border-radius:14px!important;
+ background:#fff!important;box-shadow:0 4px 14px rgba(20,43,75,.045)!important;
+}
+#anonymousInboxCard.active .anonymous-sms-avatar{
+ width:34px!important;height:34px!important;background:#edf3fa!important;color:#315b84!important;
+ font-size:13px!important;
+}
+#anonymousInboxCard.active .anonymous-sms-meta b{font-size:12px!important;color:#213b59!important}
+#anonymousInboxCard.active .anonymous-sms-meta span{font-size:10px!important;color:#8492a4!important}
+#anonymousInboxCard.active .anonymous-sms-category{background:#f1f5fa!important;color:#60748b!important;border:1px solid #e6edf4!important}
+#anonymousInboxCard.active .anonymous-sms-bubble{
+ margin:11px 0 10px 44px!important;padding:11px 13px!important;
+ border:1px solid #e7edf4!important;border-radius:4px 13px 13px 13px!important;
+ background:#f5f8fc!important;color:#30445d!important;font-size:13px!important;line-height:1.6!important;
+}
+#anonymousInboxCard.active .anonymous-sms-footer{margin-left:44px!important;align-items:center!important}
+#anonymousInboxCard.active .anonymous-sms-delete{
+ min-height:34px!important;padding:7px 11px!important;border:1px solid #e5d8dc!important;
+ border-radius:9px!important;background:#fff8f8!important;color:#a34a55!important;
+ font-size:11px!important;font-weight:750!important;
+}
+#anonymousInboxCard.active .inbox-empty-state{padding:30px 16px!important;border:1px dashed #d9e3ee!important;border-radius:14px!important}
+#anonymousInboxCard.active .inbox-empty-icon{width:46px!important;height:46px!important;border-radius:13px!important;background:#edf3fa!important;color:#315b84!important}
+#anonymousInboxCard.active .inbox-empty-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+/* Premium, consistent menu system: restrained navy, cool white surfaces, crisp labels. */
+#adminMenuPanel.open{
+ display:flex!important;flex-direction:column!important;gap:8px!important;
+ padding:12px!important;border:1px solid #dce5ef!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#fff,#f6f9fd)!important;
+ box-shadow:0 12px 30px rgba(18,43,72,.09)!important;
+}
+#adminMenuPanel.open>button,
+#adminMenuPanel.open>button.admin-inbox-menu-item,
+#adminMenuPanel.open>button.birthday-menu-item,
+#adminMenuPanel.open>button.system-reset-menu-item{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ gap:11px!important;width:100%!important;min-height:52px!important;padding:10px 13px!important;
+ border:1px solid #e0e7f0!important;border-radius:12px!important;
+ background:linear-gradient(110deg,#fff,#f7faff)!important;color:#1c3858!important;
+ box-shadow:0 2px 8px rgba(20,43,75,.035)!important;
+ text-align:left!important;font-size:13px!important;font-weight:750!important;letter-spacing:.05px!important;
+}
+#adminMenuPanel.open>button span{color:#718198!important;font-size:11px!important;font-weight:500!important;line-height:1.35!important}
+#adminMenuPanel.open>button:hover{border-color:#b8cde3!important;background:#f2f7fd!important;box-shadow:0 5px 13px rgba(20,55,90,.07)!important}
+#adminMenuPanel.open>button:focus-visible{outline:3px solid #8db6df!important;outline-offset:2px!important}
+#adminMenuPanel.open>button.admin-inbox-menu-item .admin-menu-symbol{
+ width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:10px!important;
+ background:#edf3fa!important;color:#315b84!important;font-size:16px!important;
+}
+#adminMenuPanel.open>button.admin-inbox-menu-item .admin-menu-main{font-size:13px!important;font-weight:800!important;color:#1c3858!important}
+#adminMenuPanel.open>button.admin-inbox-menu-item .admin-inbox-menu-count{
+ margin-left:auto!important;padding:5px 8px!important;border:1px solid #dce7f2!important;
+ border-radius:7px!important;background:#f1f6fb!important;color:#58718c!important;font-size:9px!important;
+}
+#adminMenuPanel.open>button.birthday-menu-item{background:linear-gradient(110deg,#fff,#f7faff)!important;color:#1c3858!important}
+#adminMenuPanel.open>button.birthday-menu-item span{color:#718198!important}
+#adminMenuPanel.open>button.system-reset-menu-item{
+ border-color:#f0d6d8!important;background:linear-gradient(110deg,#fffafa,#fff5f5)!important;color:#9e3540!important;
+ box-shadow:inset 3px 0 0 #c75b65!important;
+}
+#adminMenuPanel.open>button.system-reset-menu-item span{color:#a56b70!important}
+#app .admin-menu-btn{
+ width:46px!important;height:44px!important;border-radius:12px!important;
+ background:linear-gradient(145deg,#14365b,#2769a8)!important;color:#fff!important;
+ border:1px solid #b9cde2!important;box-shadow:0 5px 14px rgba(20,60,102,.17)!important;
+ font-size:21px!important;
+}
+#app .admin-menu-label{font-size:13px!important;font-weight:800!important;letter-spacing:.15px!important;color:#203b5a!important}
+.admin-detail-back,.portal-back,.workspace-back,#backToDashboard{
+ border:1px solid #d6e2ef!important;border-radius:11px!important;
+ background:linear-gradient(145deg,#fff,#f1f6fb)!important;color:#244565!important;
+ box-shadow:0 4px 12px rgba(20,43,75,.055)!important;font-weight:750!important;
+}
+@media(max-width:620px){
+ #anonymousInboxCard.active{padding:15px!important;border-radius:16px!important;margin:10px auto 18px!important}
+ #anonymousInboxCard.active .anonymous-sms-bubble,#anonymousInboxCard.active .anonymous-sms-footer{margin-left:0!important}
+ #anonymousInboxCard.active .admin-inbox-toolbar{align-items:flex-start!important;flex-direction:column!important}
+ #adminMenuPanel.open>button{min-height:50px!important;padding:10px 11px!important}
 }
 </style>
