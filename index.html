@@ -2958,3 +2958,23 @@ document.addEventListener('DOMContentLoaded',()=>{
 #adminMenuPanel.open>button:focus-visible{outline:3px solid #8bb8e5!important;outline-offset:2px}
 #adminMenuPanel.open>button:active{transform:translateY(1px)!important}
 </style>
+
+
+<style id="brich-hard-disable-sticky-admin-menu">
+/* Explicitly defeat the earlier sticky toolbar rule. The menu must occupy its
+   normal place in the page and scroll out of view with the document. */
+#app .admin-toolbar:not([hidden]),
+#app .admin-toolbar:not([hidden]).admin-toolbar{
+ position:static!important;
+ inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+ transform:none!important;translate:none!important;
+ z-index:1!important;
+}
+#app .admin-toolbar:not([hidden]) .admin-menu-btn{
+ position:static!important;inset:auto!important;top:auto!important;right:auto!important;
+ bottom:auto!important;left:auto!important;transform:none!important;z-index:auto!important;
+}
+#adminMenuPanel.open{
+ position:static!important;inset:auto!important;z-index:auto!important;
+}
+</style>
