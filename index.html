@@ -2906,3 +2906,55 @@ document.addEventListener('DOMContentLoaded',()=>{
  color:#fff!important;background:transparent!important;
 }
 #adminMenuPanel.open>button:active{transform:translateY(1px)!important}
+
+
+<style id="brich-menu-scroll-and-premium-blue-refresh">
+/* Keep administrator navigation in normal document flow, like Sign out and the dashboard. */
+#app .admin-toolbar:not([hidden]){
+ position:relative!important;top:auto!important;z-index:auto!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ box-shadow:none!important;padding:0!important;margin:12px 0 16px!important;
+}
+/* Premium blue-and-white menu trigger. */
+#app .admin-menu-btn{
+ background:linear-gradient(145deg,#174a86 0%,#246fc0 58%,#3d8bd5 100%)!important;
+ color:#fff!important;border:1px solid #b9d3ef!important;
+ box-shadow:0 7px 18px rgba(25,78,137,.22),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+#app .admin-menu-btn:hover,#app .admin-menu-btn:focus-visible,#app .admin-menu-btn.menu-open{
+ background:linear-gradient(145deg,#123c70,#246fc0)!important;color:#fff!important;
+ border-color:#9fc3e8!important;
+}
+/* One consistent, refined style for every menu item, including special actions. */
+#adminMenuPanel.open{
+ position:relative!important;z-index:auto!important;
+ background:linear-gradient(145deg,#fff 0%,#f5f9ff 100%)!important;
+ border:1px solid #d7e4f3!important;border-radius:17px!important;
+ box-shadow:0 12px 28px rgba(22,57,96,.09)!important;
+ padding:12px!important;gap:9px!important;
+}
+#adminMenuPanel.open>button,
+#adminMenuPanel.open>button.admin-inbox-menu-item,
+#adminMenuPanel.open>button.birthday-menu-item,
+#adminMenuPanel.open>button.system-reset-menu-item{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+ width:100%!important;min-height:54px!important;padding:13px 16px 13px 19px!important;gap:5px!important;
+ border:1px solid #d3e1f1!important;border-radius:13px!important;
+ background:linear-gradient(110deg,#ffffff 0%,#f0f6ff 100%)!important;color:#173d68!important;
+ box-shadow:inset 4px 0 0 #3479bd,0 3px 10px rgba(26,65,108,.055)!important;
+ text-align:left!important;font-size:14px!important;font-weight:800!important;
+}
+#adminMenuPanel.open>button span,
+#adminMenuPanel.open>button.birthday-menu-item span,
+#adminMenuPanel.open>button.admin-inbox-menu-item .admin-menu-symbol,
+#adminMenuPanel.open>button.admin-inbox-menu-item .admin-inbox-menu-count{
+ color:#55718f!important;background:transparent!important;
+}
+#adminMenuPanel.open>button:hover{
+ background:linear-gradient(110deg,#f4f8ff 0%,#e6f0ff 100%)!important;
+ border-color:#abc7e6!important;box-shadow:inset 4px 0 0 #246fc0,0 6px 14px rgba(26,65,108,.09)!important;
+}
+#adminMenuPanel.open>button:focus-visible{outline:3px solid #8bb8e5!important;outline-offset:2px}
+#adminMenuPanel.open>button:active{transform:translateY(1px)!important}
+</style>
