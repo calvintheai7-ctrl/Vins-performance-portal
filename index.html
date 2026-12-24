@@ -3147,3 +3147,83 @@ document.addEventListener('DOMContentLoaded',()=>{
  #app #adminMenuPanel>button{grid-column:1/-1!important;min-height:46px!important;padding:11px 12px!important}
 }
 </style>
+
+
+<style id="brich-final-page-navigation-and-menu-flow">
+/* Navigation is part of the document flow: it must never float over a workspace. */
+#app .admin-toolbar:not([hidden]),
+#app .admin-toolbar:not([hidden]) .admin-menu-btn,
+#app #adminMenuPanel,
+#app #adminMenuPanel.open {
+ position:static!important;inset:auto!important;float:none!important;transform:none!important;
+ translate:none!important;z-index:auto!important;clear:both!important;
+}
+#app #adminMenuPanel {display:none!important;width:100%!important;max-width:100%!important;margin:0 0 16px!important}
+#app #adminMenuPanel.open {
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:8px!important;width:100%!important;max-width:100%!important;
+}
+#app #adminMenuPanel[hidden]{display:none!important}
+#app #adminMenuPanel>button {position:static!important;float:none!important;clear:both!important;width:100%!important;max-width:100%!important}
+#app .admin-toolbar {width:100%!important;max-width:100%!important}
+#app .admin-detail-back,#app .portal-back,#app .workspace-back,#app [data-ops-back],#app #backToDashboard {
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;max-width:100%!important;min-height:42px!important;
+ margin:0 0 14px!important;padding:10px 15px!important;
+ position:static!important;float:none!important;transform:none!important;
+}
+</style>
+<script id="brich-universal-back-navigation">
+(function(){
+ const BACK_SELECTOR='.admin-detail-back,.portal-back,.workspace-back,[data-back-home],[data-ops-back],#backToDashboard';
+ function visible(el){
+  if(!el||el.hidden||el.classList.contains('hidden'))return false;
+  const style=getComputedStyle(el);return style.display!=='none'&&style.visibility!=='hidden';
+ }
+ function addBack(target,type){
+  if(!target)return;
+  const existing=[...target.querySelectorAll(':scope > '+BACK_SELECTOR)];
+  if(existing.length){
+   existing.slice(1).forEach(el=>el.remove());
+   return;
+  }
+  const button=document.createElement('button');
+  button.type='button';button.className=type==='portal'?'portal-back':'admin-detail-back';
+  button.textContent=type==='portal'?'← Back to Dashboard':'← Back to Menu';
+  button.setAttribute('aria-label',button.textContent);
+  button.addEventListener('click',function(){
+   if(type==='profile'){if(typeof backToDashboard==='function')backToDashboard();return;}
+   if(type==='portal'){if(typeof returnAdminHome==='function')returnAdminHome();return;}
+   if(type==='ops'){if(typeof closeOpsView==='function')closeOpsView();return;}
+   target.classList.remove('active');
+   const reports=document.getElementById('legacyAdminReports');
+   if(reports)reports.hidden=true;
+   if(typeof openAdminMenuFromDetail==='function')openAdminMenuFromDetail();
+   if(typeof saveWorkspaceLocation==='function')saveWorkspaceLocation();
+   window.scrollTo({top:0,behavior:'smooth'});
+  });
+  target.insertBefore(button,target.firstChild);
+ }
+ function repair(){
+  const app=document.getElementById('app');if(!app)return;
+  // Every visible top-level administrator workspace gets one, and only one, return control.
+  document.querySelectorAll('#legacyAdminReports > .active').forEach(el=>addBack(el,'detail'));
+  document.querySelectorAll('.portal-view').forEach(el=>{if(visible(el))addBack(el,'portal');});
+  const history=document.getElementById('historyOps');
+  if(visible(history))addBack(history,'ops');
+  const profile=document.getElementById('profilePage');
+  if(visible(profile))addBack(profile,'profile');
+  // Remove duplicate back controls left behind by earlier navigation handlers.
+  document.querySelectorAll('#legacyAdminReports > .active,'+
+   '.portal-view:not([hidden]),#historyOps:not([hidden]),#profilePage:not(.hidden)').forEach(page=>{
+    const backs=[...page.querySelectorAll(':scope > '+BACK_SELECTOR)];
+    backs.slice(1).forEach(el=>el.remove());
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',repair,{once:true});
+ else repair();
+ const observer=new MutationObserver(repair);
+ observer.observe(document.getElementById('app')||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+ window.addEventListener('pageshow',repair);
+})();
+</script>
